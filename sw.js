@@ -1,6 +1,6 @@
 /* เก็บหน้าแอปและตัวจดจำใบหน้าไว้ในเครื่อง — เปิดเร็ว ไม่ต้องโหลด 6 MB ซ้ำ */
-var V = 'blhr-v2';
-var CORE = ['./', 'index.html', 'live.js', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'vendor/face-api.js',
+var V = 'blhr-v3';
+var CORE = ['./', 'index.html', 'live.js?v=3', 'config.js?v=3', 'manifest.webmanifest', 'icons/icon-192.png', 'vendor/face-api.js',
   'models/tiny_face_detector_model-weights_manifest.json', 'models/tiny_face_detector_model.bin',
   'models/face_landmark_68_tiny_model-weights_manifest.json', 'models/face_landmark_68_tiny_model.bin',
   'models/face_recognition_model-weights_manifest.json', 'models/face_recognition_model.bin'];
@@ -22,7 +22,7 @@ self.addEventListener('fetch', function (e) {
     return;
   }
   // หน้าแอป: ดึงของใหม่ก่อน (ได้เวอร์ชันล่าสุด) ถ้าไม่มีเน็ตใช้ของในเครื่อง
-  e.respondWith(fetch(req).then(function (res) {
+  e.respondWith(fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(function (res) {
     var cp = res.clone(); caches.open(V).then(function (c) { c.put(req, cp); }); return res;
   }).catch(function () { return caches.match(req).then(function (hit) { return hit || caches.match('index.html'); }); }));
 });
