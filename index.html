@@ -14,9 +14,9 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
-<script src="config.js?v=3"></script>
+<script src="config.js?v=4"></script>
 <script defer src="vendor/face-api.js"></script>
-<script src="live.js?v=3"></script>
+<script src="live.js?v=4"></script>
 <style>
 :root{--b:#1f4e78;--b2:#2e6da4;--ok:#2e7d32;--bad:#c62828;--warn:#b26a00;--bg:#f2f5f8;--card:#fff;--mut:#667;--line:#e3e8ee}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -405,7 +405,12 @@ function freshPos() {
   if (POS && Date.now() - POS.t < 60000) return Promise.resolve(POS);
   return new Promise(function (res, rej) {
     navigator.geolocation.getCurrentPosition(function (p) { POS = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, t: Date.now() }; res(POS); },
-      function () { rej(new Error(POS_ERR || 'หาพิกัดไม่ได้ เปิด GPS และอนุญาตตำแหน่ง')); }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+      function (e) {
+        var m = e && e.code === 1 ? 'มือถือยังไม่ให้สิทธิ์ตำแหน่งกับเบราว์เซอร์นี้ — ระบบจึงไม่ได้ส่งเวลาเข้าไป (ดูวิธีเปิดในกรอบ "ตั้งค่าครั้งแรก")'
+          : e && e.code === 3 ? 'หาพิกัด GPS ไม่ทัน — ออกไปที่โล่งหรือใกล้หน้าต่าง แล้วลองใหม่' : 'หาพิกัดไม่ได้ — เปิด GPS (บริการหาตำแหน่ง) แล้วลองใหม่';
+        if (e && e.code === 1) { try { showPerm(true); permHelp('loc'); } catch (x) { } }
+        rej(new Error(m));
+      }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
   });
 }
 
@@ -504,6 +509,8 @@ function sendFace() {
 function startPunch(type) {
   if (ME.requireFace && !ME.face) return fail(new Error(ME.faceReq && ME.faceReq.status === 'รออนุมัติ' ? 'ส่งรูปลงทะเบียนใบหน้าแล้ว รอแอดมินอนุมัติก่อนจึงสแกนได้' : 'ยังไม่ได้ลงทะเบียนใบหน้า — ถ่ายรูปลงทะเบียนในหน้าแรกก่อน'));
   if (!ME.requireFace) { freshPos().catch(function () { }); return openCam({ kind: 'punch', type: type }); }
+  if (/ไม่ได้อนุญาตให้ใช้ตำแหน่ง/.test(POS_ERR)) { showPerm(true); permHelp('loc'); $('permCard').scrollIntoView({ behavior: 'smooth' });
+    return fail(new Error('มือถือยังไม่ให้สิทธิ์ตำแหน่ง จึงลงเวลาไม่ได้ — ทำตามขั้นตอนในกรอบสีเหลือง แล้วกด "ขออนุญาตตำแหน่ง" ให้ขึ้น 📍 พิกัดพร้อม ก่อนสแกน')); }
   var posP = freshPos(); posP.catch(function () { });
   openLive({ kind: 'punch', title: type === 'IN' ? 'สแกนหน้า เข้างาน' : 'สแกนหน้า ออกงาน', allowAlt: false }).then(function (r) {
     busy('กำลังตรวจพิกัดและบันทึกเวลา…');
