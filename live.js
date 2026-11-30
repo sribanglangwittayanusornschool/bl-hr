@@ -21,10 +21,20 @@ var MOVES = {
 };
 
 /* ---------- ตัวตรวจใบหน้า (แยกไว้ให้ทดสอบแทนได้) ---------- */
+var DET_CANVAS = null;
+/* วาดภาพจากวิดีโอลง canvas ก่อนตรวจ — iPhone รายงาน video.readyState < 3 ทำให้ face-api รอไม่สิ้นสุด และภาพเล็กลงช่วยให้เร็วขึ้น */
+function frameCanvas(v, maxW) {
+  var w = v.videoWidth || v.width, h = v.videoHeight || v.height, k = Math.min(1, maxW / w);
+  if (!DET_CANVAS) DET_CANVAS = document.createElement('canvas');
+  var c = DET_CANVAS; c.width = Math.round(w * k); c.height = Math.round(h * k);
+  c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+  return c;
+}
 var FaceEngine = {
-  detect: function (src) {
-    return faceapi.detectSingleFace(src, new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.5 })).withFaceLandmarks(true)
-      .then(function (r) { return r ? poseOf(r, src.videoWidth || src.width, src.videoHeight || src.height) : null; });
+  detect: function (v) {
+    var c = frameCanvas(v, 320);
+    return faceapi.detectSingleFace(c, new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.45 })).withFaceLandmarks(true)
+      .then(function (r) { return r ? poseOf(r, c.width, c.height) : null; });
   },
   describe: function (canvas) {
     return faceapi.detectSingleFace(canvas, new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.4 })).withFaceLandmarks(true).withFaceDescriptor()
@@ -118,7 +128,7 @@ function runFlow(L) {
     plan = [{ t: 'center', label: 'หน้าตรง' }].concat(mv.map(function (m) { return { t: 'move', m: m, label: MOVES[m].text.replace('หันหน้าไปทาง', 'หัน') }; }), [{ t: 'back', label: 'กลับหน้าตรง' }]);
   } else if (kind === 'test') plan = [{ t: 'center', label: 'หน้าตรง' }];
   else plan = [{ t: 'center', label: 'หน้าตรง' }, { t: 'soft', m: 'left', label: 'หันซ้ายเล็กน้อย' }, { t: 'soft', m: 'right', label: 'หันขวาเล็กน้อย' }];
-  var step = 0, good = 0, hist = [], base = null, lastSeen = Date.now(), stepStart = Date.now(), shots = [], busyCap = false;
+  var frames = 0, step = 0, good = 0, hist = [], base = null, lastSeen = Date.now(), stepStart = Date.now(), shots = [], busyCap = false;
   var labels = plan.map(function (p) { return p.label; });
   liveSteps(labels, 0);
   function restart(msg) {
@@ -145,9 +155,12 @@ function runFlow(L) {
   function tick() {
     if (L.dead) return;
     if (busyCap) return setTimeout(tick, 80);
-    FaceEngine.detect(v).then(function (d) {
+    var t0 = Date.now();
+    withTimeout(FaceEngine.detect(v), frames === 0 ? 25000 : 12000).then(function (d) {
       if (L.dead) return;
+      frames++; liveDbg((window.faceapi && faceapi.tf ? faceapi.tf.getBackend() : '') + ' · ' + (Date.now() - t0) + ' ms · ' + frames + (d ? ' · หน้า ✓' : ' · ไม่พบหน้า'));
       var now = Date.now(), cur = plan[step];
+      if (step === 0 && frames === 1 && d) liveMsg('วางหน้าในกรอบวงรี มองตรงที่กล้อง');
       if (!d) {
         good = 0; liveOval('');
         if (step > 0 && now - lastSeen > POSE.LOST_MS) restart('หน้าหายจากกล้อง — เริ่มใหม่');
@@ -208,7 +221,14 @@ function runFlow(L) {
           });
         }
       }
-    }).catch(function (e) { if (!L.dead) { liveStop(); L.reject(e); } })
+    }).catch(function (e) {
+      if (L.dead) return;
+      if (e && e.timeout && !L.triedCpu && window.faceapi && faceapi.tf) {   // GPU ของเครื่องค้าง → สลับไปใช้ CPU แล้วลองต่อ
+        L.triedCpu = true; liveMsg('กำลังปรับระบบให้เข้ากับมือถือเครื่องนี้…');
+        return faceapi.tf.setBackend('cpu').then(function () { return faceapi.tf.ready(); });
+      }
+      liveStop(); L.reject(e && e.timeout ? new Error('มือถือประมวลผลภาพช้าเกินไป ลองปิดแอปอื่นแล้วลองใหม่') : e);
+    })
       .then(function () { if (!L.dead && !busyCap) setTimeout(tick, 90); });
   }
   function showStep() {
@@ -218,7 +238,14 @@ function runFlow(L) {
     else if (cur.t === 'soft') { liveArrow(cur.m === 'left' ? '⬅️' : '➡️'); liveMsg(cur.label + ' (ค้างไว้)', 'go'); }
     else if (cur.t === 'back') { liveArrow('🙂'); liveMsg('กลับมามองตรงที่กล้อง', 'go'); }
   }
-  liveMsg('วางหน้าในกรอบวงรี มองตรงที่กล้อง');
+  liveMsg('กำลังเริ่มตรวจใบหน้า…'); liveDbg('');
   tick();
 }
+function withTimeout(p, ms) {
+  return new Promise(function (res, rej) {
+    var t = setTimeout(function () { rej({ timeout: true }); }, ms);
+    p.then(function (x) { clearTimeout(t); res(x); }, function (e) { clearTimeout(t); rej(e); });
+  });
+}
+function liveDbg(t) { var el = $('lvDbg'); if (el) el.textContent = t; }
 function med(a) { var s = a.slice().sort(function (x, y) { return x - y; }); return s[Math.floor(s.length / 2)]; }
