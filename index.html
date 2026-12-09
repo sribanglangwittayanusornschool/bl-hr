@@ -14,10 +14,10 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
-<script src="config.js?v=7"></script>
+<script src="config.js?v=8"></script>
 <script defer src="vendor/face-api.js"></script>
-<script src="live.js?v=7"></script>
-<script defer src="admin.js?v=7"></script>
+<script src="live.js?v=8"></script>
+<script defer src="admin.js?v=8"></script>
 <style>
 :root{--g:#0F4A35;--g2:#17694B;--gd:#0A3626;--gold:#E2C47E;--gold2:#B8913F;--gold3:#8A6420;--cream:#F7F1E3;--bd:#E2D3AC;
 --b:var(--g);--b2:var(--g2);--ok:#1E7A46;--bad:#B3261E;--warn:#8A6420;--bg:#F5F2EA;--card:#fff;--mut:#5A665F;--line:#ECE6D6;--ink:#17261F}
@@ -68,7 +68,9 @@ textarea{min-height:64px}
 .lv-top{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 14px 8px;font-size:17px}
 .lv-x{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:50%;width:40px;height:40px;font-size:20px}
 .lv-stage{position:relative;flex:1;overflow:hidden}
-.lv-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.lv-stage video{position:absolute;left:0;top:0;width:100%;height:100%;opacity:.01;pointer-events:none;z-index:0}
+.lv-stage canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;z-index:1}
+.lv-oval,.lv-arrow{z-index:2}
 .lv-oval{position:absolute;left:50%;top:50%;width:68%;max-width:330px;aspect-ratio:3/4;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 0 9999px rgba(0,0,0,.55);border:5px solid rgba(255,255,255,.85);transition:border-color .15s}
 .lv-oval.ok{border-color:#5fd08f}.lv-oval.go{border-color:#E2C47E}.lv-oval.bad{border-color:#ff5252}
 .lv-arrow{position:absolute;left:50%;top:12%;transform:translateX(-50%);font-size:64px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
@@ -179,7 +181,7 @@ table.mx tr:nth-child(odd) td{background:#FCFAF4}
   <div class="status" id="faceSt"></div>
   <div class="card hide" id="faceCard">
     <h3 style="margin-top:0">ลงทะเบียนใบหน้าของฉัน</h3>
-    <div class="mut" style="font-size:14px">กดปุ่ม → กล้องเปิด → มองตรง แล้ว<b>หันซ้าย-หันขวาเล็กน้อย</b>ตามที่บอก ระบบเก็บภาพ 3 มุมให้เอง (ที่สว่าง ไม่สวมหมวก/แว่นดำ/หน้ากาก) แล้วกดส่ง — แอดมินจะตรวจรูปและอนุมัติ</div>
+    <div class="mut" style="font-size:14px">กดปุ่ม → กล้องเปิด → <b>มองตรงที่กล้องค้างไว้ 2–3 วินาที</b> ระบบเก็บภาพ 3 ภาพให้เอง (ที่สว่าง ไม่สวมแว่นดำ/หน้ากาก) แล้วกดส่ง — แอดมินจะตรวจรูปและอนุมัติ</div>
     <div id="fcShots" style="display:flex;gap:8px;margin:10px 0"></div>
     <button class="btn" id="fcLive" onclick="selfLive()">🎥 เริ่มสแกนลงทะเบียน</button>
     <div class="row"><button class="btn sec hide" id="fcTake" onclick="selfShot()">📷 ถ่ายรูปที่ 1</button><button class="btn sec hide" id="fcReset" onclick="resetSelf()">เริ่มใหม่</button></div>
@@ -279,9 +281,9 @@ table.mx tr:nth-child(odd) td{background:#FCFAF4}
   <div id="adFace" class="hide">
   <div class="card">
     <h3>ลงทะเบียนใบหน้า</h3>
-    <div class="mut">หันกล้องหน้าไปที่พนักงาน (หรือยื่นมือถือให้) ให้มองตรงแล้วหันซ้าย-ขวาตามที่บอก ระบบเก็บ 3 มุมให้เอง</div>
+    <div class="mut">หันกล้องหน้าไปที่พนักงาน (หรือยื่นมือถือให้) ให้มองตรงที่กล้องค้างไว้ 2–3 วินาที ระบบเก็บ 3 ภาพเอง</div>
     <label>พนักงาน</label><select id="enEmp"></select>
-    <button class="btn" onclick="startEnroll(false)">🎥 สแกนลงทะเบียน (หน้าตรง-ซ้าย-ขวา)</button>
+    <button class="btn" onclick="startEnroll(false)">🎥 สแกนลงทะเบียน</button>
     <div class="status" id="enSt"></div>
   </div>
   <div class="card">
@@ -310,7 +312,7 @@ table.mx tr:nth-child(odd) td{background:#FCFAF4}
 <input id="cam" type="file" accept="image/*" capture="user" class="hide">
 <div id="live" class="live hide">
   <div class="lv-top"><b id="lvTitle">สแกนใบหน้า</b><button class="lv-x" onclick="liveCancel()" aria-label="ปิด">✕</button></div>
-  <div class="lv-stage"><video id="lvVideo" playsinline muted autoplay></video><div id="lvOval" class="lv-oval"></div><div id="lvArrow" class="lv-arrow hide"></div></div>
+  <div class="lv-stage"><video id="lvVideo" playsinline muted autoplay></video><canvas id="lvView"></canvas><div id="lvOval" class="lv-oval"></div><div id="lvArrow" class="lv-arrow hide"></div></div>
   <div class="lv-msg" id="lvMsg">กำลังเปิดกล้อง…</div>
   <div class="lv-steps" id="lvSteps"></div>
   <div class="lv-bot"><button class="btn sec hide" id="lvAlt" onclick="liveAlt()">ใช้วิธีถ่ายรูปแทน</button><div id="lvDbg" style="text-align:center;font-size:11px;color:#8a96a3;min-height:14px"></div></div>
@@ -376,32 +378,40 @@ function doLogin() {
   api('login', { id: id, pin: pin }).then(function (r) {
     TOKEN = r.token; store('blhr_t', TOKEN); $('lgPin').value = '';
     if (r.mustChange) { closeModal(); $('pOld').value = pin; $('tabs').classList.add('hide'); go('pin'); return; }
-    boot();
+    if (r.me && r.me.ok) { closeModal(); applyMe(r.me, true); } else boot();
   }).catch(fail);
 }
 function doChangePin() {
   var a = $('pNew').value.trim(), b = $('pNew2').value.trim();
   if (a !== b) return toast('PIN ใหม่ 2 ช่องไม่ตรงกัน');
   busy('กำลังบันทึก…');
-  api('changePin', { oldPin: $('pOld').value.trim(), newPin: a }).then(function () { $('pOld').value = $('pNew').value = $('pNew2').value = ''; toast('เปลี่ยน PIN แล้ว'); boot(); }).catch(fail);
+  api('changePin', { oldPin: $('pOld').value.trim(), newPin: a }).then(function () { $('pOld').value = $('pNew').value = $('pNew2').value = ''; toast('เปลี่ยน PIN แล้ว'); ME = null; boot(); }).catch(fail);
 }
-function doLogout() { api('logout').catch(function () { }); TOKEN = null; store('blhr_t', null); showLogin(); }
-function doConsent() { busy(); api('consent').then(boot).catch(fail); }
+function doLogout() { api('logout').catch(function () { }); ME = null; TOKEN = null; store('blhr_t', null); store('blhr_me', null); showLogin(); }
+function doConsent() { busy(); api('consent').then(function () { ME = null; store('blhr_me', null); boot(); }).catch(fail); }
 
+/* เปิดแอป: แสดงหน้าแรกจากข้อมูลที่จำไว้ทันที แล้วดึงข้อมูลล่าสุดตามหลัง (ไม่ต้องรอหน้าจอหมุน) */
 function boot() {
-  busy('กำลังโหลดข้อมูล…');
-  api('me').then(function (r) {
-    ME = r; closeModal();
-    $('hName').textContent = r.name; $('hSub').textContent = r.position + ' · ' + r.job + ' · ' + r.id;
-    if (!r.consent) { $('tabs').classList.add('hide'); go('consent'); return; }
-    $('tabs').classList.remove('hide');
-    $('tabBoss').classList.toggle('hide', r.role === 'พนักงาน');
-    $('tabAdmin').classList.toggle('hide', !r.isAdmin);
-    $('pendBadge').innerHTML = r.pending ? '<span class="badge">' + r.pending + '</span>' : '';
-    renderToday(); go('home'); startGps(); renderDocCard(); track('เปิดแอป');
-    if (r.requireFace) loadModels();
-    renderFaceState();
-  }).catch(fail);
+  var cached = null;
+  try { cached = JSON.parse(store('blhr_me') || 'null'); } catch (e) { cached = null; }
+  var used = false;
+  if (cached && cached.ok && cached.consent && !ME) { if (cached.today !== localDate()) { cached.in = ''; cached.out = ''; } applyMe(cached, true, true); used = true; }
+  else busy('กำลังโหลดข้อมูล…');
+  api('me').then(function (r) { if (!used) closeModal(); applyMe(r, !used); })
+    .catch(function (e) { if (!used) fail(e); });
+}
+function localDate() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function applyMe(r, nav, fromCache) {
+  var was = ME; ME = r;
+  if (!fromCache) { try { var c = {}; for (var k in r) c[k] = r[k]; store('blhr_me', JSON.stringify(c)); } catch (e) { } }
+  $('hName').textContent = r.name; $('hSub').textContent = (r.position ? r.position + ' · ' : '') + r.job + ' · ' + r.id;
+  if (!r.consent) { $('tabs').classList.add('hide'); go('consent'); return; }
+  $('tabs').classList.remove('hide');
+  $('tabBoss').classList.toggle('hide', r.role === 'พนักงาน');
+  $('tabAdmin').classList.toggle('hide', !r.isAdmin);
+  $('pendBadge').innerHTML = r.pending ? '<span class="badge">' + r.pending + '</span>' : '';
+  renderToday(); renderDocCard(); renderFaceState();
+  if (nav) { go('home'); if (!was) { startGps(); track('เปิดแอป'); if (r.requireFace) loadModels(); } }
 }
 function renderToday() {
   $('tdDate').textContent = ME.todayText; $('tdIn').textContent = ME.in || '–'; $('tdOut').textContent = ME.out || '–';
@@ -547,7 +557,7 @@ function resetSelf() { SELF = { desc: [], photos: [], alt: SELF && SELF.alt }; d
 function selfAltMode() { SELF.alt = true; drawSelf(); }
 function selfLive() {
   openLive({ kind: 'self', title: 'ลงทะเบียนใบหน้า' }).then(function (r) {
-    SELF = { desc: r.descs, photos: r.photos, alt: false }; drawSelf(); toast('ได้ภาพ 3 มุมแล้ว กดส่งให้แอดมินอนุมัติ');
+    SELF = { desc: r.descs, photos: r.photos, alt: false }; drawSelf(); toast('ได้ภาพครบแล้ว กดส่งให้แอดมินอนุมัติ');
   }).catch(function (e) { if (!e.cancel) fail(e); });
 }
 function drawSelf() {
@@ -591,13 +601,14 @@ function startPunch(type) {
     return fail(new Error('มือถือยังไม่ให้สิทธิ์ตำแหน่ง จึงลงเวลาไม่ได้ — ทำตามขั้นตอนในกรอบสีเหลือง แล้วกด "ขออนุญาตตำแหน่ง" ให้ขึ้น 📍 พิกัดพร้อม ก่อนสแกน')); }
   var posP = freshPos(); posP.catch(function () { }); var t0 = Date.now();
   openLive({ kind: 'punch', title: type === 'IN' ? 'สแกนหน้า เข้างาน' : 'สแกนหน้า ออกงาน', allowAlt: false }).then(function (r) {
-    track('สแกนหน้าสำเร็จ', Date.now() - t0);
+    track('สแกนหน้าสำเร็จ', Date.now() - t0); scanNote(r.stats, 'สำเร็จ');
     busy('กำลังตรวจพิกัดและบันทึกเวลา…');
     return posP.catch(function () { return freshPos(); }).then(function (pos) {
-      return api('punch', { type: type, lat: pos.lat, lng: pos.lng, acc: pos.acc, descriptor: r.desc, photo: r.photo, method: 'live', moves: r.moves });
+      return api('punch', { type: type, lat: pos.lat, lng: pos.lng, acc: pos.acc, descriptor: r.desc, photo: r.photo, method: 'scan' });
     }).then(punchDone);
   }).catch(function (e) {
-    if (e.cancel) { track('ยกเลิกสแกนหน้า', Date.now() - t0); return; }
+    if (e.cancel) { track('ยกเลิกสแกนหน้า', Date.now() - t0); scanNote(e.stats, 'ยกเลิก'); return; }
+    scanNote(e.stats, 'ไม่สำเร็จ: ' + (e.message || ''));
     track(e.camera ? 'เปิดกล้องไม่ได้' : e.timeout ? 'หาพิกัดไม่ทัน' : /สิทธิ์ตำแหน่ง|หาพิกัด/.test(e.message || '') ? 'หาพิกัดไม่ได้' : 'ลงเวลาไม่สำเร็จ (ฝั่งแอป)');
     if (e.camera) return fail(new Error(e.message + ' — ถ้าเปิดกล้องไม่ได้จริง ให้ลงชื่อในใบลงเวลากระดาษแล้วแจ้งแอดมิน'));
     fail(e);
@@ -802,7 +813,7 @@ function startEnroll(add) {
   var id = $('enEmp').value, name = $('enEmp').selectedOptions[0] ? $('enEmp').selectedOptions[0].textContent : id;
   openLive({ kind: 'enroll', title: 'ลงทะเบียน: ' + name.replace(/^[✓•] /, '') }).then(function (r) {
     busy('กำลังบันทึก…'); return api('enrollFace', { empId: id, descriptors: r.descs });
-  }).then(function (r) { closeModal(); toast('บันทึกใบหน้าแล้ว (' + r.count + ' มุม)'); loadAdmin(); }).catch(function (e) { if (!e.cancel) fail(e); });
+  }).then(function (r) { closeModal(); toast('บันทึกใบหน้าแล้ว (' + r.count + ' ภาพ)'); loadAdmin(); }).catch(function (e) { if (!e.cancel) fail(e); });
 }
 function doEnroll(mode, file) {
   busy('กำลังอ่านใบหน้า…');
@@ -880,6 +891,13 @@ function flushTrack() {
   try { post({ action: 'track', p: { id: ME ? ME.id : '', events: ev } }).catch(function () { }); } catch (x) { }
 }
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flushTrack(); });
+/* สแกนที่ช้าหรือไม่สำเร็จ ส่งรายละเอียดทางเทคนิคเข้าหน้า "การใช้งาน" ของเจ้าของ เพื่อใช้ปรับปรุง */
+function scanNote(st, result) {
+  if (!st) return;
+  var slow = (st.total || 0) > 12000;
+  if (result === 'สำเร็จ' && !slow && !st.cpu && !st.bad) return;
+  reportErr('สแกนหน้า ' + result + (slow ? ' (ช้า)' : '') + ' · รวม ' + Math.round((st.total || 0) / 1000) + ' วิ · โหลด ' + (st.load || 0) + ' กล้อง ' + (st.cam || 0) + ' เจอหน้า ' + (st.first || 0) + ' มิลลิวินาที · เฟรม ' + (st.frames || 0) + ' ไม่พบ ' + (st.noFace || 0) + ' ไกล ' + (st.far || 0) + ' ไม่กลาง ' + (st.off || 0) + ' ค้าง ' + (st.slow || 0) + ' ระดับ ' + (st.lvl || 0) + (st.cpu ? ' สลับโหมด' : '') + (st.bad ? ' ค่าเสีย ' + st.bad : '') + ' · ' + (st.vw || 0) + 'x' + (st.vh || 0) + ' ' + (st.be || ''));
+}
 function reportIssue() {
   modal('<h3>แจ้งปัญหาการใช้งาน</h3><div class="mut">เล่าสั้น ๆ ว่าทำอะไรแล้วเกิดอะไรขึ้น เจ้าของระบบจะเห็นทันที</div><textarea id="irText" maxlength="400" placeholder="เช่น กดสแกนหน้าแล้วจอค้าง / หาพิกัดไม่ได้ที่อาคาร..."></textarea>' +
     '<button class="btn" onclick="sendIssue()">ส่ง</button><button class="btn sec" onclick="closeModal()">ยกเลิก</button>');
@@ -889,7 +907,7 @@ function sendIssue() {
   busy('กำลังส่ง…'); api('issueReport', { text: t }).then(function () { closeModal(); toast('ส่งแล้ว ขอบคุณครับ'); }).catch(fail);
 }
 /* ---------- อัปเดตอัตโนมัติ ---------- */
-var FE_VERSION = 'bl6.0';
+var FE_VERSION = 'bl6.1';
 function checkUpdate() {
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
     if (v && v.version && v.version !== FE_VERSION && store('blhr_upd') !== v.version) {
