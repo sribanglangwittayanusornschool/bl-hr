@@ -1,0 +1,336 @@
+/* หลังบ้านในแอป (แอดมิน/เลขา) — แดชบอร์ด พนักงาน ใบสมัคร เอกสาร เงินเดือน-รายงาน วันขาดคน ตั้งค่า
+   ใช้ฟังก์ชันกลางจาก index.html: $, esc, money, api, busy, modal, closeModal, toast, fail, fileData, ME */
+var AD = { view: 'dash', staff: null, reg: null, board: null, ym: null, job: '' };
+var AD_MENU = [['dash', '📊', 'ภาพรวม'], ['staff', '👥', 'พนักงาน'], ['reg', '📝', 'ใบสมัคร'], ['docs', '📄', 'เอกสาร'], ['pay', '💰', 'เงินเดือน/รายงาน'],
+  ['short', '⚠️', 'วันขาดคน'], ['face', '🙂', 'ใบหน้า/แก้เวลา'], ['set', '⚙️', 'ตั้งค่า']];
+var JOBS_ALL = ['ช่าง 32', 'อพ.สธ.', 'ขับรถ', 'สำนักงาน'];
+
+function adminOpen(view) {
+  if (view) AD.view = view;
+  $('adSeg').innerHTML = AD_MENU.map(function (m) { return '<button class="' + (m[0] === AD.view ? 'on' : '') + '" onclick="adminOpen(\'' + m[0] + '\')">' + m[1] + ' ' + m[2] + '</button>'; }).join('');
+  $('adFace').classList.toggle('hide', AD.view !== 'face');
+  $('adView').innerHTML = '';
+  $('adVer').textContent = 'แอป ' + (window.FE_VERSION || '') + (ME && ME.version ? ' · ระบบ ' + ME.version : '');
+  AD.loading = ({ dash: adDash, staff: adStaff, reg: adReg, docs: adDocs, pay: adPay, short: adShort, face: loadAdmin, set: adSet })[AD.view]();
+}
+function ymNow() { return (ME && ME.today ? ME.today : new Date().toISOString()).slice(0, 7); }
+function jobSel(id, val, all) { return '<select id="' + id + '">' + (all ? '<option value="">ทุกงาน</option>' : '') + JOBS_ALL.map(function (j) { return '<option' + (j === val ? ' selected' : '') + '>' + j + '</option>'; }).join('') + '</select>'; }
+function downloadFile(f, url) {
+  try {
+    var bin = atob(f.data), u8 = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    var href = URL.createObjectURL(new Blob([u8], { type: f.mime }));
+    var a = document.createElement('a'); a.href = href; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+    modal('<div class="res"><div class="ic">📄</div><h3>' + esc(f.name) + '</h3><a class="btn" href="' + href + '" target="_blank" download="' + esc(f.name) + '">เปิด / บันทึกไฟล์</a>' +
+      (url ? '<a class="btn sec" href="' + esc(url) + '" target="_blank">เปิดใน Google Drive</a>' : '') + '<button class="btn sec" onclick="closeModal()">ปิด</button></div>');
+  } catch (e) { fail(e); }
+}
+function viewFile(action, p) {
+  busy('กำลังเปิดไฟล์…');
+  api(action, p).then(function (r) {
+    var f = r.file;
+    if (/^image\//.test(f.mime)) modal('<img src="data:' + f.mime + ';base64,' + f.data + '" style="width:100%;border-radius:8px"><button class="btn sec" onclick="closeModal()">ปิด</button>');
+    else downloadFile(f);
+  }).catch(fail);
+}
+
+/* ---------- ภาพรวม ---------- */
+function adDash() {
+  busy('กำลังโหลด…');
+  api('dash').then(function (r) {
+    closeModal(); var P = r.pending;
+    var tiles = [['boss', '✅', 'ใบลา', P.leave], ['boss', '⏱', 'ขอแก้เวลา', P.fix], ['boss', '🙂', 'ใบหน้า', P.face], ['reg', '📝', 'ใบสมัครใหม่', P.reg], ['docs', '📄', 'เอกสารรอตรวจ', P.doc]];
+    $('adView').innerHTML = '<div class="card"><h3>วันนี้ ' + esc(r.today) + ' · ' + esc(r.now) + ' น.</h3>' + (r.workday ? '' : '<div class="chip warn">วันหยุด ' + esc(r.holiday || '') + '</div>') +
+      (r.jobs.length ? r.jobs.map(function (j) {
+        return '<div style="margin-top:10px"><b>' + esc(j.job) + '</b> <small class="k">' + j.total + ' คน</small><div class="kpi"><div><b style="color:var(--ok)">' + j.in + '</b>ลงเวลาแล้ว</div><div><b style="color:var(--warn)">' + j.late + '</b>สาย</div><div><b>' + j.leave + '</b>ลา</div><div><b style="color:var(--bad)">' + j.none + '</b>ยังไม่มา</div></div>' +
+          (j.none && r.workday ? '<details style="margin-top:4px"><summary class="mut">ดูรายชื่อที่ยังไม่ลงเวลา</summary><div class="mut" style="font-size:13.5px">' + j.noneList.map(esc).join('<br>') + '</div></details>' : '') + '</div>';
+      }).join('') : '<div class="mut">ยังไม่มีพนักงานที่เริ่มงาน</div>') + '</div>' +
+      '<div class="card"><h3>รอดำเนินการ</h3><div class="grid2">' + tiles.map(function (t) {
+        return '<button class="tile" onclick="' + (t[0] === 'boss' ? "go('boss')" : "adminOpen('" + t[0] + "')") + '"><i>' + t[1] + '</i>' + t[2] + (t[3] ? '<span class="badge">' + t[3] + '</span>' : '') + '</button>';
+      }).join('') + '</div></div>' +
+      '<div class="card mut" style="font-size:13.5px">ลิงก์ลงทะเบียนพนักงานใหม่ (ส่งในกลุ่ม LINE ได้):<br><input readonly value="' + esc(location.origin + location.pathname.replace(/[^\/]*$/, '') + 'register/') + '" onclick="this.select()"></div>';
+  }).catch(fail);
+}
+
+/* ---------- พนักงาน ---------- */
+var EMP_FIELDS = [['name', 'ชื่อ-สกุล'], ['job', 'งาน', 'job'], ['position', 'ตำแหน่ง'], ['unit', 'หน่วยงาน กฟผ.', 'unit'], ['edu', 'วุฒิ', 'edu'], ['wage', 'ค่าจ้าง/เดือน', 'num'],
+  ['startDate', 'วันเริ่มงาน', 'date'], ['endDate', 'วันสิ้นสุด', 'date'], ['idCard', 'เลขบัตรประชาชน', 'tel'], ['birth', 'วันเกิด', 'date'], ['phone', 'โทร', 'tel'], ['email', 'อีเมล'],
+  ['bank', 'ธนาคาร'], ['account', 'เลขบัญชี', 'tel'], ['address', 'ที่อยู่'], ['role', 'บทบาท', 'role'], ['approver', 'ผู้อนุมัติ (รหัส)'], ['sso', 'ประกันสังคม', 'yn'], ['payroll', 'คิดเงินเดือน', 'yn'],
+  ['vacation', 'สิทธิพักร้อน (วัน)', 'num'], ['extraDocs', 'ใบรับรองเฉพาะคน', 'docs'], ['status', 'สถานะ', 'status']];
+function adStaff() {
+  busy('กำลังโหลด…');
+  api('staffList').then(function (r) {
+    closeModal(); AD.staff = r;
+    $('adView').innerHTML = '<div class="card"><div class="row"><input id="stQ" placeholder="ค้นหาชื่อ/รหัส" oninput="stDraw()"><div style="flex:0 0 40%">' + jobSel('stJob', '', true) + '</div></div>' +
+      '<button class="btn" onclick="stEdit(\'\')">+ เพิ่มพนักงาน</button><div id="stList" class="list"></div></div>';
+    $('stJob').onchange = stDraw; stDraw();
+  }).catch(fail);
+}
+function stDraw() {
+  var q = ($('stQ').value || '').trim().toLowerCase(), j = $('stJob').value;
+  var L = AD.staff.list.filter(function (e) { return (!j || e.job === j) && (!q || (e.id + ' ' + e.name).toLowerCase().indexOf(q) >= 0); });
+  $('stList').innerHTML = '<div class="mut" style="font-size:13px">' + L.length + ' คน · ✓หน้า = ลงทะเบียนใบหน้าแล้ว · เอกสาร = ผ่าน/ทั้งหมด</div>' + L.map(function (e) {
+    return '<div class="it" onclick="stEdit(\'' + esc(e.id) + '\')" style="cursor:pointer"><div><b>' + esc(e.id) + '</b> ' + esc(e.name) + (e.status === 'ลาออก' ? ' <span class="chip">ลาออก</span>' : '') +
+      '<br><small class="k">' + esc(e.job + (e.unit ? ' · ' + e.unit : '') + (e.position ? ' · ' + e.position : '')) + '</small></div><div style="text-align:right;flex:0 0 auto">' +
+      (e.face ? '<span class="chip ok">✓หน้า</span>' : '<span class="chip">ไม่มีหน้า</span>') + (e.docs ? '<br><span class="chip ' + (e.docsLate ? 'bad' : '') + '">เอกสาร ' + e.docs + '</span>' : '') + '</div></div>';
+  }).join('');
+}
+function stEdit(id) {
+  var e = id ? AD.staff.list.filter(function (x) { return x.id === id; })[0] : { job: 'ช่าง 32', role: 'พนักงาน', sso: 'Y', payroll: 'Y', status: 'ทำงาน' };
+  var units = AD.staff.units, reqs = AD.staff.docReqs.filter(function (q) { return q.mandatory === 'N'; });
+  var inp = function (f) {
+    var k = f[0], v = e[k] == null ? '' : e[k], t = f[2];
+    if (t === 'job') return '<select id="se_' + k + '">' + JOBS_ALL.map(function (j) { return '<option' + (j === v ? ' selected' : '') + '>' + j + '</option>'; }).join('') + '</select>';
+    if (t === 'role') return '<select id="se_' + k + '">' + ['พนักงาน', 'หัวหน้า', 'แอดมิน'].map(function (j) { return '<option' + (j === v ? ' selected' : '') + '>' + j + '</option>'; }).join('') + '</select>';
+    if (t === 'yn') return '<select id="se_' + k + '"><option' + (v !== 'N' ? ' selected' : '') + '>Y</option><option' + (v === 'N' ? ' selected' : '') + '>N</option></select>';
+    if (t === 'status') return '<select id="se_' + k + '">' + ['ทำงาน', 'ลาออก'].map(function (j) { return '<option' + (j === v ? ' selected' : '') + '>' + j + '</option>'; }).join('') + '</select>';
+    if (t === 'edu') return '<select id="se_' + k + '">' + ['', 'ปวส.', 'ต่ำกว่า ปวช.', 'ปวช.', 'ปริญญาตรี'].map(function (j) { return '<option' + (j === v ? ' selected' : '') + '>' + j + '</option>'; }).join('') + '</select>';
+    if (t === 'unit') return '<input id="se_' + k + '" list="unitList" value="' + esc(v) + '"><datalist id="unitList">' + units.map(function (u) { return '<option value="' + esc(u.unit) + '">' + esc(u.job) + '</option>'; }).join('') + '</datalist>';
+    if (t === 'docs') return reqs.map(function (q) { var on = String(v).split(',').indexOf(q.code) >= 0; return '<label style="display:flex;gap:6px;align-items:center;color:#1b1f24;margin:4px 0"><input type="checkbox" class="se_doc" value="' + esc(q.code) + '" style="width:auto"' + (on ? ' checked' : '') + '> ' + esc(q.name) + '</label>'; }).join('');
+    return '<input id="se_' + k + '" type="' + (t === 'date' ? 'date' : t === 'num' ? 'number' : 'text') + '"' + (t === 'tel' ? ' inputmode="numeric"' : '') + ' value="' + esc(v) + '">';
+  };
+  modal('<h3>' + (id ? 'แก้ไข ' + esc(id) : 'เพิ่มพนักงาน') + '</h3>' + EMP_FIELDS.map(function (f) { return '<label>' + esc(f[1]) + '</label>' + inp(f); }).join('') +
+    '<button class="btn" onclick="stSave(\'' + esc(id) + '\')">บันทึก</button>' +
+    (id ? '<div class="row"><button class="btn sec" onclick="stPin(\'' + esc(id) + '\')">รีเซ็ต PIN</button><button class="btn sec" onclick="stFace(\'' + esc(id) + '\')">ล้างใบหน้า</button></div>' +
+      '<button class="btn sec" onclick="dcFor(\'' + esc(id) + '\')">ดู/ส่งเอกสารแทน</button>' : '') +
+    '<button class="btn sec" onclick="closeModal()">ยกเลิก</button>');
+}
+function stSave(id) {
+  var d = {};
+  EMP_FIELDS.forEach(function (f) { if (f[2] === 'docs') return; var el = $('se_' + f[0]); if (el) d[f[0]] = el.value.trim(); });
+  d.extraDocs = Array.prototype.map.call(document.querySelectorAll('.se_doc:checked'), function (x) { return x.value; }).join(',');
+  busy('กำลังบันทึก…');
+  api('staffSave', { id: id || null, data: d }).then(function (r) {
+    if (r.pin) modal('<div class="res"><div class="ic">✅</div><h3>เพิ่มพนักงานแล้ว</h3><div>รหัส <b>' + esc(r.id) + '</b> · PIN แรก <b>' + esc(r.pin) + '</b><br><small class="k">เข้าระบบครั้งแรกแล้วระบบจะให้ตั้ง PIN ใหม่</small></div><button class="btn" onclick="adStaff()">ตกลง</button></div>');
+    else { toast('บันทึกแล้ว'); adStaff(); }
+  }).catch(fail);
+}
+function stPin(id) {
+  if (!confirm('ตั้ง PIN ใหม่ให้ ' + id + ' ?')) return;
+  busy(); api('staffResetPin', { empId: id }).then(function (r) { modal('<div class="res"><div class="ic">🔑</div><h3>PIN ใหม่ของ ' + esc(id) + '</h3><div class="clock">' + esc(r.pin) + '</div><div class="mut">แจ้งพนักงาน · เข้าระบบแล้วต้องตั้ง PIN ใหม่</div><button class="btn" onclick="closeModal()">ตกลง</button></div>'); }).catch(fail);
+}
+function stFace(id) {
+  if (!confirm('ล้างใบหน้าของ ' + id + ' ? พนักงานต้องลงทะเบียนใบหน้าใหม่ก่อนลงเวลา')) return;
+  busy(); api('faceReset', { empId: id }).then(function () { toast('ล้างใบหน้าแล้ว'); adStaff(); }).catch(fail);
+}
+
+/* ---------- ใบสมัคร (ลงทะเบียนออนไลน์) ---------- */
+var REG_C = { 'รอตรวจ': 'warn', 'ขาดเอกสาร': 'bad', 'ไม่ผ่าน': 'bad', 'รับเข้าทำงาน': 'ok', 'ยกเลิก': '' };
+function adReg() {
+  busy('กำลังโหลด…');
+  api('regList').then(function (r) {
+    closeModal(); AD.reg = r;
+    var st = ['รอตรวจ', 'ขาดเอกสาร', 'รับเข้าทำงาน', 'ไม่ผ่าน'];
+    $('adView').innerHTML = '<div class="card"><h3>ใบสมัคร / ลงทะเบียนพนักงาน</h3><div class="seg" id="rgSeg">' + [''].concat(st).map(function (s) {
+      var n = r.list.filter(function (x) { return !s || x.status === s; }).length;
+      return '<button onclick="rgDraw(\'' + s + '\')" data-s="' + s + '">' + (s || 'ทั้งหมด') + ' ' + n + '</button>';
+    }).join('') + '</div><div id="rgList" class="list"></div></div>';
+    rgDraw('รอตรวจ');
+  }).catch(fail);
+}
+function rgDraw(s) {
+  document.querySelectorAll('#rgSeg button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-s') === s); });
+  var L = AD.reg.list.filter(function (x) { return !s || x.status === s; });
+  $('rgList').innerHTML = L.map(function (x) {
+    return '<div class="it" style="cursor:pointer" onclick="rgOpen(\'' + esc(x.no) + '\')"><div><b>' + esc(x.name) + '</b> <small class="k">' + esc(x.no) + '</small><br><small class="k">' + esc(x.job + ' · ' + x.phone + ' · ส่ง ' + String(x.stamp).slice(0, 16) + ' · เอกสาร ' + x.docs.length) + (x.old ? ' · พนักงานเดิม' : '') + '</small></div>' +
+      '<span class="chip ' + (REG_C[x.status] || '') + '">' + esc(x.status) + (x.empId ? ' ' + esc(x.empId) : '') + '</span></div>';
+  }).join('') || '<div class="mut">ไม่มีรายการ</div>';
+}
+function rgOpen(no) {
+  var x = AD.reg.list.filter(function (r) { return r.no === no; })[0];
+  var units = AD.reg.units.map(function (u) { return u.split('|'); });
+  var info = [['เลขบัตร', x.idCard], ['วันเกิด', x.birth], ['โทร', x.phone], ['ที่อยู่', x.address], ['งาน', x.job], ['ทักษะ/ตำแหน่ง', x.skill], ['วุฒิ', x.edu], ['บัญชี', (x.bank || '') + ' ' + (x.account || '')], ['พนักงานเดิม', x.old ? 'ใช่' : 'ไม่ใช่'], ['หมายเหตุ', x.note]];
+  modal('<h3>' + esc(x.name) + ' <small class="k">' + esc(x.no) + '</small></h3><div class="list">' + info.map(function (i) { return '<div class="it"><small class="k">' + esc(i[0]) + '</small><span style="text-align:right">' + esc(i[1] || '-') + '</span></div>'; }).join('') + '</div>' +
+    '<h3 style="margin-top:10px">เอกสารที่แนบ</h3><div>' + (x.docs.length ? x.docs.map(function (c) { return '<button class="btn sec mini" onclick="viewFile(\'regFile\',{no:\'' + esc(x.no) + '\',code:\'' + esc(c) + '\'})">' + esc(c) + '</button>'; }).join('') : '<span class="mut">ไม่มี</span>') + '</div>' +
+    (x.status === 'รับเข้าทำงาน' ? '<div class="chip ok" style="margin-top:10px">รับเข้าทำงานแล้ว รหัส ' + esc(x.empId) + '</div><button class="btn sec" onclick="closeModal()">ปิด</button>' :
+      '<h3 style="margin-top:12px">รับเข้าทำงาน</h3><label>งาน</label>' + jobSel('rgJob', x.job) +
+      '<label>หน่วยงาน กฟผ.</label><input id="rgUnit" list="rgUnits"><datalist id="rgUnits">' + units.map(function (u) { return '<option value="' + esc(u[1]) + '">' + esc(u[0]) + '</option>'; }).join('') + '</datalist>' +
+      '<div class="row"><div><label>ตำแหน่ง</label><input id="rgPos" value="' + esc(x.skill || '') + '"></div><div><label>วุฒิ</label><select id="rgEdu">' + ['ปวส.', 'ต่ำกว่า ปวช.', 'ปวช.', 'ปริญญาตรี'].map(function (e) { return '<option' + (e === x.edu ? ' selected' : '') + '>' + e + '</option>'; }).join('') + '</select></div></div>' +
+      '<div class="row"><div><label>ค่าจ้าง/เดือน</label><input id="rgWage" type="number" placeholder="15300 / 13000"></div><div><label>วันเริ่มงาน</label><input id="rgStart" type="date" value="2027-01-01"></div></div>' +
+      '<button class="btn in" onclick="rgDecide(\'' + esc(x.no) + '\',\'รับเข้าทำงาน\')">✓ รับเข้าทำงาน (สร้างรหัสพนักงาน)</button>' +
+      '<label>หรือแจ้งผู้สมัคร (ผู้สมัครเห็นข้อความนี้ในหน้าตรวจสถานะ)</label><input id="rgNote" value="' + esc(x.note || '') + '" placeholder="เช่น ขอสำเนาทะเบียนบ้านเพิ่ม">' +
+      '<div class="row"><button class="btn sec" onclick="rgDecide(\'' + esc(x.no) + '\',\'ขาดเอกสาร\')">ขาดเอกสาร</button><button class="btn bad" onclick="rgDecide(\'' + esc(x.no) + '\',\'ไม่ผ่าน\')">ไม่ผ่าน</button></div>' +
+      '<button class="btn sec" onclick="closeModal()">ปิด</button>'));
+}
+function rgDecide(no, d) {
+  var p = { no: no, decision: d, note: $('rgNote') ? $('rgNote').value : '' };
+  if (d === 'รับเข้าทำงาน') { p.job = $('rgJob').value; p.unit = $('rgUnit').value; p.position = $('rgPos').value; p.edu = $('rgEdu').value; p.wage = $('rgWage').value; p.startDate = $('rgStart').value; }
+  busy('กำลังบันทึก…');
+  api('regDecide', p).then(function (r) {
+    if (r.id) modal('<div class="res"><div class="ic">✅</div><h3>รับเข้าทำงานแล้ว</h3><div>รหัสพนักงาน <b>' + esc(r.id) + '</b><br>PIN แรก <b>' + esc(r.pin) + '</b> (เลขบัตร 6 หลักท้าย)</div><div class="mut">เอกสารจากใบสมัครย้ายไปที่ "เอกสาร" สถานะรอตรวจ</div><button class="btn" onclick="adReg()">ตกลง</button></div>');
+    else { toast('บันทึกแล้ว'); adReg(); }
+  }).catch(fail);
+}
+
+/* ---------- เอกสาร ---------- */
+var DOC_MIN = { CONFINED: 15, HEIGHT: 12, ELEC: 7, JPT: 1 };
+function adDocs() {
+  busy('กำลังโหลด…');
+  return api('docBoard', { job: AD.job }).then(function (r) {
+    closeModal(); AD.board = r;
+    var cnt = Object.keys(DOC_MIN).map(function (k) { var c = r.cols.filter(function (q) { return q.code === k; })[0]; return c ? '<span class="chip ' + ((r.count[k] || 0) >= DOC_MIN[k] ? 'ok' : 'warn') + '">' + esc(c.name.replace('ใบรับรอง', '').replace('วุฒิบัตร ', '')) + ' ' + (r.count[k] || 0) + '/' + DOC_MIN[k] + '</span>' : ''; }).join('');
+    var late = r.rows.filter(function (x) { return x.sum.overdue; }).length, full = r.rows.filter(function (x) { return x.sum.done === x.sum.total; }).length;
+    $('adView').innerHTML = '<div class="card"><div class="row"><div>' + jobSel('dcJob', AD.job, true) + '</div></div>' +
+      '<div class="kpi" style="margin-top:8px"><div><b style="color:var(--ok)">' + full + '</b>ครบทุกอย่าง</div><div><b style="color:var(--bad)">' + late + '</b>มีรายการเลยกำหนด</div><div><b style="color:var(--warn)">' + r.waiting.length + '</b>รอตรวจ</div></div>' +
+      '<div style="margin-top:6px"><small class="k">ใบรับรองงานช่าง (ผ่าน/ขั้นต่ำ TOR):</small> ' + cnt + '</div></div>' +
+      '<div class="card"><h3>รอตรวจ</h3><div class="list">' + (r.waiting.map(function (w) {
+        return '<div class="it" style="display:block"><b>' + esc(w.name) + '</b> <small class="k">' + esc(w.empId) + '</small> · ' + esc(w.docName) + '<br><small class="k">ส่ง ' + esc(String(w.stamp).slice(0, 16)) + ' โดย ' + esc(w.by || '') + '</small>' +
+          '<div>' + (w.hasFile ? '<button class="btn sec mini" onclick="viewFile(\'docFile\',{no:\'' + esc(w.no) + '\'})">👁 ดูไฟล์</button>' : '') +
+          '<button class="btn in mini" onclick="dcDecide(\'' + esc(w.no) + '\',true)">ผ่าน</button><button class="btn bad mini" onclick="dcDecide(\'' + esc(w.no) + '\',false)">ไม่ผ่าน</button></div></div>';
+      }).join('') || '<div class="mut">ไม่มีเอกสารรอตรวจ</div>') + '</div></div>' +
+      '<div class="card"><h3>ตารางเอกสารรายคน</h3><div class="mut" style="font-size:13px">✓ ผ่าน · ⏳ รอตรวจ · ✗ ไม่ผ่าน/หมดอายุ · ! เลยกำหนด · ว่าง = ยังไม่มี · แตะชื่อเพื่อส่ง/บันทึกแทน</div><div class="scrollx"><table class="mx"><tr><th>ชื่อ</th>' +
+      r.cols.map(function (c) { return '<th title="' + esc(c.name) + '">' + esc(c.code) + '</th>'; }).join('') + '<th>ครบ</th></tr>' +
+      r.rows.map(function (x) {
+        var by = {}; x.items.forEach(function (i) { by[i.code] = i; });
+        return '<tr><td class="l"><a href="#" onclick="dcPerson(\'' + esc(x.id) + '\');return false">' + esc(x.id + ' ' + x.name) + '</a></td>' + r.cols.map(function (c) {
+          var i = by[c.code]; if (!i) return '<td style="background:#f3f3f3"></td>';
+          var sym = i.state === 'ผ่าน' ? '✓' : i.state === 'รอตรวจ' ? '⏳' : (i.state === 'ไม่ผ่าน' || i.state === 'หมดอายุ') ? '✗' : '';
+          if (i.overdue) sym += '!';
+          return '<td style="' + (i.state === 'ผ่าน' ? 'color:var(--ok)' : i.overdue ? 'background:#fde8e8;color:var(--bad)' : '') + '">' + sym + '</td>';
+        }).join('') + '<td>' + x.sum.done + '/' + x.sum.total + '</td></tr>';
+      }).join('') + '</table></div><div class="mut" style="font-size:12.5px;margin-top:6px">' + r.cols.map(function (c) { return esc(c.code) + ' = ' + esc(c.name) + (c.ref ? ' (' + esc(c.ref) + ')' : ''); }).join('<br>') + '</div></div>';
+    $('dcJob').onchange = function () { AD.job = this.value; adDocs(); };
+  }).catch(fail);
+}
+function dcFor(id) { closeModal(); AD.job = ''; adminOpen('docs'); if (AD.loading && AD.loading.then) AD.loading.then(function () { dcPerson(id); }); }
+function dcDecide(no, ok) {
+  var note = '', exp = '';
+  if (!ok) { note = (prompt('เหตุผลที่ไม่ผ่าน (พนักงานเห็นข้อความนี้)') || '').trim(); if (!note) return toast('ต้องใส่เหตุผล'); }
+  else exp = (prompt('วันหมดอายุของเอกสาร (ถ้ามี) เช่น 2028-12-31 — เว้นว่างได้') || '').trim();
+  busy(); api('docDecide', { no: no, pass: ok, note: note, expire: exp }).then(function (r) { toast('บันทึก: ' + r.status); adDocs(); }).catch(fail);
+}
+function dcPerson(id) {
+  var x = AD.board && AD.board.rows.filter(function (r) { return r.id === id; })[0];
+  if (!x) return toast('ไม่พบในตาราง (ตรวจตัวกรองงาน)');
+  var names = {}; AD.board.cols.forEach(function (c) { names[c.code] = c.name; });
+  modal('<h3>' + esc(x.id + ' ' + x.name) + '</h3><div class="mut">' + esc(x.job + (x.unit ? ' · ' + x.unit : '') + (x.start ? ' · เริ่มงาน ' + x.start : '')) + '</div>' +
+    x.items.map(function (i) {
+      return '<div class="doc" style="display:block"><div><b>' + esc(names[i.code] || i.code) + '</b> <span class="chip ' + (i.state === 'ผ่าน' ? 'ok' : i.overdue ? 'bad' : i.state === 'รอตรวจ' ? 'warn' : '') + '">' + esc(i.state) + '</span><br><small class="k">' + (i.overdue ? 'เลยกำหนด ' + esc(i.due) : 'กำหนด ' + esc(i.due)) + (i.expire ? ' · หมดอายุ ' + esc(i.expire) : '') + (i.note ? ' · ' + esc(i.note) : '') + '</small></div><div>' +
+        (i.no ? '<button class="btn sec mini" onclick="viewFile(\'docFile\',{no:\'' + esc(i.no) + '\'})">👁</button>' : '') +
+        '<button class="btn sec mini" onclick="dcUpload(\'' + esc(x.id) + '\',\'' + esc(i.code) + '\',true)">📎 แนบ+ผ่าน</button>' +
+        (i.state !== 'ผ่าน' ? '<button class="btn in mini" onclick="dcUpload(\'' + esc(x.id) + '\',\'' + esc(i.code) + '\',false)">✓ มีตัวจริงแล้ว</button>' : '') + '</div></div>';
+    }).join('') + '<button class="btn sec" onclick="closeModal()">ปิด</button>');
+}
+function dcUpload(empId, code, withFile) {
+  var go2 = function (file) {
+    var date = (prompt('วันที่ในเอกสาร (เช่น 2026-12-15) — เว้นว่างได้') || '').trim();
+    busy('กำลังบันทึก…');
+    api('uploadDoc', { empId: empId, code: code, file: file || null, pass: true, date: date, note: file ? '' : 'แอดมินตรวจตัวจริงแล้ว' })
+      .then(function () { toast('บันทึกแล้ว'); adDocs(); }).catch(fail);
+  };
+  if (!withFile) return go2(null);
+  var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*,application/pdf';
+  inp.onchange = function () { if (inp.files[0]) fileData(inp, 1800).then(go2).catch(fail); };
+  inp.click();
+}
+
+/* ---------- เงินเดือน / รายงาน ---------- */
+function adPay() {
+  AD.ym = AD.ym || ymNow();
+  $('adView').innerHTML = '<div class="card"><h3>เงินเดือนและรายงาน</h3><div class="row"><div><label>เดือน</label><input id="pyYm" type="month" value="' + AD.ym + '"></div><div><label>งาน (สำหรับรายงานส่งมอบ/KTB)</label>' + jobSel('pyJob', 'ช่าง 32', true) + '</div></div>' +
+    '<div class="grid2" style="margin-top:8px">' +
+    [['calc', '🧮', '1) คำนวณเงินเดือน'], ['list', '📋', 'ดู/แก้ตาราง'], ['confirm', '🔒', '2) ยืนยัน (ให้เห็นสลิป)'], ['unlock', '🔓', 'ปลดล็อก'], ['slips', '🧾', '3) สลิป PDF'],
+      ['report', '📊', '4) รายงานบุคลากร'], ['delivery', '📑', 'รายงานส่งมอบงาน กฟผ.'], ['ktb', '🏦', '5) ไฟล์โอน KTB']].map(function (b) {
+      return '<button class="tile" onclick="pyDo(\'' + b[0] + '\')"><i>' + b[1] + '</i>' + b[2] + '</button>';
+    }).join('') + '</div><div class="mut" style="font-size:13px;margin-top:8px">รายงานส่งมอบงาน = ใบสรุปการลงเวลาแยกหน่วยงาน (มีช่องลงนามผู้ควบคุมงาน กฟผ.) + สรุปรายคน/คนทำงานแทน + ใบขอเบิกค่าล่วงเวลา/วันหยุด/เบี้ยเลี้ยง/ที่พัก ตามอัตรา TOR — ใช้แนบใบส่งมอบงานรายเดือน (TOR ข้อ 23.2)</div></div><div id="pyOut"></div>';
+}
+function pyDo(what) {
+  AD.ym = $('pyYm').value; var job = $('pyJob').value;
+  if (!AD.ym) return toast('เลือกเดือน');
+  if (what === 'list') return pyList();
+  if (what === 'confirm' && !confirm('ยืนยันเงินเดือน ' + AD.ym + ' ? พนักงานจะเห็นสลิปทันที')) return;
+  if (what === 'unlock' && !confirm('ปลดล็อกเงินเดือน ' + AD.ym + ' ? สลิปจะหายจากแอปพนักงานจนกว่าจะยืนยันใหม่')) return;
+  busy(what === 'calc' || what === 'confirm' || what === 'unlock' ? 'กำลังทำงาน…' : 'กำลังสร้างไฟล์ (10–60 วินาที)…');
+  api('payAction', { ym: AD.ym, what: what, job: job }).then(function (r) {
+    if (r.file) downloadFile(r.file, r.url);
+    else { closeModal(); toast(r.msg || 'เสร็จแล้ว', 4500); if (what !== 'unlock') pyList(); }
+  }).catch(fail);
+}
+function pyList() {
+  busy('กำลังโหลด…');
+  api('payList', { ym: AD.ym }).then(function (r) {
+    closeModal();
+    var tot = r.list.reduce(function (a, x) { return a + x.net; }, 0);
+    $('pyOut').innerHTML = '<div class="card"><h3>เงินเดือน ' + esc(r.monthText) + ' <small class="k">' + r.list.length + ' คน · สุทธิ ' + money(tot) + '</small></h3>' + (r.list.length ? '<div class="scrollx"><table class="mx"><tr><th>รหัส</th><th>ชื่อ</th><th>มา</th><th>สาย</th><th>ลา</th><th>ขาด</th><th>หัก</th><th>OT</th><th>เบี้ยฯ</th><th>ปกส.</th><th>เบิก</th><th>สุทธิ</th><th>สถานะ</th></tr>' +
+      r.list.map(function (x) {
+        return '<tr onclick="pyEdit(\'' + esc(x.empId) + '\')" style="cursor:pointer"><td>' + esc(x.empId) + '</td><td class="l">' + esc(x.name) + '</td><td>' + x.present + '</td><td>' + x.late + '</td><td>' + x.leave + '</td><td>' + x.absent + '</td><td>' + money(x.deduct) + '</td><td>' + money(x.ot) + '</td><td>' + money(x.perDiem + x.lodging) + '</td><td>' + money(x.sso) + '</td><td>' + money(x.advance) + '</td><td><b>' + money(x.net) + '</b></td><td>' + esc(x.status) + '</td></tr>';
+      }).join('') + '</table></div><div class="mut" style="font-size:13px">แตะแถวเพื่อใส่ เบิกล่วงหน้า / ภาษี / รายได้อื่น / หักอื่น</div>' : '<div class="mut">ยังไม่มี — กด 1) คำนวณเงินเดือน</div>') + '</div>';
+    AD.pay = r.list;
+  }).catch(fail);
+}
+function pyEdit(id) {
+  var x = AD.pay.filter(function (p) { return p.empId === id; })[0];
+  if (x.status === 'ยืนยัน') return toast('ยืนยันแล้ว — ปลดล็อกก่อนแก้');
+  modal('<h3>' + esc(x.empId + ' ' + x.name) + '</h3>' + [['otherIncome', 'รายได้อื่น'], ['advance', 'เบิกล่วงหน้า'], ['tax', 'ภาษีหัก ณ ที่จ่าย'], ['otherDeduct', 'หักอื่น']].map(function (f) {
+    return '<label>' + f[1] + '</label><input id="pe_' + f[0] + '" type="number" step="0.01" value="' + (x[f[0]] || '') + '">';
+  }).join('') + '<label>หมายเหตุ (แสดงบนสลิป)</label><input id="pe_note" value="' + esc(x.note || '') + '">' +
+    '<button class="btn" onclick="pySave(\'' + esc(id) + '\')">บันทึกและคำนวณใหม่</button><button class="btn sec" onclick="closeModal()">ยกเลิก</button>');
+}
+function pySave(id) {
+  var p = { ym: AD.ym, empId: id };
+  ['otherIncome', 'advance', 'tax', 'otherDeduct', 'note'].forEach(function (k) { p[k] = $('pe_' + k).value; });
+  busy('กำลังบันทึก…'); api('payEdit', p).then(function () { closeModal(); toast('บันทึกแล้ว'); pyList(); }).catch(fail);
+}
+
+/* ---------- วันขาดคน (ตรวจภายใน — ค่าปรับ TOR) ---------- */
+function adShort() {
+  AD.ym = AD.ym || ymNow();
+  $('adView').innerHTML = '<div class="card"><h3>วันที่ขาดคนโดยไม่มีคนแทน</h3><div class="mut" style="font-size:13.5px">TOR ช่าง 32 ข้อ 12: ไม่มีคนมาทำงานครบ ปรับวันละ 0.20% ของค่าบริการคนนั้นทั้งปี · ใส่ชื่อคนทำงานแทนเพื่อตัดออก · หน้านี้ใช้ตรวจภายใน ไม่ต้องส่ง กฟผ.</div>' +
+    '<div class="row"><div><label>เดือน</label><input id="shYm" type="month" value="' + AD.ym + '"></div><div><label>งาน</label>' + jobSel('shJob', '', true) + '</div></div><button class="btn" onclick="shLoad()">ตรวจ</button></div><div id="shOut"></div>';
+  shLoad();
+}
+function shLoad() {
+  AD.ym = $('shYm').value;
+  busy('กำลังตรวจ…');
+  api('shortCheck', { ym: AD.ym, job: $('shJob').value }).then(function (r) {
+    closeModal();
+    $('shOut').innerHTML = '<div class="card"><h3>' + esc(r.monthText) + ' · ค่าปรับประมาณ <span style="color:' + (r.total ? 'var(--bad)' : 'var(--ok)') + '">' + money(r.total) + '</span> บาท</h3>' +
+      (r.countLeave ? '<div class="mut" style="font-size:13px">นับวันลาที่ไม่มีคนแทนด้วย (เปลี่ยนได้ที่ ตั้งค่า › PENALTY_COUNT_LEAVE)</div>' : '') +
+      (r.list.length ? r.list.map(function (x) {
+        return '<div style="border-top:1px solid var(--line);padding-top:8px;margin-top:8px"><b>' + esc(x.id + ' ' + x.name) + '</b> <small class="k">' + esc(x.job + (x.unit ? ' · ' + x.unit : '')) + '</small>' +
+          (x.shortUnits ? ' <span class="chip bad">ขาดคน ' + x.shortUnits + ' วัน ≈ ' + money(x.penalty) + '</span>' : ' <span class="chip ok">มีคนแทนครบ</span>') +
+          x.days.map(function (d) {
+            return '<div class="row" style="align-items:center;margin-top:4px"><div style="flex:0 0 42%;font-size:14px">' + esc(d.d) + ' · ' + esc(d.why) + (d.units < 1 ? ' (½)' : '') + '</div><input id="cv_' + esc(x.id) + '_' + d.date + '" value="' + esc(d.cover || '') + '" placeholder="ชื่อคนทำงานแทน"><button class="btn sec mini" style="flex:0 0 auto" onclick="shCover(\'' + esc(x.id) + '\',\'' + d.date + '\')">บันทึก</button></div>';
+          }).join('') + '</div>';
+      }).join('') : '<div class="mut">ไม่มีวันที่ขาดคน 👍</div>') + '</div>';
+  }).catch(fail);
+}
+function shCover(id, d) {
+  busy(); api('coverSave', { empId: id, date: d, cover: $('cv_' + id + '_' + d).value }).then(function () { toast('บันทึกแล้ว'); shLoad(); }).catch(fail);
+}
+
+/* ---------- ตั้งค่า (แก้ตารางในแอป) ---------- */
+var SET_TABLES = [['settings', 'ตั้งค่าทั่วไป'], ['sites', 'จุดลงเวลา (พิกัด)'], ['holidays', 'วันหยุด'], ['units', 'หน่วยงาน/ผู้ควบคุม กฟผ.'], ['rates', 'อัตราตาม TOR'], ['docreqs', 'รายการเอกสาร'], ['leavetypes', 'ประเภทลา']];
+function adSet(t) {
+  AD.table = t || AD.table || 'sites';
+  busy('กำลังโหลด…');
+  api('tableGet', { table: AD.table }).then(function (r) {
+    closeModal(); AD.tbl = r;
+    $('adView').innerHTML = '<div class="seg">' + SET_TABLES.map(function (x) { return '<button class="' + (x[0] === AD.table ? 'on' : '') + '" onclick="adSet(\'' + x[0] + '\')">' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="card"><h3>' + esc((SET_TABLES.filter(function (x) { return x[0] === AD.table; })[0] || [])[1]) + '</h3>' + setHelp(AD.table) +
+      '<div class="scrollx ed"><table class="mx" id="edT"><tr>' + r.head.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + (AD.table === 'settings' ? '' : '<th></th>') + '</tr>' +
+      r.rows.map(edRow).join('') + '</table></div>' + (AD.table === 'settings' ? '' : '<button class="btn sec" onclick="edAdd()">+ เพิ่มแถว</button>') +
+      (AD.table === 'sites' ? '<button class="btn sec" onclick="edHere()">📍 เพิ่มจุดจากตำแหน่งที่ฉันยืนอยู่</button>' : '') +
+      '<button class="btn" onclick="edSave()">บันทึก</button></div>';
+  }).catch(fail);
+}
+function setHelp(t) {
+  var h = { settings: 'แก้เฉพาะคอลัมน์ "ค่า" · เวลาใช้รูปแบบ 08:00', sites: 'รัศมีอย่างน้อย 30 ม. · ใช้กับงาน ว่าง = ทุกงาน', holidays: 'วันที่รูปแบบ 2027-02-11 (ค.ศ.) ตามประกาศวันหยุด กฟผ.',
+    units: '1 แถวต่อหน่วยงานที่ผู้ควบคุมงาน กฟผ. ลงนามรับรองรายงาน — ชื่อจะพิมพ์ในช่องลงนาม', rates: 'ค่าบริการ/คน/เดือน (รวม VAT) ใช้คิดค่าปรับ · อัตรา OT ว่าง = คิดจากค่าจ้าง',
+    docreqs: 'บังคับทุกคน N = เฉพาะคนที่ติ๊กในข้อมูลพนักงาน · กำหนดส่ง 0 = ก่อนเริ่มงาน', leavetypes: 'สิทธิลาตามกฎหมาย/สัญญา' };
+  return '<div class="mut" style="font-size:13px;margin-bottom:6px">' + esc(h[t] || '') + '</div>';
+}
+function edRow(r) {
+  var ro = AD.table === 'settings';
+  return '<tr>' + r.map(function (v, i) { return '<td><input value="' + esc(v) + '"' + (ro && i !== 1 ? ' readonly style="background:#f6f8fb;min-width:' + (i === 2 ? 260 : 130) + 'px"' : '') + '></td>'; }).join('') + (ro ? '' : '<td><button class="btn bad mini" onclick="this.closest(\'tr\').remove()">ลบ</button></td>') + '</tr>';
+}
+function edAdd() { $('edT').insertAdjacentHTML('beforeend', edRow(AD.tbl.head.map(function () { return ''; }))); }
+function edHere() {
+  busy('กำลังหาพิกัด…');
+  freshPos().then(function (p) { closeModal(); edAdd(); var tr = $('edT').rows[$('edT').rows.length - 1].querySelectorAll('input'); tr[0].value = 'จุดใหม่'; tr[1].value = p.lat.toFixed(7); tr[2].value = p.lng.toFixed(7); tr[3].value = 150; toast('เพิ่มแล้ว (แม่นยำ ±' + Math.round(p.acc) + ' ม.) แก้ชื่อแล้วกดบันทึก', 5000); }).catch(fail);
+}
+function edSave() {
+  var rows = Array.prototype.slice.call($('edT').rows, 1).map(function (tr) { return Array.prototype.map.call(tr.querySelectorAll('input'), function (i) { return i.value.trim(); }); });
+  busy('กำลังบันทึก…');
+  api('tableSave', { table: AD.table, rows: rows }).then(function (r) { closeModal(); toast('บันทึก ' + r.count + ' แถว'); adSet(); }).catch(fail);
+}

@@ -14,9 +14,10 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
-<script src="config.js?v=4"></script>
+<script src="config.js?v=5"></script>
 <script defer src="vendor/face-api.js"></script>
-<script src="live.js?v=4"></script>
+<script src="live.js?v=5"></script>
+<script defer src="admin.js?v=5"></script>
 <style>
 :root{--b:#1f4e78;--b2:#2e6da4;--ok:#2e7d32;--bad:#c62828;--warn:#b26a00;--bg:#f2f5f8;--card:#fff;--mut:#667;--line:#e3e8ee}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -73,6 +74,20 @@ header{padding-top:calc(12px + env(safe-area-inset-top))}
 table.slip{width:100%;border-collapse:collapse;font-size:14px} table.slip td{padding:4px 2px;border-bottom:1px solid var(--line)} table.slip td.r{text-align:right}
 .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#263238;color:#fff;padding:10px 16px;border-radius:10px;z-index:30;font-size:15px;max-width:90%}
 small.k{color:var(--mut)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center;font:600 15px Sarabun,sans-serif;color:var(--b);position:relative}
+.tile i{display:block;font-style:normal;font-size:24px}
+.tile .badge{position:absolute;top:6px;right:8px}
+.seg{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px}
+.seg button{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 12px;font:600 14px Sarabun,sans-serif;color:var(--b)}
+.seg button.on{background:var(--b);color:#fff;border-color:var(--b)}
+.kpi{display:flex;gap:6px;flex-wrap:wrap}.kpi div{flex:1 1 30%;background:#f6f8fb;border-radius:10px;padding:8px;text-align:center}.kpi b{display:block;font-size:22px}
+.doc{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.doc:last-child{border-bottom:0}
+table.mx{border-collapse:collapse;font-size:12.5px;min-width:100%} table.mx th,table.mx td{border:1px solid var(--line);padding:3px 4px;text-align:center;white-space:nowrap} table.mx td.l{text-align:left}
+.scrollx{overflow-x:auto}
+.ed input{padding:7px;font-size:14px;border-radius:6px;min-width:90px}
+.mini{display:inline-block;width:auto;padding:6px 10px;font-size:14px;margin:2px;border-radius:9px}
 </style>
 </head>
 <body>
@@ -86,8 +101,9 @@ small.k{color:var(--mut)}
     <label>รหัสพนักงาน</label><input id="lgId" autocomplete="username" autocapitalize="characters" placeholder="เช่น C001">
     <label>PIN</label><input id="lgPin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="ตัวเลข 4–8 หลัก">
     <button class="btn" onclick="doLogin()">เข้าสู่ระบบ</button>
-    <div class="mut">ลืม PIN ให้แจ้งเลขาตั้งใหม่</div>
+    <div class="mut">ลืม PIN ให้แจ้งเลขาตั้งใหม่ · พนักงานใหม่: PIN แรก = เลขบัตรประชาชน 6 หลักท้าย</div>
   </div>
+  <a class="btn sec" style="text-align:center;text-decoration:none" href="register/">📝 สมัคร / ลงทะเบียนพนักงานใหม่ · ตรวจสถานะใบสมัคร</a>
 </section>
 
 <!-- เปลี่ยน PIN -->
@@ -153,6 +169,10 @@ small.k{color:var(--mut)}
     วิธีใช้: กดปุ่ม → กล้องหน้าเปิด → ถ่ายหน้าตรง ไม่สวมหมวก/แว่นดำ ในที่สว่าง · ต้องอยู่ในพื้นที่เขื่อนและเปิด GPS<br>
     ถ้าสแกนไม่ได้ ให้ลงชื่อในใบลงเวลากระดาษ แล้วแจ้งหัวหน้า
   </div>
+  <div class="card hide" id="docCard" onclick="go('docs')" style="cursor:pointer">
+    <h3 style="margin:0">📄 เอกสารของฉัน <span id="docBadge"></span></h3>
+    <div class="mut" id="docLine" style="font-size:14px"></div>
+  </div>
   <button class="btn sec hide" id="bReFace" onclick="openSelf()">ขอเปลี่ยนรูปใบหน้า</button>
   <button class="btn sec" onclick="go('pin',true)">เปลี่ยน PIN</button>
   <button class="btn sec" onclick="doLogout()">ออกจากระบบ</button>
@@ -183,6 +203,22 @@ small.k{color:var(--mut)}
   </div>
   <div class="card"><div id="hsDays" class="list"></div></div>
   <div class="card" id="hsOtBox"><h3>OT / เบี้ยเลี้ยงเดือนนี้</h3><div id="hsOt" class="list"></div></div>
+  <div class="card">
+    <h3>ลืมสแกน? ขอแก้เวลา</h3>
+    <div class="mut" style="font-size:14px">ย้อนหลังได้ไม่เกิน 7 วัน เดือนละไม่เกิน 4 ครั้ง · แอดมินตรวจกับผู้ควบคุมงานก่อนอนุมัติ</div>
+    <div class="row"><div><label>วันที่</label><input id="fxDate" type="date"></div><div><label>เวลา</label><input id="fxTime" type="time"></div></div>
+    <label>ประเภท</label><select id="fxType"><option value="IN">เข้างาน</option><option value="OUT">ออกงาน</option></select>
+    <label>เหตุผล</label><input id="fxReason" maxlength="200" placeholder="เช่น มือถือแบตหมด / ไม่มีสัญญาณ">
+    <button class="btn" onclick="fixRequest()">ส่งคำขอแก้เวลา</button>
+    <div id="fxList" class="list"></div>
+  </div>
+</section>
+
+<!-- เอกสารของฉัน -->
+<section id="pDocs" class="hide">
+  <div class="card"><h3>เอกสารที่ต้องส่ง (ตาม TOR)</h3><div class="mut" style="font-size:14px">ถ่ายรูปเอกสารให้ชัด อ่านออก แล้วกด "ส่ง" · แอดมินจะตรวจและขึ้น ✓ ผ่าน</div><div id="dcSum" style="margin-top:6px"></div></div>
+  <div class="card"><div id="dcList"></div></div>
+  <button class="btn sec" onclick="go('home')">กลับหน้าแรก</button>
 </section>
 
 <!-- สลิป -->
@@ -193,6 +229,7 @@ small.k{color:var(--mut)}
 <!-- หัวหน้า -->
 <section id="pBoss" class="hide">
   <div class="card hide" id="bsFaceCard"><h3>รออนุมัติใบหน้า</h3><div class="mut" style="font-size:13.5px">ดูว่ารูปเป็นคนนั้นจริง หน้าชัด ไม่ใช่รูปถ่ายจากจอ/กระดาษ แล้วจึงอนุมัติ</div><div id="bsFace" class="list"></div></div>
+  <div class="card hide" id="bsFixCard"><h3>ขอแก้เวลา (ลืมสแกน)</h3><div id="bsFix" class="list"></div></div>
   <div class="card"><h3>รออนุมัติการลา</h3><div id="bsPend" class="list"></div></div>
   <div class="card"><h3>ทีมวันนี้ <span class="mut" id="bsToday"></span></h3><div id="bsTeam" class="list"></div></div>
   <div class="card">
@@ -207,6 +244,9 @@ small.k{color:var(--mut)}
 
 <!-- แอดมิน -->
 <section id="pAdmin" class="hide">
+  <div class="seg" id="adSeg"></div>
+  <div id="adView"></div>
+  <div id="adFace" class="hide">
   <div class="card">
     <h3>ลงทะเบียนใบหน้า</h3>
     <div class="mut">หันกล้องหน้าไปที่พนักงาน (หรือยื่นมือถือให้) ให้มองตรงแล้วหันซ้าย-ขวาตามที่บอก ระบบเก็บ 3 มุมให้เอง</div>
@@ -223,6 +263,8 @@ small.k{color:var(--mut)}
     <label>เหตุผล</label><input id="mpReason" maxlength="200" placeholder="เช่น โทรศัพท์เสีย ลงชื่อในใบกระดาษ">
     <button class="btn" onclick="manualPunch()">บันทึกเวลา</button>
   </div>
+  </div>
+  <div class="mut" style="text-align:center;font-size:12px" id="adVer"></div>
 </section>
 </main>
 
@@ -257,7 +299,7 @@ function busy(msg) { $('ovBox').innerHTML = '<div class="spin"></div><div style=
 function modal(html) { $('ovBox').innerHTML = html; $('ov').classList.remove('hide'); }
 function closeModal() { $('ov').classList.add('hide'); }
 
-var SAFE = { me: 1, history: 1, leaveInfo: 1, slips: 1, slip: 1, team: 1, pending: 1, facePhotos: 1 };
+var SAFE = { me: 1, history: 1, leaveInfo: 1, slips: 1, slip: 1, team: 1, pending: 1, facePhotos: 1, myDocs: 1, myFixes: 1, dash: 1, staffList: 1, regList: 1, docBoard: 1, tableGet: 1, payList: 1, shortCheck: 1, docFile: 1, regFile: 1, version: 1 };
 function post(body, tries) {
   tries = tries || 0;
   var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, timer = setTimeout(function () { if (ctl) ctl.abort(); }, 45000);
@@ -279,7 +321,7 @@ function api(action, p) {
 function fail(e) { closeModal(); modal('<div class="res"><div class="ic">⚠️</div><h3>ทำรายการไม่สำเร็จ</h3><div>' + esc(e.message || e) + '</div><button class="btn" onclick="closeModal()">ตกลง</button></div>'); }
 
 /* ---------- หน้าต่าง ---------- */
-var PAGES = { login: 'pLogin', pin: 'pPin', consent: 'pConsent', home: 'pHome', leave: 'pLeave', hist: 'pHist', slip: 'pSlip', boss: 'pBoss', admin: 'pAdmin' };
+var PAGES = { login: 'pLogin', pin: 'pPin', consent: 'pConsent', home: 'pHome', leave: 'pLeave', hist: 'pHist', slip: 'pSlip', boss: 'pBoss', admin: 'pAdmin', docs: 'pDocs' };
 function go(name, keepBack) {
   Object.keys(PAGES).forEach(function (k) { $(PAGES[k]).classList.toggle('hide', k !== name); });
   document.querySelectorAll('.tabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-t') === name); });
@@ -289,7 +331,8 @@ function go(name, keepBack) {
   if (name === 'hist') loadHist();
   if (name === 'slip') loadSlips();
   if (name === 'boss') loadBoss();
-  if (name === 'admin') loadAdmin();
+  if (name === 'admin') { if (window.adminOpen) adminOpen(); else loadAdmin(); }
+  if (name === 'docs') loadDocs();
 }
 function showLogin() { $('tabs').classList.add('hide'); $('hName').textContent = 'ระบบลงเวลา หจก.บี.แอล.'; $('hSub').textContent = 'งาน กฟผ. เขื่อนบางลาง'; go('login'); }
 
@@ -323,7 +366,7 @@ function boot() {
     $('tabBoss').classList.toggle('hide', r.role === 'พนักงาน');
     $('tabAdmin').classList.toggle('hide', r.role !== 'แอดมิน');
     $('pendBadge').innerHTML = r.pending ? '<span class="badge">' + r.pending + '</span>' : '';
-    renderToday(); go('home'); startGps();
+    renderToday(); go('home'); startGps(); renderDocCard();
     if (r.requireFace) loadModels();
     renderFaceState();
   }).catch(fail);
@@ -402,6 +445,9 @@ function testCamera() {
   }).catch(function (e) { if (!e.cancel) { $('permSt').innerHTML = '<span class="chip bad">' + esc(e.message) + '</span>'; } permUpdate(); });
 }
 function freshPos() {
+  return freshPos1().catch(function (e) { if (e && e.timeout) return freshPos1(); throw e; });
+}
+function freshPos1() {
   if (POS && Date.now() - POS.t < 60000) return Promise.resolve(POS);
   return new Promise(function (res, rej) {
     navigator.geolocation.getCurrentPosition(function (p) { POS = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, t: Date.now() }; res(POS); },
@@ -409,7 +455,7 @@ function freshPos() {
         var m = e && e.code === 1 ? 'มือถือยังไม่ให้สิทธิ์ตำแหน่งกับเบราว์เซอร์นี้ — ระบบจึงไม่ได้ส่งเวลาเข้าไป (ดูวิธีเปิดในกรอบ "ตั้งค่าครั้งแรก")'
           : e && e.code === 3 ? 'หาพิกัด GPS ไม่ทัน — ออกไปที่โล่งหรือใกล้หน้าต่าง แล้วลองใหม่' : 'หาพิกัดไม่ได้ — เปิด GPS (บริการหาตำแหน่ง) แล้วลองใหม่';
         if (e && e.code === 1) { try { showPerm(true); permHelp('loc'); } catch (x) { } }
-        rej(new Error(m));
+        var er = new Error(m); er.timeout = !!(e && e.code === 3); rej(er);
       }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
   });
 }
@@ -608,13 +654,14 @@ function histMove(k) { var y = +HIST_YM.slice(0, 4), m = +HIST_YM.slice(5) + k; 
 function loadHist() {
   if (!HIST_YM) HIST_YM = (ME && ME.today || new Date().toISOString()).slice(0, 7);
   busy('กำลังโหลด…');
+  loadFixes();
   api('history', { ym: HIST_YM }).then(function (r) {
     closeModal(); $('hsMonth').textContent = r.monthText; var s = r.sum;
     $('hsSum').innerHTML = '<span class="chip ok">มา ' + s.present + '</span><span class="chip warn">สาย ' + s.late + ' (' + s.lateMin + ' นาที)</span><span class="chip">ลา ' + s.leave + '</span><span class="chip bad">ขาด ' + s.absent + '</span>' +
       (s.missingOut ? '<span class="chip warn">ลืมลงออก ' + s.missingOut + '</span>' : '');
     var C = { P: 'ok', L: 'warn', A: 'bad', V: '', H: '', W: '' };
     $('hsDays').innerHTML = r.days.map(function (d) {
-      return '<div class="it"><div><b>' + esc(d.dow) + ' ' + esc(d.d) + '</b>' + (d.hol ? ' <small class="k">' + esc(d.hol) + '</small>' : '') + '<br><small class="k">เข้า ' + (d.in || '–') + ' · ออก ' + (d.out || '–') + (d.manual ? ' · แก้ไขโดยแอดมิน' : '') + '</small></div>' +
+      return '<div class="it"><div><b>' + esc(d.dow) + ' ' + esc(d.d) + '</b>' + (d.hol ? ' <small class="k">' + esc(d.hol) + '</small>' : '') + '<br><small class="k">เข้า ' + (d.in || '–') + ' · ออก ' + (d.out || '–') + (d.manual ? ' · มีการแก้เวลา' : '') + '</small></div>' +
         '<span class="chip ' + (C[d.code] || '') + '">' + esc(d.label + (d.lateMin ? ' ' + d.lateMin + ' น.' : '') + (d.missingOut ? ' · ไม่ลงออก' : '')) + '</span></div>';
     }).join('') || '<div class="mut">ไม่มีข้อมูล</div>';
     $('hsOtBox').classList.toggle('hide', !r.ot.length);
@@ -651,8 +698,14 @@ function openSlip(ym) {
 function loadBoss() {
   busy('กำลังโหลด…');
   Promise.all([api('pending'), api('team')]).then(function (x) {
-    closeModal(); var p = x[0].items, fc = x[0].faces || []; TEAM = x[1];
-    var tot = p.length + fc.filter(function (f) { return !f.own; }).length;
+    closeModal(); var p = x[0].items, fc = x[0].faces || [], fx = x[0].fixes || []; TEAM = x[1];
+    var tot = p.length + fx.length + fc.filter(function (f) { return !f.own; }).length;
+    $('bsFixCard').classList.toggle('hide', ME.role !== 'แอดมิน');
+    $('bsFix').innerHTML = fx.length ? fx.map(function (f) {
+      return '<div class="it" style="display:block"><b>' + esc(f.name) + '</b> <small class="k">' + esc(f.job + ' · ' + f.empId) + '</small><br>ขอลงเวลา<b>' + esc(f.type) + ' ' + esc(f.d) + ' ' + esc(f.time) + ' น.</b>' +
+        '<br><small class="k">เหตุผล: ' + esc(f.reason) + ' · ยื่น ' + esc(String(f.filed).slice(0, 16)) + '</small>' +
+        '<div class="row"><button class="btn in" onclick="fixDecide(\'' + esc(f.no) + '\',true)">อนุมัติ</button><button class="btn bad" onclick="fixDecide(\'' + esc(f.no) + '\',false)">ไม่อนุมัติ</button></div></div>';
+    }).join('') : '<div class="mut">ไม่มีคำขอแก้เวลา</div>';
     $('pendBadge').innerHTML = tot ? '<span class="badge">' + tot + '</span>' : '';
     $('bsFaceCard').classList.toggle('hide', !(ME.role === 'แอดมิน' && ME.requireFace));
     $('bsFace').innerHTML = fc.length ? fc.map(function (f) {
@@ -729,9 +782,80 @@ function manualPunch() {
     .then(function () { closeModal(); toast('บันทึกเวลาแล้ว'); $('mpReason').value = ''; }).catch(fail);
 }
 
+/* ---------- เอกสารของฉัน ---------- */
+var DOC_C = { 'ผ่าน': 'ok', 'รอตรวจ': 'warn', 'ไม่ผ่าน': 'bad', 'หมดอายุ': 'bad', 'ยังไม่มี': '' };
+function renderDocCard() {
+  var d = ME && ME.docs; $('docCard').classList.toggle('hide', !d || !d.total);
+  if (!d || !d.total) return;
+  $('docLine').innerHTML = 'ครบ ' + d.done + ' / ' + d.total + ' รายการ' + (d.overdue ? ' · <b style="color:var(--bad)">เลยกำหนด ' + d.overdue + '</b>' : '') + (d.rejected ? ' · ต้องส่งใหม่ ' + d.rejected : '') + ' · แตะเพื่อดู/ส่งเอกสาร';
+  $('docBadge').innerHTML = d.done < d.total ? '<span class="badge">' + (d.total - d.done) + '</span>' : '<span class="chip ok">ครบ</span>';
+}
+function loadDocs() {
+  busy('กำลังโหลด…');
+  api('myDocs').then(function (r) {
+    closeModal(); var s = r.sum;
+    ME.docs = { done: s.done, total: s.total, overdue: s.overdue, rejected: s.rejected }; renderDocCard();
+    $('dcSum').innerHTML = '<span class="chip ok">ผ่าน ' + s.done + '/' + s.total + '</span>' + (s.waiting ? '<span class="chip warn">รอตรวจ ' + s.waiting + '</span>' : '') + (s.overdue ? '<span class="chip bad">เลยกำหนด ' + s.overdue + '</span>' : '');
+    $('dcList').innerHTML = r.items.map(function (x) {
+      var due = x.done ? (x.expire ? 'หมดอายุ ' + x.expire : '') : (x.dueDays ? 'ส่งภายใน ' + x.due : 'ส่งก่อนเริ่มงาน');
+      return '<div class="doc"><div><b>' + esc(x.name) + '</b><br><small class="k">' + esc(due) + (x.note && x.state === 'ไม่ผ่าน' ? ' · แอดมิน: ' + esc(x.note) : '') + '</small></div><div style="text-align:right;flex:0 0 auto">' +
+        '<span class="chip ' + (DOC_C[x.state] || '') + '">' + (x.done ? '✓ ' : '') + esc(x.state) + (x.overdue ? ' · เลยกำหนด' : '') + '</span><br>' +
+        (x.done ? '' : '<button class="btn sec mini" onclick="sendDoc(\'' + esc(x.code) + '\',\'' + esc(x.name) + '\')">📷 ส่ง</button>') + '</div></div>';
+    }).join('') || '<div class="mut">ไม่มีรายการ</div>';
+  }).catch(fail);
+}
+function sendDoc(code, name) {
+  var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*,application/pdf';
+  inp.onchange = function () {
+    if (!inp.files[0]) return;
+    busy('กำลังส่ง ' + name + '…');
+    fileData(inp, 1800).then(function (file) { return api('uploadDoc', { code: code, file: file }); })
+      .then(function () { toast('ส่งแล้ว รอแอดมินตรวจ'); loadDocs(); }).catch(fail);
+  };
+  inp.click();
+}
+/* ---------- ขอแก้เวลา ---------- */
+function fixRequest() {
+  if (!$('fxDate').value || !$('fxTime').value) return toast('ใส่วันที่และเวลา');
+  busy('กำลังส่ง…');
+  api('fixRequest', { date: $('fxDate').value, time: $('fxTime').value, type: $('fxType').value, reason: $('fxReason').value })
+    .then(function () { closeModal(); toast('ส่งคำขอแล้ว รอแอดมินอนุมัติ'); $('fxReason').value = ''; loadFixes(); }).catch(fail);
+}
+function loadFixes() {
+  if (!$('fxDate').value && ME) $('fxDate').value = ME.today;
+  api('myFixes').then(function (r) {
+    var C = { 'อนุมัติ': 'ok', 'ไม่อนุมัติ': 'bad', 'รออนุมัติ': 'warn' };
+    $('fxList').innerHTML = r.list.map(function (f) { return '<div class="it"><span>' + esc(f.d + ' ' + f.type + ' ' + f.time) + '<br><small class="k">' + esc(f.reason) + (f.note ? ' · ' + esc(f.note) : '') + '</small></span><span class="chip ' + (C[f.status] || '') + '">' + esc(f.status) + '</span></div>'; }).join('');
+  }).catch(function () { });
+}
+function fixDecide(no, ok) {
+  var note = '';
+  if (!ok) { note = (prompt('เหตุผลที่ไม่อนุมัติ') || '').trim(); if (!note) return toast('ต้องใส่เหตุผล'); }
+  busy(); api('fixDecide', { no: no, approve: ok, note: note }).then(function (r) { toast(r.status + 'แล้ว'); loadBoss(); }).catch(fail);
+}
+/* ---------- อัปเดตอัตโนมัติ + แจ้งปัญหา ---------- */
+var FE_VERSION = 'bl5.0';
+function checkUpdate() {
+  fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
+    if (v && v.version && v.version !== FE_VERSION && store('blhr_upd') !== v.version) {
+      store('blhr_upd', v.version);
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.getRegistration().then(function (g) { if (g) g.update(); });
+      setTimeout(function () { location.reload(); }, 600);
+    }
+  }).catch(function () { });
+}
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') checkUpdate(); });
+var ERR_N = 0;
+function reportErr(msg) {
+  if (ERR_N++ > 5) return;
+  try { post({ action: 'clientLog', p: { id: ME ? ME.id : '', v: FE_VERSION, msg: String(msg).slice(0, 300), ua: navigator.userAgent } }).catch(function () { }); } catch (e) { }
+}
+window.addEventListener('error', function (e) { reportErr((e.message || 'error') + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno); });
+window.addEventListener('unhandledrejection', function (e) { reportErr('promise: ' + (e.reason && e.reason.message || e.reason)); });
+
 /* ---------- เริ่ม ---------- */
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { navigator.serviceWorker.register('sw.js').catch(function () { }); }
-(function () { TOKEN = store('blhr_t'); if (TOKEN) boot(); else showLogin(); })();
+(function () { TOKEN = store('blhr_t'); if (TOKEN) boot(); else showLogin(); checkUpdate(); })();
 </script>
 </body>
 </html>

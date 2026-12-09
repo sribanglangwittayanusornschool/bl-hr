@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>ลงทะเบียนพนักงาน หจก.บี.แอล.เอ็นจิเนียร์</title>
+<meta name="theme-color" content="#1f4e78">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="../config.js?v=5"></script>
+<style>
+:root{--b:#1f4e78;--b2:#2e6da4;--ok:#2e7d32;--bad:#c62828;--warn:#b26a00;--bg:#f2f5f8;--mut:#667;--line:#e3e8ee}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Sarabun,system-ui,sans-serif;background:var(--bg);color:#1b1f24;font-size:16px}
+header{background:var(--b);color:#fff;padding:14px 16px}
+header b{display:block;font-size:18px} header small{opacity:.85;font-size:13px}
+main{padding:12px 12px 40px;max-width:560px;margin:0 auto}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+h3{margin:0 0 8px;font-size:17px;color:var(--b)}
+.mut{color:var(--mut);font-size:14px}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+label b{color:var(--bad)}
+input,select,textarea{width:100%;font:16px Sarabun,sans-serif;padding:11px;border:1px solid #cdd6e0;border-radius:10px;background:#fff}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font:600 17px Sarabun,sans-serif;color:#fff;background:var(--b2);margin:10px 0;text-align:center;text-decoration:none}
+.btn.sec{background:#e9eef4;color:var(--b)} .btn.ok{background:var(--ok)} .btn:disabled{opacity:.5}
+.seg{display:flex;gap:8px;margin-bottom:12px}.seg button{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px;font:600 15px Sarabun,sans-serif;color:var(--b)}
+.seg button.on{background:var(--b);color:#fff}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.doc{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.doc:last-child{border-bottom:0}
+.doc .t{flex:1}.doc img{width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.doc button{flex:0 0 auto;border:0;border-radius:10px;padding:9px 12px;font:600 14px Sarabun,sans-serif;background:#e9eef4;color:var(--b)}
+.doc.has button{background:#e3f2e5;color:var(--ok)}
+.chip{display:inline-block;padding:3px 12px;border-radius:20px;font-size:14px;background:#e9eef4;color:var(--b)}
+.chip.ok{background:#e3f2e5;color:var(--ok)}.chip.bad{background:#fde8e8;color:var(--bad)}.chip.warn{background:#fff3dc;color:var(--warn)}
+.hide{display:none!important}
+.err{color:var(--bad);font-size:14.5px;margin-top:6px}
+.big{font-size:30px;font-weight:700;color:var(--b);letter-spacing:1px;text-align:center}
+.spin{width:36px;height:36px;border:4px solid #dfe7ef;border-top-color:var(--b2);border-radius:50%;animation:sp 1s linear infinite;margin:6px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header><b>ลงทะเบียนพนักงาน ประจำปี 2570</b><small id="hCo">ห้างหุ้นส่วนจำกัด บี.แอล.เอ็นจิเนียร์ · งาน กฟผ. เขื่อนบางลาง</small></header>
+<main>
+<div class="seg"><button id="tReg" class="on" onclick="tab('reg')">📝 ลงทะเบียน</button><button id="tSt" onclick="tab('st')">🔎 ตรวจสถานะ</button></div>
+
+<section id="pReg">
+  <div class="card">
+    <h3>1. ข้อมูลผู้สมัคร</h3>
+    <label>ชื่อ-สกุล (มีคำนำหน้า) <b>*</b></label><input id="fName" placeholder="นาย / นาง / นางสาว ..." autocomplete="name">
+    <label>เลขบัตรประชาชน 13 หลัก <b>*</b></label><input id="fId" inputmode="numeric" maxlength="17" placeholder="x-xxxx-xxxxx-xx-x">
+    <div class="row"><div><label>วันเกิด</label><input id="fBirth" type="date"></div><div><label>เบอร์โทร <b>*</b></label><input id="fPhone" inputmode="tel" maxlength="12" placeholder="08x-xxx-xxxx"></div></div>
+    <label>ที่อยู่ปัจจุบัน</label><textarea id="fAddr" rows="2" maxlength="300"></textarea>
+  </div>
+  <div class="card">
+    <h3>2. งานที่สมัคร</h3>
+    <label>งาน <b>*</b></label><select id="fJob"><option>ช่าง 32</option><option>อพ.สธ.</option><option>ขับรถ</option></select>
+    <label>ตำแหน่ง / ทักษะ (เช่น ช่างไฟฟ้า ช่างโยธา ช่างเชื่อม ขับรถ)</label><input id="fSkill" maxlength="120">
+    <label>วุฒิการศึกษาสูงสุด</label><select id="fEdu"><option>ต่ำกว่า ปวช.</option><option>ปวช.</option><option>ปวส.</option><option>ปริญญาตรี</option></select>
+    <label style="display:flex;gap:8px;align-items:center;color:#1b1f24"><input id="fOld" type="checkbox" style="width:auto"> เป็นพนักงานเดิมของ หจก. (ปี 2569)</label>
+  </div>
+  <div class="card">
+    <h3>3. บัญชีรับเงินเดือน</h3>
+    <div class="row"><div><label>ธนาคาร</label><input id="fBank" value="กรุงไทย"></div><div><label>เลขบัญชี</label><input id="fAcc" inputmode="numeric" maxlength="16" placeholder="924-0-xxxxx-x"></div></div>
+  </div>
+  <div class="card">
+    <h3>4. แนบรูปเอกสาร</h3>
+    <div class="mut">ถ่ายรูปให้เห็นทั้งแผ่น ตัวหนังสือชัด · ที่มี "ถ้ามี" ไม่บังคับ ส่งเพิ่มทีหลังได้</div>
+    <div id="docs"></div>
+  </div>
+  <div class="card">
+    <label style="display:flex;gap:8px;align-items:flex-start;color:#1b1f24;margin:0"><input id="fOk" type="checkbox" style="width:auto;margin-top:4px">
+      <span style="font-size:14.5px">ข้าพเจ้ายินยอมให้ หจก.บี.แอล.เอ็นจิเนียร์ เก็บและใช้ข้อมูลนี้เพื่อการจ้างงาน การจ่ายค่าจ้าง ประกันสังคม และส่งให้ กฟผ. ตามที่สัญญาจ้างกำหนด (พ.ร.บ.คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562)</span></label>
+    <div class="err" id="err"></div>
+    <button class="btn ok" id="bSend" onclick="send()">ส่งใบลงทะเบียน</button>
+    <div class="mut" style="text-align:center">ส่งซ้ำด้วยเลขบัตรเดิมได้ ถ้าต้องการแก้ข้อมูลหรือแนบเอกสารเพิ่ม</div>
+  </div>
+</section>
+
+<section id="pDone" class="hide">
+  <div class="card" style="text-align:center">
+    <div style="font-size:54px">✅</div><h3 id="dTitle">ส่งใบลงทะเบียนแล้ว</h3>
+    <div class="mut">เลขที่ใบลงทะเบียน</div><div class="big" id="dNo"></div>
+    <div class="mut" id="dDocs" style="margin:8px 0"></div>
+    <div class="mut">หจก. จะตรวจเอกสารและแจ้งผล · ดูผลได้ที่ "ตรวจสถานะ" ด้วยเลขบัตรประชาชนและเบอร์โทร</div>
+    <button class="btn" onclick="tab('st')">ตรวจสถานะ</button>
+  </div>
+</section>
+
+<section id="pSt" class="hide">
+  <div class="card">
+    <h3>ตรวจสถานะใบลงทะเบียน</h3>
+    <label>เลขบัตรประชาชน</label><input id="sId" inputmode="numeric" maxlength="17">
+    <label>เบอร์โทรที่ใช้ลงทะเบียน</label><input id="sPhone" inputmode="tel" maxlength="12">
+    <div class="err" id="sErr"></div>
+    <button class="btn" onclick="check()">ตรวจสถานะ</button>
+  </div>
+  <div class="card hide" id="sOut"></div>
+</section>
+
+<a class="btn sec" href="../">เข้าแอปลงเวลา (สำหรับพนักงานที่มีรหัสแล้ว)</a>
+<div class="mut" style="text-align:center">สอบถาม โทร 098-729-7138</div>
+</main>
+<div id="ov" class="hide" style="position:fixed;inset:0;background:rgba(10,20,30,.55);display:flex;align-items:center;justify-content:center;z-index:9"><div style="background:#fff;border-radius:16px;padding:22px;text-align:center;min-width:220px"><div class="spin"></div><div id="ovMsg">กำลังส่ง…</div></div></div>
+
+<script>
+var API = window.BLHR_API, FILES = {};
+var DOCS = [['IDCARD', 'บัตรประชาชน (หน้า)', 1], ['HOUSE', 'ทะเบียนบ้าน', 1], ['EDU', 'วุฒิการศึกษา', 1], ['BANK', 'หน้าสมุดบัญชีกรุงไทย', 1],
+  ['DRIVE', 'ใบขับขี่ (ถ้ามี)'], ['CONFINED', 'ใบอับอากาศ (ถ้ามี)'], ['HEIGHT', 'ใบที่สูง (ถ้ามี)'], ['ELEC', 'ใบช่างไฟฟ้า/แอร์ (ถ้ามี)'], ['SAFE6', 'ใบอบรมความปลอดภัย (ถ้ามี)'], ['CRIME', 'ผลตรวจประวัติ (ถ้ามี)']];
+function $(i) { return document.getElementById(i); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function busy(m) { $('ovMsg').textContent = m || 'กำลังส่ง…'; $('ov').classList.remove('hide'); }
+function idle() { $('ov').classList.add('hide'); }
+function tab(t) {
+  $('tReg').classList.toggle('on', t === 'reg'); $('tSt').classList.toggle('on', t === 'st');
+  $('pReg').classList.toggle('hide', t !== 'reg'); $('pSt').classList.toggle('hide', t !== 'st'); $('pDone').classList.add('hide');
+  if (t === 'st' && !$('sId').value) { $('sId').value = $('fId').value; $('sPhone').value = $('fPhone').value; }
+  window.scrollTo(0, 0);
+}
+function post(action, p) {
+  return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: action, p: p }), redirect: 'follow' })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .catch(function () { throw new Error(navigator.onLine === false ? 'ไม่มีอินเทอร์เน็ต ลองใหม่เมื่อมีสัญญาณ' : 'เชื่อมต่อระบบไม่ได้ ลองใหม่อีกครั้ง'); });
+}
+function validId(s) { var d = String(s).replace(/\D/g, ''); if (d.length !== 13) return false; var t = 0; for (var i = 0; i < 12; i++) t += (+d[i]) * (13 - i); return ((11 - (t % 11)) % 10) === +d[12]; }
+function drawDocs() {
+  $('docs').innerHTML = DOCS.map(function (d) {
+    var f = FILES[d[0]];
+    return '<div class="doc' + (f ? ' has' : '') + '"><div class="t">' + esc(d[1]) + (d[2] ? ' <b style="color:var(--bad)">*</b>' : '') + '</div>' + (f && f.thumb ? '<img src="' + f.thumb + '">' : '') +
+      '<button onclick="pick(\'' + d[0] + '\')">' + (f ? '✓ เปลี่ยนรูป' : '📷 ถ่าย/เลือกรูป') + '</button></div>';
+  }).join('');
+}
+function shrink(file, max) {
+  return new Promise(function (res, rej) {
+    if (!/^image\//.test(file.type)) {
+      if (file.size > 6 * 1024 * 1024) return rej(new Error('ไฟล์ใหญ่เกิน 6 MB'));
+      var r = new FileReader(); r.onload = function () { res({ mime: file.type || 'application/pdf', data: r.result, thumb: '' }); }; r.onerror = function () { rej(new Error('อ่านไฟล์ไม่ได้')); }; r.readAsDataURL(file); return;
+    }
+    var img = new Image(), url = URL.createObjectURL(file);
+    img.onload = function () {
+      var k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      var t = document.createElement('canvas'), tk = 120 / Math.max(c.width, c.height); t.width = Math.round(c.width * tk); t.height = Math.round(c.height * tk); t.getContext('2d').drawImage(c, 0, 0, t.width, t.height);
+      URL.revokeObjectURL(url); res({ mime: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.78), thumb: t.toDataURL('image/jpeg', 0.6) });
+    };
+    img.onerror = function () { rej(new Error('เปิดรูปไม่ได้ ลองถ่ายใหม่')); }; img.src = url;
+  });
+}
+function pick(code) {
+  var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*,application/pdf';
+  inp.onchange = function () { if (!inp.files[0]) return; shrink(inp.files[0], 1700).then(function (f) { FILES[code] = f; drawDocs(); }).catch(function (e) { $('err').textContent = e.message; }); };
+  inp.click();
+}
+function send() {
+  var e = $('err'); e.textContent = '';
+  var p = { name: $('fName').value.trim(), idCard: $('fId').value.replace(/\D/g, ''), birth: $('fBirth').value, phone: $('fPhone').value.replace(/\D/g, ''), address: $('fAddr').value.trim(),
+    job: $('fJob').value, skill: $('fSkill').value.trim(), edu: $('fEdu').value, old: $('fOld').checked, bank: $('fBank').value.trim(), account: $('fAcc').value.trim(), files: {} };
+  if (p.name.length < 5) return e.textContent = 'กรอกชื่อ-สกุล';
+  if (!validId(p.idCard)) return e.textContent = 'เลขบัตรประชาชนไม่ถูกต้อง ตรวจอีกครั้ง';
+  if (!/^0\d{8,9}$/.test(p.phone)) return e.textContent = 'เบอร์โทรไม่ถูกต้อง';
+  var miss = DOCS.filter(function (d) { return d[2] && !FILES[d[0]]; }).map(function (d) { return d[1]; });
+  if (miss.length && !confirm('ยังไม่ได้แนบ: ' + miss.join(', ') + '\n\nส่งไปก่อนแล้วแนบเพิ่มทีหลังได้ ต้องการส่งเลยหรือไม่?')) return;
+  if (!$('fOk').checked) return e.textContent = 'กรุณาติ๊กยินยอมการเก็บข้อมูลก่อนส่ง';
+  Object.keys(FILES).forEach(function (k) { p.files[k] = { mime: FILES[k].mime, data: FILES[k].data }; });
+  busy('กำลังส่งข้อมูลและรูปเอกสาร… อย่าปิดหน้านี้'); $('bSend').disabled = true;
+  post('regSubmit', p).then(function (r) {
+    idle(); $('bSend').disabled = false;
+    if (!r.ok) return e.textContent = r.msg || 'ส่งไม่สำเร็จ';
+    try { localStorage.setItem('blreg', JSON.stringify({ id: p.idCard, phone: p.phone })); } catch (x) { }
+    $('pReg').classList.add('hide'); $('pDone').classList.remove('hide');
+    $('dTitle').textContent = r.updated ? 'แก้ไขใบลงทะเบียนแล้ว' : 'ส่งใบลงทะเบียนแล้ว'; $('dNo').textContent = r.no;
+    $('dDocs').textContent = 'เอกสารที่ระบบได้รับ ' + r.docs.length + ' รายการ'; window.scrollTo(0, 0);
+  }).catch(function (x) { idle(); $('bSend').disabled = false; e.textContent = x.message; });
+}
+var ST_C = { 'รอตรวจ': 'warn', 'ขาดเอกสาร': 'bad', 'ไม่ผ่าน': 'bad', 'รับเข้าทำงาน': 'ok' };
+function check() {
+  var e = $('sErr'); e.textContent = ''; $('sOut').classList.add('hide');
+  var id = $('sId').value.replace(/\D/g, ''), ph = $('sPhone').value.replace(/\D/g, '');
+  if (id.length !== 13 || !ph) return e.textContent = 'กรอกเลขบัตร 13 หลักและเบอร์โทร';
+  busy('กำลังตรวจ…');
+  post('regStatus', { idCard: id, phone: ph }).then(function (r) {
+    idle(); if (!r.ok) return e.textContent = r.msg;
+    $('sOut').classList.remove('hide');
+    $('sOut').innerHTML = '<h3>' + esc(r.name) + '</h3><div class="mut">เลขที่ ' + esc(r.no) + ' · งาน ' + esc(r.job) + ' · ส่งเมื่อ ' + esc(String(r.stamp).slice(0, 16)) + '</div>' +
+      '<div style="margin:10px 0"><span class="chip ' + (ST_C[r.status] || '') + '" style="font-size:17px">' + esc(r.status) + '</span></div>' +
+      (r.note ? '<div style="background:#fff8e6;border:1px solid #f0d48a;border-radius:10px;padding:10px">แจ้งจาก หจก.: ' + esc(r.note) + '</div>' : '') +
+      (r.empId ? '<div style="margin-top:10px">รหัสพนักงานของคุณ</div><div class="big">' + esc(r.empId) + '</div><div class="mut" style="text-align:center">PIN ครั้งแรก = เลขบัตรประชาชน 6 หลักท้าย</div><a class="btn ok" href="../">เข้าแอปลงเวลา → ลงทะเบียนใบหน้า</a>' : '') +
+      '<h3 style="margin-top:12px">เอกสาร</h3>' + r.docs.map(function (d) { return '<div class="doc"><div class="t">' + esc(d.name) + '</div><span class="chip ' + (d.have ? 'ok' : '') + '">' + (d.have ? '✓ ได้รับแล้ว' : 'ยังไม่มี') + '</span></div>'; }).join('') +
+      (r.status !== 'รับเข้าทำงาน' ? '<button class="btn sec" onclick="tab(\'reg\')">แก้ข้อมูล / แนบเอกสารเพิ่ม</button>' : '');
+  }).catch(function (x) { idle(); e.textContent = x.message; });
+}
+(function () {
+  drawDocs();
+  try { var s = JSON.parse(localStorage.getItem('blreg') || 'null'); if (s) { $('sId').value = s.id; $('sPhone').value = s.phone; } } catch (x) { }
+  if (/[?&]p=status/.test(location.search)) tab('st');
+  var j = (location.search.match(/[?&]job=([^&]+)/) || [])[1]; if (j) { j = decodeURIComponent(j); Array.prototype.forEach.call($('fJob').options, function (o) { if (o.value === j) $('fJob').value = j; }); }
+})();
+</script>
+</body>
+</html>
