@@ -4,74 +4,85 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>ลงทะเบียนพนักงาน หจก.บี.แอล.เอ็นจิเนียร์</title>
-<meta name="theme-color" content="#1f4e78">
+<meta name="theme-color" content="#0F4A35">
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
-<script src="../config.js?v=5"></script>
+<script src="../config.js?v=6"></script>
 <style>
-:root{--b:#1f4e78;--b2:#2e6da4;--ok:#2e7d32;--bad:#c62828;--warn:#b26a00;--bg:#f2f5f8;--mut:#667;--line:#e3e8ee}
+:root{--g:#0F4A35;--g2:#17694B;--gd:#0A3626;--gold:#E2C47E;--gold2:#B8913F;--gold3:#8A6420;--cream:#F7F1E3;--bd:#E2D3AC;--b:var(--g);--b2:var(--g2);--ok:#1E7A46;--bad:#B3261E;--warn:#8A6420;--bg:#F5F2EA;--mut:#5A665F;--line:#ECE6D6;--ink:#17261F}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:Sarabun,system-ui,sans-serif;background:var(--bg);color:#1b1f24;font-size:16px}
-header{background:var(--b);color:#fff;padding:14px 16px}
-header b{display:block;font-size:18px} header small{opacity:.85;font-size:13px}
-main{padding:12px 12px 40px;max-width:560px;margin:0 auto}
-.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
-h3{margin:0 0 8px;font-size:17px;color:var(--b)}
+body{margin:0;font-family:Sarabun,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px}
+header{position:relative;overflow:hidden;background:var(--g);color:#fff;padding:18px 18px 58px;border-radius:0 0 32px 32px}
+header:before{content:"";position:absolute;right:-50px;top:-80px;width:240px;height:240px;border-radius:50%;border:2px solid rgba(226,196,126,.3)}
+header:after{content:"";position:absolute;right:6px;top:-24px;width:128px;height:128px;border-radius:50%;background:rgba(226,196,126,.13)}
+header .top{position:relative;z-index:1;display:flex;align-items:center;gap:12px;max-width:560px;margin:0 auto}
+header .top img{width:64px;height:64px;border-radius:50%;background:#fff;flex:0 0 auto}
+header .co{font-weight:700;font-size:16.5px;line-height:1.3}
+header .en{font-size:10.5px;letter-spacing:1.6px;color:var(--gold);font-weight:600}
+header h1{position:relative;z-index:1;max-width:560px;margin:12px auto 0;font-size:30px;line-height:1.15;font-weight:800}
+header p{position:relative;z-index:1;max-width:560px;margin:2px auto 0;color:var(--gold);font-weight:600;font-size:16px}
+main{padding:0 12px 40px;max-width:560px;margin:-40px auto 0;position:relative;z-index:2}
+.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(10,54,38,.07);border:1px solid var(--line)}
+h3{margin:0 0 8px;font-size:17.5px;color:var(--g);display:flex;align-items:center;gap:8px}
+h3 .no{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:var(--g);color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700}
 .mut{color:var(--mut);font-size:14px}
-label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px;font-weight:600}
 label b{color:var(--bad)}
-input,select,textarea{width:100%;font:16px Sarabun,sans-serif;padding:11px;border:1px solid #cdd6e0;border-radius:10px;background:#fff}
-.btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font:600 17px Sarabun,sans-serif;color:#fff;background:var(--b2);margin:10px 0;text-align:center;text-decoration:none}
-.btn.sec{background:#e9eef4;color:var(--b)} .btn.ok{background:var(--ok)} .btn:disabled{opacity:.5}
-.seg{display:flex;gap:8px;margin-bottom:12px}.seg button{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px;font:600 15px Sarabun,sans-serif;color:var(--b)}
-.seg button.on{background:var(--b);color:#fff}
+input,select,textarea{width:100%;font:16px Sarabun,sans-serif;padding:11px 12px;border:1.5px solid #DAD3C0;border-radius:12px;background:#fff;color:var(--ink);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--g2);box-shadow:0 0 0 3px rgba(23,105,75,.13)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font:700 17px Sarabun,sans-serif;color:#fff;background:var(--g);margin:10px 0;text-align:center;text-decoration:none;cursor:pointer}
+.btn.sec{background:var(--cream);color:var(--g);border:1px solid var(--bd)} .btn.ok{background:linear-gradient(135deg,#17694B,#0F4A35);box-shadow:0 6px 16px rgba(10,54,38,.2);font-size:19px;padding:16px} .btn:disabled{opacity:.5}
+.seg{display:flex;gap:6px;margin-bottom:12px;background:#fff;border-radius:16px;padding:5px;box-shadow:0 8px 22px rgba(10,54,38,.16)}
+.seg button{flex:1;border:0;background:none;border-radius:12px;padding:11px;font:700 15.5px Sarabun,sans-serif;color:var(--g);cursor:pointer}
+.seg button.on{background:var(--g);color:#fff;box-shadow:inset 0 -3px 0 var(--gold)}
 .row{display:flex;gap:8px}.row>*{flex:1}
 .doc{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
 .doc:last-child{border-bottom:0}
-.doc .t{flex:1}.doc img{width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
-.doc button{flex:0 0 auto;border:0;border-radius:10px;padding:9px 12px;font:600 14px Sarabun,sans-serif;background:#e9eef4;color:var(--b)}
-.doc.has button{background:#e3f2e5;color:var(--ok)}
-.chip{display:inline-block;padding:3px 12px;border-radius:20px;font-size:14px;background:#e9eef4;color:var(--b)}
-.chip.ok{background:#e3f2e5;color:var(--ok)}.chip.bad{background:#fde8e8;color:var(--bad)}.chip.warn{background:#fff3dc;color:var(--warn)}
+.doc .t{flex:1;font-weight:600}.doc img{width:54px;height:54px;object-fit:cover;border-radius:10px;border:1.5px solid var(--bd)}
+.doc button{flex:0 0 auto;border:1.5px solid var(--bd);border-radius:999px;padding:8px 13px;font:700 14px Sarabun,sans-serif;background:var(--cream);color:var(--g);cursor:pointer}
+.doc.has button{background:#E2F1E8;color:var(--ok);border-color:#BFE0CC}
+.chip{display:inline-block;padding:3px 12px;border-radius:20px;font-size:14px;background:var(--cream);color:var(--gold3);font-weight:600}
+.chip.ok{background:#E2F1E8;color:var(--ok)}.chip.bad{background:#FBE9E7;color:var(--bad)}.chip.warn{background:#FBF0D3;color:var(--gold3)}
 .hide{display:none!important}
-.err{color:var(--bad);font-size:14.5px;margin-top:6px}
-.big{font-size:30px;font-weight:700;color:var(--b);letter-spacing:1px;text-align:center}
-.spin{width:36px;height:36px;border:4px solid #dfe7ef;border-top-color:var(--b2);border-radius:50%;animation:sp 1s linear infinite;margin:6px auto}
+.err{color:var(--bad);font-size:14.5px;margin-top:6px;font-weight:600}
+.big{font-size:30px;font-weight:800;color:var(--g);letter-spacing:1px;text-align:center}
+.note{background:var(--cream);border:1px solid var(--bd);border-radius:12px;padding:10px 12px}
+.spin{width:36px;height:36px;border:4px solid var(--cream);border-top-color:var(--g2);border-radius:50%;animation:sp 1s linear infinite;margin:6px auto}
 @keyframes sp{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
-<header><b>ลงทะเบียนพนักงาน ประจำปี 2570</b><small id="hCo">ห้างหุ้นส่วนจำกัด บี.แอล.เอ็นจิเนียร์ · งาน กฟผ. เขื่อนบางลาง</small></header>
+<header><div class="top"><img src="../icons/logo.png" alt="โลโก้"><div><div class="co">ห้างหุ้นส่วนจำกัด บี.แอล. เอ็นจิเนียร์</div><div class="en">B.L. ENGINEER LIMITED PARTNERSHIP</div></div></div><h1>ลงทะเบียนพนักงาน</h1><p>ประจำปี 2570 · งาน กฟผ. เขื่อนบางลาง</p></header>
 <main>
 <div class="seg"><button id="tReg" class="on" onclick="tab('reg')">📝 ลงทะเบียน</button><button id="tSt" onclick="tab('st')">🔎 ตรวจสถานะ</button></div>
 
 <section id="pReg">
   <div class="card">
-    <h3>1. ข้อมูลผู้สมัคร</h3>
+    <h3><span class="no">1</span>ข้อมูลผู้สมัคร</h3>
     <label>ชื่อ-สกุล (มีคำนำหน้า) <b>*</b></label><input id="fName" placeholder="นาย / นาง / นางสาว ..." autocomplete="name">
     <label>เลขบัตรประชาชน 13 หลัก <b>*</b></label><input id="fId" inputmode="numeric" maxlength="17" placeholder="x-xxxx-xxxxx-xx-x">
     <div class="row"><div><label>วันเกิด</label><input id="fBirth" type="date"></div><div><label>เบอร์โทร <b>*</b></label><input id="fPhone" inputmode="tel" maxlength="12" placeholder="08x-xxx-xxxx"></div></div>
     <label>ที่อยู่ปัจจุบัน</label><textarea id="fAddr" rows="2" maxlength="300"></textarea>
   </div>
   <div class="card">
-    <h3>2. งานที่สมัคร</h3>
+    <h3><span class="no">2</span>งานที่สมัคร</h3>
     <label>งาน <b>*</b></label><select id="fJob"><option>ช่าง 32</option><option>อพ.สธ.</option><option>ขับรถ</option></select>
     <label>ตำแหน่ง / ทักษะ (เช่น ช่างไฟฟ้า ช่างโยธา ช่างเชื่อม ขับรถ)</label><input id="fSkill" maxlength="120">
     <label>วุฒิการศึกษาสูงสุด</label><select id="fEdu"><option>ต่ำกว่า ปวช.</option><option>ปวช.</option><option>ปวส.</option><option>ปริญญาตรี</option></select>
-    <label style="display:flex;gap:8px;align-items:center;color:#1b1f24"><input id="fOld" type="checkbox" style="width:auto"> เป็นพนักงานเดิมของ หจก. (ปี 2569)</label>
+    <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input id="fOld" type="checkbox" style="width:auto"> เป็นพนักงานเดิมของ หจก. (ปี 2569)</label>
   </div>
   <div class="card">
-    <h3>3. บัญชีรับเงินเดือน</h3>
+    <h3><span class="no">3</span>บัญชีรับเงินเดือน</h3>
     <div class="row"><div><label>ธนาคาร</label><input id="fBank" value="กรุงไทย"></div><div><label>เลขบัญชี</label><input id="fAcc" inputmode="numeric" maxlength="16" placeholder="924-0-xxxxx-x"></div></div>
   </div>
   <div class="card">
-    <h3>4. แนบรูปเอกสาร</h3>
+    <h3><span class="no">4</span>แนบรูปเอกสาร</h3>
     <div class="mut">ถ่ายรูปให้เห็นทั้งแผ่น ตัวหนังสือชัด · ที่มี "ถ้ามี" ไม่บังคับ ส่งเพิ่มทีหลังได้</div>
     <div id="docs"></div>
   </div>
   <div class="card">
-    <label style="display:flex;gap:8px;align-items:flex-start;color:#1b1f24;margin:0"><input id="fOk" type="checkbox" style="width:auto;margin-top:4px">
+    <label style="display:flex;gap:8px;align-items:flex-start;color:var(--ink);margin:0"><input id="fOk" type="checkbox" style="width:auto;margin-top:4px">
       <span style="font-size:14.5px">ข้าพเจ้ายินยอมให้ หจก.บี.แอล.เอ็นจิเนียร์ เก็บและใช้ข้อมูลนี้เพื่อการจ้างงาน การจ่ายค่าจ้าง ประกันสังคม และส่งให้ กฟผ. ตามที่สัญญาจ้างกำหนด (พ.ร.บ.คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562)</span></label>
     <div class="err" id="err"></div>
     <button class="btn ok" id="bSend" onclick="send()">ส่งใบลงทะเบียน</button>
@@ -101,7 +112,7 @@ input,select,textarea{width:100%;font:16px Sarabun,sans-serif;padding:11px;borde
 </section>
 
 <a class="btn sec" href="../">เข้าแอปลงเวลา (สำหรับพนักงานที่มีรหัสแล้ว)</a>
-<div class="mut" style="text-align:center">สอบถาม โทร 098-729-7138</div>
+<div class="mut" style="text-align:center">สอบถาม ครูนิรอมา โทร <a href="tel:0931191779" style="color:var(--g);font-weight:700">093-119-1779</a></div>
 </main>
 <div id="ov" class="hide" style="position:fixed;inset:0;background:rgba(10,20,30,.55);display:flex;align-items:center;justify-content:center;z-index:9"><div style="background:#fff;border-radius:16px;padding:22px;text-align:center;min-width:220px"><div class="spin"></div><div id="ovMsg">กำลังส่ง…</div></div></div>
 
@@ -185,7 +196,7 @@ function check() {
     $('sOut').classList.remove('hide');
     $('sOut').innerHTML = '<h3>' + esc(r.name) + '</h3><div class="mut">เลขที่ ' + esc(r.no) + ' · งาน ' + esc(r.job) + ' · ส่งเมื่อ ' + esc(String(r.stamp).slice(0, 16)) + '</div>' +
       '<div style="margin:10px 0"><span class="chip ' + (ST_C[r.status] || '') + '" style="font-size:17px">' + esc(r.status) + '</span></div>' +
-      (r.note ? '<div style="background:#fff8e6;border:1px solid #f0d48a;border-radius:10px;padding:10px">แจ้งจาก หจก.: ' + esc(r.note) + '</div>' : '') +
+      (r.note ? '<div class="note">แจ้งจาก หจก.: ' + esc(r.note) + '</div>' : '') +
       (r.empId ? '<div style="margin-top:10px">รหัสพนักงานของคุณ</div><div class="big">' + esc(r.empId) + '</div><div class="mut" style="text-align:center">PIN ครั้งแรก = เลขบัตรประชาชน 6 หลักท้าย</div><a class="btn ok" href="../">เข้าแอปลงเวลา → ลงทะเบียนใบหน้า</a>' : '') +
       '<h3 style="margin-top:12px">เอกสาร</h3>' + r.docs.map(function (d) { return '<div class="doc"><div class="t">' + esc(d.name) + '</div><span class="chip ' + (d.have ? 'ok' : '') + '">' + (d.have ? '✓ ได้รับแล้ว' : 'ยังไม่มี') + '</span></div>'; }).join('') +
       (r.status !== 'รับเข้าทำงาน' ? '<button class="btn sec" onclick="tab(\'reg\')">แก้ข้อมูล / แนบเอกสารเพิ่ม</button>' : '');

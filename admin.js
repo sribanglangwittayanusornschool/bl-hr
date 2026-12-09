@@ -1,13 +1,13 @@
 /* หลังบ้านในแอป (แอดมิน/เลขา) — แดชบอร์ด พนักงาน ใบสมัคร เอกสาร เงินเดือน-รายงาน วันขาดคน ตั้งค่า
    ใช้ฟังก์ชันกลางจาก index.html: $, esc, money, api, busy, modal, closeModal, toast, fail, fileData, ME */
 var AD = { view: 'dash', staff: null, reg: null, board: null, ym: null, job: '' };
-var AD_MENU = [['dash', '📊', 'ภาพรวม'], ['staff', '👥', 'พนักงาน'], ['reg', '📝', 'ใบสมัคร'], ['docs', '📄', 'เอกสาร'], ['pay', '💰', 'เงินเดือน/รายงาน'],
-  ['short', '⚠️', 'วันขาดคน'], ['face', '🙂', 'ใบหน้า/แก้เวลา'], ['set', '⚙️', 'ตั้งค่า']];
+var AD_MENU = [['dash', '📊', 'ภาพรวม'], ['staff', '👥', 'พนักงาน'], ['reg', '📝', 'ใบสมัคร'], ['docs', '📄', 'เอกสาร'], ['pay', '💰', 'เงินเดือน'],
+  ['short', '⚠️', 'ขาดคน'], ['face', '🙂', 'ใบหน้า'], ['set', '⚙️', 'ตั้งค่า']];
 var JOBS_ALL = ['ช่าง 32', 'อพ.สธ.', 'ขับรถ', 'สำนักงาน'];
 
 function adminOpen(view) {
   if (view) AD.view = view;
-  $('adSeg').innerHTML = AD_MENU.map(function (m) { return '<button class="' + (m[0] === AD.view ? 'on' : '') + '" onclick="adminOpen(\'' + m[0] + '\')">' + m[1] + ' ' + m[2] + '</button>'; }).join('');
+  $('adSeg').innerHTML = AD_MENU.map(function (m) { return '<button class="' + (m[0] === AD.view ? 'on' : '') + '" onclick="adminOpen(\'' + m[0] + '\')"><i>' + m[1] + '</i>' + m[2] + '</button>'; }).join('');
   $('adFace').classList.toggle('hide', AD.view !== 'face');
   $('adView').innerHTML = '';
   $('adVer').textContent = 'แอป ' + (window.FE_VERSION || '') + (ME && ME.version ? ' · ระบบ ' + ME.version : '');
@@ -86,7 +86,7 @@ function stEdit(id) {
     if (t === 'status') return '<select id="se_' + k + '">' + ['ทำงาน', 'ลาออก'].map(function (j) { return '<option' + (j === v ? ' selected' : '') + '>' + j + '</option>'; }).join('') + '</select>';
     if (t === 'edu') return '<select id="se_' + k + '">' + ['', 'ปวส.', 'ต่ำกว่า ปวช.', 'ปวช.', 'ปริญญาตรี'].map(function (j) { return '<option' + (j === v ? ' selected' : '') + '>' + j + '</option>'; }).join('') + '</select>';
     if (t === 'unit') return '<input id="se_' + k + '" list="unitList" value="' + esc(v) + '"><datalist id="unitList">' + units.map(function (u) { return '<option value="' + esc(u.unit) + '">' + esc(u.job) + '</option>'; }).join('') + '</datalist>';
-    if (t === 'docs') return reqs.map(function (q) { var on = String(v).split(',').indexOf(q.code) >= 0; return '<label style="display:flex;gap:6px;align-items:center;color:#1b1f24;margin:4px 0"><input type="checkbox" class="se_doc" value="' + esc(q.code) + '" style="width:auto"' + (on ? ' checked' : '') + '> ' + esc(q.name) + '</label>'; }).join('');
+    if (t === 'docs') return reqs.map(function (q) { var on = String(v).split(',').indexOf(q.code) >= 0; return '<label style="display:flex;gap:6px;align-items:center;color:var(--ink);margin:4px 0"><input type="checkbox" class="se_doc" value="' + esc(q.code) + '" style="width:auto"' + (on ? ' checked' : '') + '> ' + esc(q.name) + '</label>'; }).join('');
     return '<input id="se_' + k + '" type="' + (t === 'date' ? 'date' : t === 'num' ? 'number' : 'text') + '"' + (t === 'tel' ? ' inputmode="numeric"' : '') + ' value="' + esc(v) + '">';
   };
   modal('<h3>' + (id ? 'แก้ไข ' + esc(id) : 'เพิ่มพนักงาน') + '</h3>' + EMP_FIELDS.map(function (f) { return '<label>' + esc(f[1]) + '</label>' + inp(f); }).join('') +
@@ -183,10 +183,10 @@ function adDocs() {
       r.rows.map(function (x) {
         var by = {}; x.items.forEach(function (i) { by[i.code] = i; });
         return '<tr><td class="l"><a href="#" onclick="dcPerson(\'' + esc(x.id) + '\');return false">' + esc(x.id + ' ' + x.name) + '</a></td>' + r.cols.map(function (c) {
-          var i = by[c.code]; if (!i) return '<td style="background:#f3f3f3"></td>';
+          var i = by[c.code]; if (!i) return '<td style="background:#F3EFE3"></td>';
           var sym = i.state === 'ผ่าน' ? '✓' : i.state === 'รอตรวจ' ? '⏳' : (i.state === 'ไม่ผ่าน' || i.state === 'หมดอายุ') ? '✗' : '';
           if (i.overdue) sym += '!';
-          return '<td style="' + (i.state === 'ผ่าน' ? 'color:var(--ok)' : i.overdue ? 'background:#fde8e8;color:var(--bad)' : '') + '">' + sym + '</td>';
+          return '<td style="' + (i.state === 'ผ่าน' ? 'color:var(--ok)' : i.overdue ? 'background:#FBE9E7;color:var(--bad)' : '') + '">' + sym + '</td>';
         }).join('') + '<td>' + x.sum.done + '/' + x.sum.total + '</td></tr>';
       }).join('') + '</table></div><div class="mut" style="font-size:12.5px;margin-top:6px">' + r.cols.map(function (c) { return esc(c.code) + ' = ' + esc(c.name) + (c.ref ? ' (' + esc(c.ref) + ')' : ''); }).join('<br>') + '</div></div>';
     $('dcJob').onchange = function () { AD.job = this.value; adDocs(); };
@@ -322,7 +322,7 @@ function setHelp(t) {
 }
 function edRow(r) {
   var ro = AD.table === 'settings';
-  return '<tr>' + r.map(function (v, i) { return '<td><input value="' + esc(v) + '"' + (ro && i !== 1 ? ' readonly style="background:#f6f8fb;min-width:' + (i === 2 ? 260 : 130) + 'px"' : '') + '></td>'; }).join('') + (ro ? '' : '<td><button class="btn bad mini" onclick="this.closest(\'tr\').remove()">ลบ</button></td>') + '</tr>';
+  return '<tr>' + r.map(function (v, i) { return '<td><input value="' + esc(v) + '"' + (ro && i !== 1 ? ' readonly style="background:var(--cream);min-width:' + (i === 2 ? 260 : 130) + 'px"' : '') + '></td>'; }).join('') + (ro ? '' : '<td><button class="btn bad mini" onclick="this.closest(\'tr\').remove()">ลบ</button></td>') + '</tr>';
 }
 function edAdd() { $('edT').insertAdjacentHTML('beforeend', edRow(AD.tbl.head.map(function () { return ''; }))); }
 function edHere() {
