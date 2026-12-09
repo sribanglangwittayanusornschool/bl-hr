@@ -41,20 +41,72 @@ function viewFile(action, p) {
 /* ---------- ภาพรวม ---------- */
 function adDash() {
   busy('กำลังโหลด…');
+  AD.bd = AD.bd || { ym: '', job: '' };
   api('dash').then(function (r) {
     closeModal(); var P = r.pending;
-    if (ME.isOwner && r.issues) setTimeout(function () { var v = $('adView'); if (v) v.insertAdjacentHTML('afterbegin', '<div class="card" style="border-color:var(--gold2);cursor:pointer" onclick="adminOpen(\'usage\')"><b>📈 มีปัญหาการใช้งานที่ยังไม่ได้แก้ ' + r.issues + ' รายการ</b> <span class="mut">แตะเพื่อดู</span></div>'); }, 0);
+    if (AD.view !== 'dash') return;
+    var T = { total: 0, on: 0, late: 0, leave: 0, none: 0 };
+    r.jobs.forEach(function (j) { T.total += j.total; T.on += j.in - j.late; T.late += j.late; T.leave += j.leave; T.none += j.none; });
     var tiles = [['boss', '✅', 'ใบลา', P.leave], ['boss', '⏱', 'ขอแก้เวลา', P.fix], ['boss', '🙂', 'ใบหน้า', P.face], ['reg', '📝', 'ใบสมัครใหม่', P.reg], ['docs', '📄', 'เอกสารรอตรวจ', P.doc]];
-    $('adView').innerHTML = '<div class="card"><h3>วันนี้ ' + esc(r.today) + ' · ' + esc(r.now) + ' น.</h3>' + (r.workday ? '' : '<div class="chip warn">วันหยุด ' + esc(r.holiday || '') + '</div>') +
-      (r.jobs.length ? r.jobs.map(function (j) {
-        return '<div style="margin-top:10px"><b>' + esc(j.job) + '</b> <small class="k">' + j.total + ' คน</small><div class="kpi"><div><b style="color:var(--ok)">' + j.in + '</b>ลงเวลาแล้ว</div><div><b style="color:var(--warn)">' + j.late + '</b>สาย</div><div><b>' + j.leave + '</b>ลา</div><div><b style="color:var(--bad)">' + j.none + '</b>ยังไม่มา</div></div>' +
-          (j.none && r.workday ? '<details style="margin-top:4px"><summary class="mut">ดูรายชื่อที่ยังไม่ลงเวลา</summary><div class="mut" style="font-size:13.5px">' + j.noneList.map(esc).join('<br>') + '</div></details>' : '') + '</div>';
-      }).join('') : '<div class="mut">ยังไม่มีพนักงานที่เริ่มงาน</div>') + '</div>' +
+    $('adView').innerHTML =
+      (ME.isOwner && r.issues ? '<div class="card" style="border-color:var(--gold2);cursor:pointer" onclick="adminOpen(\'usage\')"><b>📈 มีปัญหาการใช้งานที่ยังไม่ได้แก้ ' + r.issues + ' รายการ</b> <span class="mut">แตะเพื่อดู</span></div>' : '') +
+      '<div class="card"><h3>วันนี้ <span class="mut" style="font-weight:400">' + esc(r.today) + ' · ' + esc(r.now) + ' น.</span></h3>' + (r.workday ? '' : '<div class="chip warn" style="margin-bottom:8px">วันหยุด ' + esc(r.holiday || '') + '</div>') +
+      (r.jobs.length ? statTiles([{ v: T.on, l: 'ตรงเวลา', s: 'จาก ' + T.total + ' คน', k: 'on' }, { v: T.late, l: 'สาย', s: 'คน', k: 'late' }, { v: T.leave, l: 'ลา', s: 'คน', k: 'lv' }, { v: T.none, l: 'ยังไม่มา', s: 'คน', k: 'none' }]) +
+        '<div style="margin-top:10px">' + r.jobs.map(function (j) {
+          return hbar(j.job, j.total + ' คน', [['on', j.in - j.late], ['late', j.late], ['lv', j.leave], ['none', j.none]], j.total, (j.in) + '/' + j.total) +
+            (j.none && r.workday ? '<details style="margin:-2px 0 6px"><summary class="mut" style="font-size:13px">ยังไม่ลงเวลา ' + j.none + ' คน — ดูรายชื่อ</summary><div class="mut" style="font-size:13.5px">' + j.noneList.map(esc).join('<br>') + '</div></details>' : '');
+        }).join('') + '</div>' + lgd(['on', 'late', 'lv', 'none']) : '<div class="mut">ยังไม่มีพนักงานที่เริ่มงาน</div>') + '</div>' +
       '<div class="card"><h3>รอดำเนินการ</h3><div class="grid2">' + tiles.map(function (t) {
         return '<button class="tile" onclick="' + (t[0] === 'boss' ? "go('boss')" : "adminOpen('" + t[0] + "')") + '"><i>' + t[1] + '</i>' + t[2] + (t[3] ? '<span class="badge">' + t[3] + '</span>' : '') + '</button>';
       }).join('') + '</div></div>' +
+      '<div id="bdBox"><div class="card mut" style="text-align:center"><div class="spin"></div>กำลังสรุปสถิติรายเดือน…</div></div>' +
       '<div class="card mut" style="font-size:13.5px">ลิงก์ลงทะเบียนพนักงานใหม่ (ส่งในกลุ่ม LINE ได้):<br><input readonly value="' + esc(location.origin + location.pathname.replace(/[^\/]*$/, '') + 'register/') + '" onclick="this.select()"></div>';
+    bdLoad();
   }).catch(fail);
+}
+function bdMove(k) { var ym = AD.bd.ym || ymNow(), y = +ym.slice(0, 4), m = +ym.slice(5) + k; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } AD.bd.ym = y + '-' + ('0' + m).slice(-2); bdLoad(); }
+function bdJob(j) { AD.bd.job = j; bdLoad(); }
+function bdLoad() {
+  var box = $('bdBox'); if (!box) return;
+  box.style.opacity = .5;
+  api('board', { ym: AD.bd.ym, job: AD.bd.job }).then(function (r) {
+    var box = $('bdBox'); if (!box || AD.view !== 'dash') return;
+    box.style.opacity = 1; AD.bd.ym = r.ym; AD.bd.data = r;
+    var t = r.tot, K4 = ['on', 'late', 'lv', 'ab'];
+    var maxLate = Math.max.apply(null, r.topLate.map(function (x) { return x.lateMin; }).concat([1])), maxAb = Math.max.apply(null, r.topAbsent.map(function (x) { return x.ab; }).concat([1])),
+      maxLv = Math.max.apply(null, r.leaveBy.map(function (x) { return x.days; }).concat([1]));
+    var empty = '<div class="mut">ไม่มี</div>';
+    box.innerHTML =
+      '<div class="card"><h3>สถิติการมาทำงานรายเดือน</h3><div class="mnav"><button onclick="bdMove(-1)" aria-label="เดือนก่อน">‹</button><b>' + esc(r.monthText) + '</b><button onclick="bdMove(1)" aria-label="เดือนถัดไป"' + (r.isCur ? ' disabled' : '') + '>›</button></div>' +
+      '<div class="seg">' + [''].concat(r.jobs).map(function (j) { return '<button class="' + (j === r.job ? 'on' : '') + '" onclick="bdJob(\'' + esc(j) + '\')">' + esc(j || 'ทุกงาน') + '</button>'; }).join('') + '</div>' +
+      '<div class="bdtop">' + ringSvg(t.rate, 'มาทำงาน') + statTiles([{ v: fmtN(t.on), l: 'ตรงเวลา', s: 'คน-วัน', k: 'on' }, { v: t.late, l: 'สาย', s: 'ครั้ง · ' + t.lateMin + ' นาที', k: 'late' }, { v: fmtN(t.lv), l: 'ลา', s: 'วัน', k: 'lv' }, { v: fmtN(t.ab), l: 'ขาด', s: 'วัน', k: 'ab' }]) + '</div>' +
+      '<div class="bdline">พนักงาน <b>' + t.people + '</b> คน · วันทำงานรวม <b>' + t.work + '</b> คน-วัน' + (t.missingOut ? ' · ลืมลงเวลาออก <b>' + t.missingOut + '</b> ครั้ง' : '') + (t.manual ? ' · แก้เวลาย้อนหลัง <b>' + t.manual + '</b> วัน' : '') + '</div></div>' +
+      '<div class="card"><h3>รายวันของเดือนนี้ <span class="mut" style="font-weight:400">(จำนวนคน)</span></h3>' + stackBars(r.days.map(function (d) { return { label: d.label, on: d.on, late: d.late, lv: d.lv, ab: d.ab, tip: d.text + ': ' + kindTip(d, 'คน') }; }), K4, 'คน') + '</div>' +
+      '<div class="card"><h3>ย้อนหลัง 6 เดือน <span class="mut" style="font-weight:400">(สาย ลา ขาด)</span></h3>' + stackBars(r.months.map(function (m) { return { label: m.label, late: m.late, lv: m.lv, ab: m.ab, tip: m.label + ': สาย ' + m.late + ' ครั้ง (' + m.lateMin + ' นาที) · ลา ' + fmtN(m.lv) + ' วัน · ขาด ' + fmtN(m.ab) + ' วัน' }; }), ['late', 'lv', 'ab'], 'ครั้ง/วัน') + '</div>' +
+      (r.byJob.length > 1 ? '<div class="card"><h3>แยกตามงาน</h3>' + r.byJob.map(function (j) {
+        return hbar(j.job, j.people + ' คน', [['on', j.present - j.late], ['late', j.late], ['lv', j.lv], ['ab', j.ab]], j.work, (j.work ? Math.round(j.present / j.work * 100) : 0) + '%') +
+          '<div class="mut" style="font-size:12.5px;margin:-4px 0 4px">สาย ' + j.late + ' ครั้ง (' + j.lateMin + ' นาที) · ลา ' + fmtN(j.lv) + ' วัน · ขาด ' + fmtN(j.ab) + ' วัน</div>';
+      }).join('') + lgd(K4) + '</div>' : '') +
+      '<div class="card"><h3>มาสายมากที่สุด</h3>' + (r.topLate.map(function (x) { return hbar(x.name, x.job, [['late', x.lateMin]], maxLate, x.late + ' ครั้ง · ' + x.lateMin + ' น.'); }).join('') || empty) + '</div>' +
+      '<div class="card"><h3>เวลาเข้างานที่สายที่สุด <span class="mut" style="font-weight:400">(เริ่มงาน ' + esc(r.workStart) + ')</span></h3><div class="list">' + (r.lateList.map(function (l) {
+        return '<div class="it"><span><b>' + esc(l.name) + '</b><br><small class="k">' + esc(l.d) + ' · ' + esc(l.job) + ' · เข้า ' + esc(l.in) + ' น.</small></span><span class="chip warn">สาย ' + l.min + ' นาที</span></div>';
+      }).join('') || empty) + '</div>' + (r.lateCount > r.lateList.length ? '<div class="mut" style="font-size:13px">แสดง ' + r.lateList.length + ' จาก ' + r.lateCount + ' ครั้ง</div>' : '') + '</div>' +
+      '<div class="card"><h3>ขาดงาน</h3>' + (r.topAbsent.map(function (x) { return hbar(x.name, x.job, [['ab', x.ab]], maxAb, fmtN(x.ab) + ' วัน'); }).join('') || empty) + '</div>' +
+      '<div class="card"><h3>การลาแยกตามประเภท</h3>' + (r.leaveBy.map(function (x) { return hbar(x.name, '', [['lv', x.days]], maxLv, fmtN(x.days) + ' วัน'); }).join('') || empty) +
+        (r.topLeave.length ? '<div class="mut" style="font-size:13.5px;margin-top:6px">ลามากที่สุด: ' + r.topLeave.slice(0, 5).map(function (x) { return esc(x.name) + ' ' + fmtN(x.lv) + ' วัน'; }).join(' · ') + '</div>' : '') + '</div>' +
+      '<div class="card"><h3>ตารางรายคน</h3><div class="scrollx"><table class="mx"><tr><th>ชื่อ</th><th>งาน</th><th>มา</th><th>สาย<br>(ครั้ง)</th><th>สาย<br>(นาที)</th><th>ลา</th><th>ขาด</th><th>ลืม<br>ลงออก</th><th>เข้าเฉลี่ย</th></tr>' +
+      r.people.map(function (x) { var z = function (v) { return +v ? fmtN(v) : '·'; };
+        return '<tr><td class="l">' + esc(x.name) + '</td><td>' + esc(x.job) + '</td><td>' + fmtN(x.present) + '/' + x.work + '</td><td>' + z(x.late) + '</td><td>' + z(x.lateMin) + '</td><td>' + z(x.lv) + '</td><td' + (x.ab ? ' style="font-weight:700;color:var(--bad)"' : '') + '>' + z(x.ab) + '</td><td>' + z(x.mo) + '</td><td>' + esc(x.avgIn || '·') + '</td></tr>'; }).join('') +
+      '</table></div><button class="btn sec" style="margin-top:10px" onclick="bdCsv()">⬇︎ ดาวน์โหลดตาราง (CSV)</button></div>';
+  }).catch(function (e) { var box = $('bdBox'); if (box) { box.style.opacity = 1; box.innerHTML = '<div class="card"><b>โหลดสถิติรายเดือนไม่สำเร็จ</b><div class="mut">' + esc(e.message || e) + '</div><button class="btn sec" onclick="bdLoad()">ลองใหม่</button></div>'; } });
+}
+function bdCsv() {
+  var r = AD.bd.data; if (!r) return;
+  var q = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+  var rows = [['รหัส', 'ชื่อ-สกุล', 'งาน', 'วันทำงาน', 'มา', 'สาย(ครั้ง)', 'สาย(นาที)', 'ลา', 'ขาด', 'ลืมลงออก', 'เข้างานเฉลี่ย']].concat(r.people.map(function (x) { return [x.id, x.name, x.job, x.work, x.present, x.late, x.lateMin, x.lv, x.ab, x.mo, x.avgIn]; }));
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(function (x) { return x.map(q).join(','); }).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'สถิติการมาทำงาน-' + r.ym + (r.job ? '-' + r.job : '') + '.csv'; document.body.appendChild(a); a.click(); a.remove();
 }
 
 /* ---------- พนักงาน ---------- */

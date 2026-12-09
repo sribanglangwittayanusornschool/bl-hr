@@ -14,10 +14,10 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
-<script src="config.js?v=8"></script>
+<script src="config.js?v=9"></script>
 <script defer src="vendor/face-api.js"></script>
-<script src="live.js?v=8"></script>
-<script defer src="admin.js?v=8"></script>
+<script src="live.js?v=9"></script>
+<script defer src="admin.js?v=9"></script>
 <style>
 :root{--g:#0F4A35;--g2:#17694B;--gd:#0A3626;--gold:#E2C47E;--gold2:#B8913F;--gold3:#8A6420;--cream:#F7F1E3;--bd:#E2D3AC;
 --b:var(--g);--b2:var(--g2);--ok:#1E7A46;--bad:#B3261E;--warn:#8A6420;--bg:#F5F2EA;--card:#fff;--mut:#5A665F;--line:#ECE6D6;--ink:#17261F}
@@ -118,6 +118,38 @@ table.mx tr:nth-child(odd) td{background:#FCFAF4}
 .ed input{padding:7px;font-size:14px;border-radius:8px;min-width:90px}
 .mini{display:inline-block;width:auto;padding:6px 11px;font-size:14px;margin:2px;border-radius:10px}
 .note{font-size:14px;line-height:1.6;background:var(--cream);border:1px solid var(--bd);border-radius:12px;padding:10px 12px}
+/* ---- บอร์ดสรุป ---- */
+.st4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.st{border-radius:14px;padding:9px 2px 8px;text-align:center;line-height:1.2;min-width:0}
+.st b{display:block;font-size:25px;font-weight:800;color:var(--ink)}
+.st span{display:block;font-size:12.5px;font-weight:700;color:var(--ink)}
+.st span i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+.st small{display:block;font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bdtop{display:flex;gap:12px;align-items:center}
+.bdtop .ring{flex:0 0 96px}.bdtop .st4{flex:1;grid-template-columns:1fr 1fr}
+.ring svg{display:block;width:96px;height:96px}
+.bdline{font-size:13.5px;color:var(--mut);margin-top:8px;text-align:center}
+.bdline b{color:var(--ink)}
+.lgd{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-size:12.5px;color:var(--mut);margin-top:6px}
+.lgd i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.chart svg{display:block;width:100%;height:auto}
+.chart .bar{cursor:pointer}.chart.has-sel .bar:not(.sel){opacity:.4}
+.cap{min-height:20px;font-size:13.5px;text-align:center;color:var(--ink);margin-top:4px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .h{text-align:center;font-size:12px;color:var(--mut);font-weight:700;padding-bottom:2px}
+.cal .c{aspect-ratio:1;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:15px;line-height:1.1;background:#FAF8F2;color:var(--ink);cursor:pointer;border:2px solid transparent;min-width:0}
+.cal .c small{font-size:10px;font-weight:600;color:var(--mut);white-space:nowrap}
+.cal .c.off{background:transparent;color:#B9BFB9;font-weight:400}
+.cal .c.now{border-color:var(--gold2)}.cal .c.sel{border-color:var(--g)}
+.hb{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;font-size:14px}
+.hb .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hb .nm small{color:var(--mut)}
+.hb .tr{height:10px;border-radius:5px;background:var(--line);overflow:hidden;display:flex;gap:2px}
+.hb .tr i{display:block;height:100%;border-radius:5px}
+.hb .v{font-weight:700;white-space:nowrap;font-size:13.5px}
+.mnav{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.mnav button{flex:0 0 44px;height:40px;border-radius:12px;border:1px solid var(--bd);background:var(--cream);color:var(--g);font:700 20px Sarabun,sans-serif;cursor:pointer}
+.mnav button:disabled{opacity:.35}
+.mnav b{flex:1;text-align:center;font-size:17.5px;color:var(--g)}
 </style>
 </head>
 <body>
@@ -179,6 +211,11 @@ table.mx tr:nth-child(odd) td{background:#FCFAF4}
   <button class="btn big out" id="bOut" onclick="startPunch('OUT')">📷 สแกนหน้า ออกงาน</button>
   <div class="status" id="gpsSt">กำลังหาพิกัด…</div>
   <div class="status" id="faceSt"></div>
+  <div class="card hide" id="mbCard" onclick="go('hist')" style="cursor:pointer;margin-top:12px">
+    <h3>สรุปเดือนนี้ของฉัน <span class="mut" id="mbMonth" style="font-weight:400"></span></h3>
+    <div id="mbBody"></div>
+    <div class="mut" style="text-align:center;font-size:13px;margin-top:6px">แตะเพื่อดูปฏิทินและสถิติทั้งหมด ›</div>
+  </div>
   <div class="card hide" id="faceCard">
     <h3 style="margin-top:0">ลงทะเบียนใบหน้าของฉัน</h3>
     <div class="mut" style="font-size:14px">กดปุ่ม → กล้องเปิด → <b>มองตรงที่กล้องค้างไว้ 2–3 วินาที</b> ระบบเก็บภาพ 3 ภาพให้เอง (ที่สว่าง ไม่สวมแว่นดำ/หน้ากาก) แล้วกดส่ง — แอดมินจะตรวจรูปและอนุมัติ</div>
@@ -230,10 +267,14 @@ table.mx tr:nth-child(odd) td{background:#FCFAF4}
 <!-- ประวัติ -->
 <section id="pHist" class="hide">
   <div class="card">
-    <div class="row" style="align-items:center"><button class="btn sec" style="flex:0 0 52px" onclick="histMove(-1)">‹</button><h3 id="hsMonth" style="text-align:center;margin:0"></h3><button class="btn sec" style="flex:0 0 52px" onclick="histMove(1)">›</button></div>
-    <div id="hsSum" style="text-align:center;margin-top:6px"></div>
+    <div class="mnav"><button onclick="histMove(-1)" aria-label="เดือนก่อน">‹</button><b id="hsMonth"></b><button id="hsNext" onclick="histMove(1)" aria-label="เดือนถัดไป">›</button></div>
+    <div id="hsTop"></div>
   </div>
-  <div class="card"><div id="hsDays" class="list"></div></div>
+  <div class="card"><h3>ปฏิทินการมาทำงาน</h3><div id="hsCal"></div></div>
+  <div class="card"><h3>วันที่มาสาย</h3><div id="hsLate"></div></div>
+  <div class="card"><h3>ย้อนหลัง 6 เดือน</h3><div id="hsTrend"></div></div>
+  <div class="card"><h3 id="hsYearT">สิทธิการลาและยอดทั้งปี</h3><div id="hsYear"></div></div>
+  <div class="card"><details><summary style="font-weight:700;color:var(--g);font-size:16px;cursor:pointer">รายการลงเวลารายวัน</summary><div id="hsDays" class="list" style="margin-top:6px"></div></details></div>
   <div class="card" id="hsOtBox"><h3>OT / เบี้ยเลี้ยงเดือนนี้</h3><div id="hsOt" class="list"></div></div>
   <div class="card">
     <h3>ลืมสแกน? ขอแก้เวลา</h3>
@@ -331,7 +372,7 @@ function busy(msg) { $('ovBox').innerHTML = '<div class="spin"></div><div style=
 function modal(html) { $('ovBox').innerHTML = html; $('ov').classList.remove('hide'); }
 function closeModal() { $('ov').classList.add('hide'); }
 
-var SAFE = { usageGet: 1, backupList: 1, me: 1, history: 1, leaveInfo: 1, slips: 1, slip: 1, team: 1, pending: 1, facePhotos: 1, myDocs: 1, myFixes: 1, dash: 1, staffList: 1, regList: 1, docBoard: 1, tableGet: 1, payList: 1, shortCheck: 1, docFile: 1, regFile: 1, version: 1 };
+var SAFE = { usageGet: 1, backupList: 1, me: 1, history: 1, leaveInfo: 1, slips: 1, slip: 1, team: 1, pending: 1, facePhotos: 1, myDocs: 1, myFixes: 1, dash: 1, board: 1, staffList: 1, regList: 1, docBoard: 1, tableGet: 1, payList: 1, shortCheck: 1, docFile: 1, regFile: 1, version: 1 };
 function post(body, tries) {
   tries = tries || 0; if (!body.dev) { try { body.dev = devKind(); body.v = FE_VERSION; } catch (x) { } }
   var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, timer = setTimeout(function () { if (ctl) ctl.abort(); }, 45000);
@@ -387,7 +428,7 @@ function doChangePin() {
   busy('กำลังบันทึก…');
   api('changePin', { oldPin: $('pOld').value.trim(), newPin: a }).then(function () { $('pOld').value = $('pNew').value = $('pNew2').value = ''; toast('เปลี่ยน PIN แล้ว'); ME = null; boot(); }).catch(fail);
 }
-function doLogout() { api('logout').catch(function () { }); ME = null; TOKEN = null; store('blhr_t', null); store('blhr_me', null); showLogin(); }
+function doLogout() { api('logout').catch(function () { }); ME = null; TOKEN = null; store('blhr_t', null); store('blhr_me', null); store('blhr_mb', null); MB = null; MB_AT = 0; showLogin(); }
 function doConsent() { busy(); api('consent').then(function () { ME = null; store('blhr_me', null); boot(); }).catch(fail); }
 
 /* เปิดแอป: แสดงหน้าแรกจากข้อมูลที่จำไว้ทันที แล้วดึงข้อมูลล่าสุดตามหลัง (ไม่ต้องรอหน้าจอหมุน) */
@@ -410,7 +451,7 @@ function applyMe(r, nav, fromCache) {
   $('tabBoss').classList.toggle('hide', r.role === 'พนักงาน');
   $('tabAdmin').classList.toggle('hide', !r.isAdmin);
   $('pendBadge').innerHTML = r.pending ? '<span class="badge">' + r.pending + '</span>' : '';
-  renderToday(); renderDocCard(); renderFaceState();
+  renderToday(); renderDocCard(); renderFaceState(); if (!fromCache) loadMyBoard(); else drawMyBoard();
   if (nav) { go('home'); if (!was) { startGps(); track('เปิดแอป'); if (r.requireFace) loadModels(); } }
 }
 function renderToday() {
@@ -616,7 +657,7 @@ function startPunch(type) {
 }
 function punchDone(r) {
   if (r.type === 'IN') { if (!ME.in) ME.in = r.time; } else ME.out = r.time;
-  renderToday();
+  renderToday(); setTimeout(function () { loadMyBoard(true); }, 1500);
   modal('<div class="res"><div class="ic">✅</div><h3>' + (r.type === 'IN' ? 'ลงเวลาเข้างานแล้ว' : 'ลงเวลาออกงานแล้ว') + '</h3><div class="clock">' + esc(r.time) + '</div><div>' + esc(r.date) +
     '</div><div style="margin:8px 0"><span class="chip ' + (/สาย|ก่อน/.test(r.status) ? 'warn' : 'ok') + '">' + esc(r.status) + '</span> <span class="chip">📍 ' + esc(r.site) + ' (' + r.dist + ' ม.)</span></div><button class="btn" onclick="closeModal()">ตกลง</button></div>');
 }
@@ -695,15 +736,117 @@ function attachLeave(no) {
 }
 
 /* ---------- ประวัติ ---------- */
+/* ---------- ชิ้นส่วนกราฟของบอร์ดสรุป (ใช้ร่วมกับหน้าแอดมิน) ---------- */
+var SK = { on: ['ตรงเวลา', '#1F8A5B', '#E2F1E8'], late: ['สาย', '#E0A21A', '#FBF0D3'], lv: ['ลา', '#3F7CC4', '#E3EDF8'], ab: ['ขาด', '#C4392F', '#FBE9E7'], none: ['ยังไม่มา', '#C4392F', '#FBE9E7'] };
+function fmtN(x) { return String(Math.round((+x || 0) * 100) / 100); }
+function lgd(keys) { return '<div class="lgd">' + keys.map(function (k) { return '<span><i style="background:' + SK[k][1] + '"></i>' + SK[k][0] + '</span>'; }).join('') + '</div>'; }
+function ringSvg(pct, cap) {
+  var r = 40, c = 2 * Math.PI * r, has = pct !== null && pct !== undefined && !isNaN(pct), p = has ? Math.max(0, Math.min(100, pct)) : 0;
+  var col = !has ? '#DAD3C0' : p >= 95 ? '#1F8A5B' : p >= 85 ? '#E0A21A' : '#C4392F';
+  return '<div class="ring" role="img" aria-label="' + esc(cap) + ' ' + (has ? fmtN(pct) + '%' : 'ยังไม่มีข้อมูล') + '"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="' + r + '" fill="none" stroke="#ECE6D6" stroke-width="10"/>' +
+    (p ? '<circle cx="48" cy="48" r="' + r + '" fill="none" stroke="' + col + '" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + (c * p / 100).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 48 48)"/>' : '') +
+    '<text x="48" y="' + (has ? 47 : 52) + '" text-anchor="middle" font-size="' + (has ? 21 : 15) + '" font-weight="800" fill="#17261F" font-family="Sarabun,sans-serif">' + (has ? fmtN(pct) + '%' : '–') + '</text>' +
+    (has ? '<text x="48" y="63" text-anchor="middle" font-size="10.5" fill="#5A665F" font-family="Sarabun,sans-serif">' + esc(cap) + '</text>' : '') + '</svg></div>';
+}
+function statTiles(arr) {
+  return '<div class="st4">' + arr.map(function (t) {
+    var k = SK[t.k];
+    return '<div class="st" style="background:' + (k ? k[2] : 'var(--cream)') + '"><b>' + esc(t.v) + '</b><span>' + (k ? '<i style="background:' + k[1] + '"></i>' : '') + esc(t.l) + '</span><small>' + esc(t.s || '') + '</small></div>';
+  }).join('') + '</div>';
+}
+/** แท่งซ้อน: items=[{label, tip, on, late, lv, ab}] keys=ลำดับจากล่างขึ้นบน */
+function stackBars(items, keys, unit) {
+  if (!items.length) return '<div class="mut" style="text-align:center;padding:14px 0">ยังไม่มีข้อมูล</div>';
+  var W = 340, base = 124, top = 16, n = items.length, slot = W / n, bw = Math.max(3, Math.min(30, slot - 4));
+  var max = Math.max.apply(null, items.map(function (it) { return keys.reduce(function (a, k) { return a + (+it[k] || 0); }, 0); }).concat([1]));
+  var out = '<line x1="0" x2="' + W + '" y1="' + top + '" y2="' + top + '" stroke="#ECE6D6" stroke-dasharray="3 3"/><text x="' + W + '" y="11" text-anchor="end" font-size="10" fill="#5A665F" font-family="Sarabun,sans-serif">' + fmtN(max) + ' ' + esc(unit || '') + '</text>' +
+    '<line x1="0" x2="' + W + '" y1="' + (base + .5) + '" y2="' + (base + .5) + '" stroke="#DAD3C0"/>';
+  items.forEach(function (it, i) {
+    var x = i * slot + (slot - bw) / 2, y = base, g = '';
+    keys.forEach(function (k) {
+      var v = +it[k] || 0; if (v <= 0) return;
+      var h = v / max * (base - top), hh = Math.max(1.5, h - 2);
+      y -= h; g += '<rect x="' + x.toFixed(1) + '" y="' + (y + (h - hh)).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hh.toFixed(1) + '" rx="' + Math.min(3, bw / 2, hh / 2) + '" fill="' + SK[k][1] + '"/>';
+    });
+    var show = n <= 16 || i % 2 === 0;
+    out += '<g class="bar" data-tip="' + esc(it.tip) + '" onclick="barTip(this)"><rect x="' + (i * slot).toFixed(1) + '" y="0" width="' + slot.toFixed(1) + '" height="146" fill="transparent"/>' + g +
+      (show ? '<text x="' + (i * slot + slot / 2).toFixed(1) + '" y="139" text-anchor="middle" font-size="10.5" fill="#5A665F" font-family="Sarabun,sans-serif">' + esc(it.label) + '</text>' : '') + '<title>' + esc(it.tip) + '</title></g>';
+  });
+  return '<div class="chart"><svg viewBox="0 0 ' + W + ' 146" role="img" aria-label="กราฟแท่ง">' + out + '</svg>' + lgd(keys) + '<div class="cap mut">แตะแท่งเพื่อดูตัวเลข</div></div>';
+}
+function barTip(el) {
+  var ch = el.closest('.chart'); if (!ch) return;
+  ch.querySelectorAll('.bar.sel').forEach(function (b) { b.classList.remove('sel'); });
+  el.classList.add('sel'); ch.classList.add('has-sel');
+  var cap = ch.querySelector('.cap'); cap.classList.remove('mut'); cap.textContent = el.getAttribute('data-tip');
+}
+function kindTip(it, unit) { return ['on', 'late', 'lv', 'ab'].filter(function (k) { return +it[k] > 0; }).map(function (k) { return SK[k][0] + ' ' + fmtN(it[k]); }).join(' · ') + (unit ? ' ' + unit : ''); }
+function hbar(name, sub, parts, max, val) {
+  return '<div class="hb"><div class="nm">' + esc(name) + (sub ? ' <small>' + esc(sub) + '</small>' : '') + '</div><div class="tr">' + parts.map(function (p) { return p[1] > 0 ? '<i style="width:' + (p[1] / (max || 1) * 100).toFixed(1) + '%;background:' + SK[p[0]][1] + '"></i>' : ''; }).join('') + '</div><div class="v">' + val + '</div></div>';
+}
+function myTop(s, b) {
+  return '<div class="bdtop">' + ringSvg(b.rate, 'มาทำงาน') + statTiles([
+    { v: fmtN(s.present), l: 'มาทำงาน', s: 'จาก ' + s.workDays + ' วัน', k: 'on' }, { v: s.late, l: 'สาย', s: s.lateMin ? 'รวม ' + s.lateMin + ' นาที' : 'ครั้ง', k: 'late' },
+    { v: fmtN(s.leave), l: 'ลา', s: 'วัน', k: 'lv' }, { v: fmtN(s.absent), l: 'ขาด', s: 'วัน', k: 'ab' }]) + '</div>' +
+    '<div class="bdline">' + (b.avgIn ? 'เข้างานเฉลี่ย <b>' + esc(b.avgIn) + ' น.</b> (เวลาเริ่มงาน ' + esc(b.workStart) + ')' : 'ยังไม่มีการลงเวลาในเดือนนี้') + (s.missingOut ? ' · ลืมลงเวลาออก <b>' + s.missingOut + '</b> ครั้ง' : '') + '</div>';
+}
+/* ---------- การ์ดสรุปหน้าแรก ---------- */
+var MB = null, MB_AT = 0;
+function drawMyBoard() {
+  if (!MB && ME) { try { MB = JSON.parse(store('blhr_mb') || 'null'); } catch (e) { MB = null; } if (MB && MB.id !== ME.id) MB = null; }
+  var show = !!(ME && ME.payroll && MB && MB.board && MB.ym === (ME.today || '').slice(0, 7));
+  $('mbCard').classList.toggle('hide', !show);
+  if (!show) return;
+  $('mbMonth').textContent = MB.monthText; $('mbBody').innerHTML = myTop(MB.sum, MB.board);
+}
+function loadMyBoard(force) {
+  if (!ME || !ME.consent || !ME.payroll) return;
+  drawMyBoard();
+  if (!force && Date.now() - MB_AT < 600000) return;
+  MB_AT = Date.now();
+  api('history', {}).then(function (r) { r.id = ME.id; MB = r; store('blhr_mb', JSON.stringify(r)); drawMyBoard(); }).catch(function () { MB_AT = 0; });
+}
+/* ---------- ประวัติ / สรุปของฉัน ---------- */
 function histMove(k) { var y = +HIST_YM.slice(0, 4), m = +HIST_YM.slice(5) + k; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } HIST_YM = y + '-' + ('0' + m).slice(-2); loadHist(); }
+var TH_DOW = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'], CAL = {};
+function calHtml(ym, cal, today) {
+  var first = new Date(ym + '-01T00:00:00Z').getUTCDay(), h = TH_DOW.map(function (d) { return '<div class="h">' + d + '</div>'; }).join('');
+  for (var i = 0; i < first; i++) h += '<div></div>';
+  CAL = {};
+  cal.forEach(function (x) {
+    CAL[x.d] = x; var k = SK[x.k], t = '';
+    if (x.k === 'late') t = '+' + x.late + ' น.'; else if (x.k === 'lv') t = 'ลา'; else if (x.k === 'ab') t = 'ขาด'; else if (x.k === 'on') t = x.in || ''; else if (x.c === 'W') t = 'รอ'; else if (x.c === 'P') t = x.in || '';
+    h += '<div class="c' + (k || x.c === 'W' || x.c === 'P' ? '' : ' off') + (x.d === today ? ' now' : '') + '" data-d="' + x.d + '" onclick="calTip(this)"' + (k ? ' style="background:' + k[2] + '"' : '') + '>' + (+x.d.slice(8)) + '<small>' + esc(t) + '</small></div>';
+  });
+  return '<div class="cal">' + h + '</div>' + lgd(['on', 'late', 'lv', 'ab']) + '<div class="cap mut" id="calCap">แตะวันที่เพื่อดูเวลาเข้า-ออก</div>';
+}
+function calTip(el) {
+  var x = CAL[el.getAttribute('data-d')]; if (!x) return;
+  document.querySelectorAll('.cal .c.sel').forEach(function (c) { c.classList.remove('sel'); }); el.classList.add('sel');
+  var dt = new Date(x.d + 'T00:00:00Z'), st = x.k ? SK[x.k][0] : x.c === 'H' ? 'วันหยุด' : x.c === 'W' ? 'รอลงเวลา' : x.c === 'P' ? 'มาทำงานวันหยุด' : x.c === 'N' ? 'ไม่อยู่ในช่วงสัญญา' : 'ยังไม่ถึง';
+  var cap = $('calCap'); cap.classList.remove('mut');
+  cap.textContent = TH_DOW[dt.getUTCDay()] + ' ' + dt.getUTCDate() + ': ' + (x.k === 'lv' && x.lv ? x.lv : st) + (x.hol ? ' (' + x.hol + ')' : '') + (x.in || x.out ? ' · เข้า ' + (x.in || '–') + ' ออก ' + (x.out || '–') : '') + (x.late ? ' · สาย ' + x.late + ' นาที' : '') + (x.mo ? ' · ไม่ได้ลงเวลาออก' : '');
+}
 function loadHist() {
-  if (!HIST_YM) HIST_YM = (ME && ME.today || new Date().toISOString()).slice(0, 7);
+  var cur = (ME && ME.today || localDate()).slice(0, 7);
+  if (!HIST_YM) HIST_YM = cur;
   busy('กำลังโหลด…');
   loadFixes();
   api('history', { ym: HIST_YM }).then(function (r) {
-    closeModal(); $('hsMonth').textContent = r.monthText; var s = r.sum;
-    $('hsSum').innerHTML = '<span class="chip ok">มา ' + s.present + '</span><span class="chip warn">สาย ' + s.late + ' (' + s.lateMin + ' นาที)</span><span class="chip">ลา ' + s.leave + '</span><span class="chip bad">ขาด ' + s.absent + '</span>' +
-      (s.missingOut ? '<span class="chip warn">ลืมลงออก ' + s.missingOut + '</span>' : '');
+    closeModal(); $('hsMonth').textContent = r.monthText; var s = r.sum, b = r.board;
+    $('hsNext').disabled = r.ym >= cur;
+    if (r.ym === cur) { r.id = ME.id; MB = r; MB_AT = Date.now(); store('blhr_mb', JSON.stringify(r)); }
+    $('hsTop').innerHTML = myTop(s, b);
+    $('hsCal').innerHTML = calHtml(r.ym, b.cal, ME.today);
+    $('hsLate').innerHTML = b.lates.length ? '<div class="list">' + b.lates.map(function (l) {
+      return '<div class="it"><span><b>' + esc(l.dow) + ' ' + esc(l.d) + '</b><br><small class="k">เข้างาน ' + esc(l.in) + ' น.</small></span><span class="chip warn">สาย ' + l.min + ' นาที</span></div>';
+    }).join('') + '</div>' : '<div class="mut">' + (s.workDays ? 'เดือนนี้ไม่มีวันมาสาย' : 'ยังไม่มีข้อมูล') + '</div>';
+    $('hsTrend').innerHTML = stackBars(b.months.map(function (m) { return { label: m.label, on: m.on, late: m.late, lv: m.lv, ab: m.ab, tip: m.label + ': ' + (kindTip(m, 'วัน') || 'ยังไม่มีข้อมูล') + (m.lateMin ? ' (สายรวม ' + m.lateMin + ' นาที)' : '') }; }), ['on', 'late', 'lv', 'ab'], 'วัน');
+    var y = b.year;
+    $('hsYearT').textContent = 'สิทธิการลาและยอดทั้งปี ' + y.y;
+    $('hsYear').innerHTML = b.balance.map(function (q) {
+      return hbar(q.name, '', [['lv', q.used]], Math.max(q.quota, q.used, 1), 'ใช้ ' + fmtN(q.used) + (q.quota ? ' / ' + fmtN(q.quota) + ' วัน' : ' วัน'));
+    }).join('') + '<div class="bdline" style="text-align:left">ทั้งปี: มาทำงาน <b>' + fmtN(y.present) + '</b> จาก ' + y.work + ' วัน · สาย <b>' + y.late + '</b> ครั้ง (' + y.lateMin + ' นาที) · ลา <b>' + fmtN(y.leave) + '</b> วัน · ขาด <b>' + fmtN(y.absent) + '</b> วัน</div>';
     var C = { P: 'ok', L: 'warn', A: 'bad', V: '', H: '', W: '' };
     $('hsDays').innerHTML = r.days.map(function (d) {
       return '<div class="it"><div><b>' + esc(d.dow) + ' ' + esc(d.d) + '</b>' + (d.hol ? ' <small class="k">' + esc(d.hol) + '</small>' : '') + '<br><small class="k">เข้า ' + (d.in || '–') + ' · ออก ' + (d.out || '–') + (d.manual ? ' · มีการแก้เวลา' : '') + '</small></div>' +
@@ -907,7 +1050,7 @@ function sendIssue() {
   busy('กำลังส่ง…'); api('issueReport', { text: t }).then(function () { closeModal(); toast('ส่งแล้ว ขอบคุณครับ'); }).catch(fail);
 }
 /* ---------- อัปเดตอัตโนมัติ ---------- */
-var FE_VERSION = 'bl6.1';
+var FE_VERSION = 'bl6.2';
 function checkUpdate() {
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
     if (v && v.version && v.version !== FE_VERSION && store('blhr_upd') !== v.version) {
