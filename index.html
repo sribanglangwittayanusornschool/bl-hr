@@ -14,10 +14,10 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
-<script src="config.js?v=6"></script>
+<script src="config.js?v=7"></script>
 <script defer src="vendor/face-api.js"></script>
-<script src="live.js?v=6"></script>
-<script defer src="admin.js?v=6"></script>
+<script src="live.js?v=7"></script>
+<script defer src="admin.js?v=7"></script>
 <style>
 :root{--g:#0F4A35;--g2:#17694B;--gd:#0A3626;--gold:#E2C47E;--gold2:#B8913F;--gold3:#8A6420;--cream:#F7F1E3;--bd:#E2D3AC;
 --b:var(--g);--b2:var(--g2);--ok:#1E7A46;--bad:#B3261E;--warn:#8A6420;--bg:#F5F2EA;--card:#fff;--mut:#5A665F;--line:#ECE6D6;--ink:#17261F}
@@ -204,6 +204,7 @@ table.mx tr:nth-child(odd) td{background:#FCFAF4}
   </div>
   <button class="btn sec hide" id="bReFace" onclick="openSelf()">ขอเปลี่ยนรูปใบหน้า</button>
   <button class="btn sec" onclick="go('pin',true)">เปลี่ยน PIN</button>
+  <button class="btn sec" onclick="reportIssue()">💬 แจ้งปัญหาการใช้งาน</button>
   <button class="btn sec" onclick="doLogout()">ออกจากระบบ</button>
 </section>
 
@@ -328,9 +329,9 @@ function busy(msg) { $('ovBox').innerHTML = '<div class="spin"></div><div style=
 function modal(html) { $('ovBox').innerHTML = html; $('ov').classList.remove('hide'); }
 function closeModal() { $('ov').classList.add('hide'); }
 
-var SAFE = { me: 1, history: 1, leaveInfo: 1, slips: 1, slip: 1, team: 1, pending: 1, facePhotos: 1, myDocs: 1, myFixes: 1, dash: 1, staffList: 1, regList: 1, docBoard: 1, tableGet: 1, payList: 1, shortCheck: 1, docFile: 1, regFile: 1, version: 1 };
+var SAFE = { usageGet: 1, backupList: 1, me: 1, history: 1, leaveInfo: 1, slips: 1, slip: 1, team: 1, pending: 1, facePhotos: 1, myDocs: 1, myFixes: 1, dash: 1, staffList: 1, regList: 1, docBoard: 1, tableGet: 1, payList: 1, shortCheck: 1, docFile: 1, regFile: 1, version: 1 };
 function post(body, tries) {
-  tries = tries || 0;
+  tries = tries || 0; if (!body.dev) { try { body.dev = devKind(); body.v = FE_VERSION; } catch (x) { } }
   var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, timer = setTimeout(function () { if (ctl) ctl.abort(); }, 45000);
   return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow', signal: ctl ? ctl.signal : undefined })
     .then(function (res) { clearTimeout(timer); if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
@@ -362,7 +363,9 @@ function go(name, keepBack) {
   if (name === 'boss') loadBoss();
   if (name === 'admin') { if (window.adminOpen) adminOpen(); else loadAdmin(); }
   if (name === 'docs') loadDocs();
+  if (PAGE_TH[name] && window.track && ME) track('หน้า ' + PAGE_TH[name]);
 }
+var PAGE_TH = { leave: 'ลา', hist: 'ประวัติ', slip: 'สลิป', boss: 'อนุมัติ', admin: 'แอดมิน', docs: 'เอกสาร' };
 function showLogin() { $('tabs').classList.add('hide'); $('hName').textContent = 'หจก.บี.แอล. เอ็นจิเนียร์'; $('hSub').textContent = 'ระบบบุคลากร · งาน กฟผ. เขื่อนบางลาง'; go('login'); }
 
 /* ---------- เข้าสู่ระบบ ---------- */
@@ -393,9 +396,9 @@ function boot() {
     if (!r.consent) { $('tabs').classList.add('hide'); go('consent'); return; }
     $('tabs').classList.remove('hide');
     $('tabBoss').classList.toggle('hide', r.role === 'พนักงาน');
-    $('tabAdmin').classList.toggle('hide', r.role !== 'แอดมิน');
+    $('tabAdmin').classList.toggle('hide', !r.isAdmin);
     $('pendBadge').innerHTML = r.pending ? '<span class="badge">' + r.pending + '</span>' : '';
-    renderToday(); go('home'); startGps(); renderDocCard();
+    renderToday(); go('home'); startGps(); renderDocCard(); track('เปิดแอป');
     if (r.requireFace) loadModels();
     renderFaceState();
   }).catch(fail);
@@ -586,14 +589,16 @@ function startPunch(type) {
   if (!ME.requireFace) { freshPos().catch(function () { }); return openCam({ kind: 'punch', type: type }); }
   if (/ไม่ได้อนุญาตให้ใช้ตำแหน่ง/.test(POS_ERR)) { showPerm(true); permHelp('loc'); $('permCard').scrollIntoView({ behavior: 'smooth' });
     return fail(new Error('มือถือยังไม่ให้สิทธิ์ตำแหน่ง จึงลงเวลาไม่ได้ — ทำตามขั้นตอนในกรอบสีเหลือง แล้วกด "ขออนุญาตตำแหน่ง" ให้ขึ้น 📍 พิกัดพร้อม ก่อนสแกน')); }
-  var posP = freshPos(); posP.catch(function () { });
+  var posP = freshPos(); posP.catch(function () { }); var t0 = Date.now();
   openLive({ kind: 'punch', title: type === 'IN' ? 'สแกนหน้า เข้างาน' : 'สแกนหน้า ออกงาน', allowAlt: false }).then(function (r) {
+    track('สแกนหน้าสำเร็จ', Date.now() - t0);
     busy('กำลังตรวจพิกัดและบันทึกเวลา…');
     return posP.catch(function () { return freshPos(); }).then(function (pos) {
       return api('punch', { type: type, lat: pos.lat, lng: pos.lng, acc: pos.acc, descriptor: r.desc, photo: r.photo, method: 'live', moves: r.moves });
     }).then(punchDone);
   }).catch(function (e) {
-    if (e.cancel) return;
+    if (e.cancel) { track('ยกเลิกสแกนหน้า', Date.now() - t0); return; }
+    track(e.camera ? 'เปิดกล้องไม่ได้' : e.timeout ? 'หาพิกัดไม่ทัน' : /สิทธิ์ตำแหน่ง|หาพิกัด/.test(e.message || '') ? 'หาพิกัดไม่ได้' : 'ลงเวลาไม่สำเร็จ (ฝั่งแอป)');
     if (e.camera) return fail(new Error(e.message + ' — ถ้าเปิดกล้องไม่ได้จริง ให้ลงชื่อในใบลงเวลากระดาษแล้วแจ้งแอดมิน'));
     fail(e);
   });
@@ -729,14 +734,14 @@ function loadBoss() {
   Promise.all([api('pending'), api('team')]).then(function (x) {
     closeModal(); var p = x[0].items, fc = x[0].faces || [], fx = x[0].fixes || []; TEAM = x[1];
     var tot = p.length + fx.length + fc.filter(function (f) { return !f.own; }).length;
-    $('bsFixCard').classList.toggle('hide', ME.role !== 'แอดมิน');
+    $('bsFixCard').classList.toggle('hide', !ME.isAdmin);
     $('bsFix').innerHTML = fx.length ? fx.map(function (f) {
       return '<div class="it" style="display:block"><b>' + esc(f.name) + '</b> <small class="k">' + esc(f.job + ' · ' + f.empId) + '</small><br>ขอลงเวลา<b>' + esc(f.type) + ' ' + esc(f.d) + ' ' + esc(f.time) + ' น.</b>' +
         '<br><small class="k">เหตุผล: ' + esc(f.reason) + ' · ยื่น ' + esc(String(f.filed).slice(0, 16)) + '</small>' +
         '<div class="row"><button class="btn in" onclick="fixDecide(\'' + esc(f.no) + '\',true)">อนุมัติ</button><button class="btn bad" onclick="fixDecide(\'' + esc(f.no) + '\',false)">ไม่อนุมัติ</button></div></div>';
     }).join('') : '<div class="mut">ไม่มีคำขอแก้เวลา</div>';
     $('pendBadge').innerHTML = tot ? '<span class="badge">' + tot + '</span>' : '';
-    $('bsFaceCard').classList.toggle('hide', !(ME.role === 'แอดมิน' && ME.requireFace));
+    $('bsFaceCard').classList.toggle('hide', !(ME.isAdmin && ME.requireFace));
     $('bsFace').innerHTML = fc.length ? fc.map(function (f) {
       return '<div class="it" style="display:block"><b>' + esc(f.name) + '</b> <small class="k">' + esc(f.job) + ' · ' + esc(f.empId) + ' · ส่ง ' + esc(String(f.filed).slice(0, 16)) + (f.replace ? ' · <b>ขอเปลี่ยนรูป</b>' : '') + '</small>' +
         '<div id="fp_' + esc(f.no) + '" style="display:flex;gap:6px;margin:8px 0" class="mut">กำลังโหลดรูป…</div>' +
@@ -862,8 +867,29 @@ function fixDecide(no, ok) {
   if (!ok) { note = (prompt('เหตุผลที่ไม่อนุมัติ') || '').trim(); if (!note) return toast('ต้องใส่เหตุผล'); }
   busy(); api('fixDecide', { no: no, approve: ok, note: note }).then(function (r) { toast(r.status + 'แล้ว'); loadBoss(); }).catch(fail);
 }
-/* ---------- อัปเดตอัตโนมัติ + แจ้งปัญหา ---------- */
-var FE_VERSION = 'bl5.2';
+/* ---------- สถิติการใช้งาน (นับรวม ไม่ระบุตัวบุคคล) + แจ้งปัญหา ---------- */
+var TQ = [], TQ_TIMER = null;
+function track(e, ms) {
+  TQ.push({ e: e, ms: ms || 0 });
+  if (TQ.length >= 10) return flushTrack();
+  if (!TQ_TIMER) TQ_TIMER = setTimeout(flushTrack, 15000);
+}
+function flushTrack() {
+  clearTimeout(TQ_TIMER); TQ_TIMER = null; if (!TQ.length) return;
+  var ev = TQ; TQ = [];
+  try { post({ action: 'track', p: { id: ME ? ME.id : '', events: ev } }).catch(function () { }); } catch (x) { }
+}
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flushTrack(); });
+function reportIssue() {
+  modal('<h3>แจ้งปัญหาการใช้งาน</h3><div class="mut">เล่าสั้น ๆ ว่าทำอะไรแล้วเกิดอะไรขึ้น เจ้าของระบบจะเห็นทันที</div><textarea id="irText" maxlength="400" placeholder="เช่น กดสแกนหน้าแล้วจอค้าง / หาพิกัดไม่ได้ที่อาคาร..."></textarea>' +
+    '<button class="btn" onclick="sendIssue()">ส่ง</button><button class="btn sec" onclick="closeModal()">ยกเลิก</button>');
+}
+function sendIssue() {
+  var t = $('irText').value.trim(); if (t.length < 5) return toast('พิมพ์รายละเอียดอีกนิด');
+  busy('กำลังส่ง…'); api('issueReport', { text: t }).then(function () { closeModal(); toast('ส่งแล้ว ขอบคุณครับ'); }).catch(fail);
+}
+/* ---------- อัปเดตอัตโนมัติ ---------- */
+var FE_VERSION = 'bl6.0';
 function checkUpdate() {
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
     if (v && v.version && v.version !== FE_VERSION && store('blhr_upd') !== v.version) {

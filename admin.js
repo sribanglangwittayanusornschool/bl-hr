@@ -3,15 +3,19 @@
 var AD = { view: 'dash', staff: null, reg: null, board: null, ym: null, job: '' };
 var AD_MENU = [['dash', '📊', 'ภาพรวม'], ['staff', '👥', 'พนักงาน'], ['reg', '📝', 'ใบสมัคร'], ['docs', '📄', 'เอกสาร'], ['pay', '💰', 'เงินเดือน'],
   ['short', '⚠️', 'ขาดคน'], ['face', '🙂', 'ใบหน้า'], ['set', '⚙️', 'ตั้งค่า']];
+var AD_OWNER = [['usage', '📈', 'การใช้งาน'], ['backup', '🗄️', 'สำรอง/ย้อน']];
 var JOBS_ALL = ['ช่าง 32', 'อพ.สธ.', 'ขับรถ', 'สำนักงาน'];
 
 function adminOpen(view) {
   if (view) AD.view = view;
-  $('adSeg').innerHTML = AD_MENU.map(function (m) { return '<button class="' + (m[0] === AD.view ? 'on' : '') + '" onclick="adminOpen(\'' + m[0] + '\')"><i>' + m[1] + '</i>' + m[2] + '</button>'; }).join('');
+  var menu = AD_MENU.concat(ME && ME.isOwner ? AD_OWNER : []);
+  if (!menu.some(function (m) { return m[0] === AD.view; })) AD.view = 'dash';
+  clearInterval(AD.live);
+  $('adSeg').innerHTML = menu.map(function (m) { return '<button class="' + (m[0] === AD.view ? 'on' : '') + '" onclick="adminOpen(\'' + m[0] + '\')"><i>' + m[1] + '</i>' + m[2] + '</button>'; }).join('');
   $('adFace').classList.toggle('hide', AD.view !== 'face');
   $('adView').innerHTML = '';
   $('adVer').textContent = 'แอป ' + (window.FE_VERSION || '') + (ME && ME.version ? ' · ระบบ ' + ME.version : '');
-  AD.loading = ({ dash: adDash, staff: adStaff, reg: adReg, docs: adDocs, pay: adPay, short: adShort, face: loadAdmin, set: adSet })[AD.view]();
+  AD.loading = ({ dash: adDash, staff: adStaff, reg: adReg, docs: adDocs, pay: adPay, short: adShort, face: loadAdmin, set: adSet, usage: adUsage, backup: adBackup })[AD.view]();
 }
 function ymNow() { return (ME && ME.today ? ME.today : new Date().toISOString()).slice(0, 7); }
 function jobSel(id, val, all) { return '<select id="' + id + '">' + (all ? '<option value="">ทุกงาน</option>' : '') + JOBS_ALL.map(function (j) { return '<option' + (j === val ? ' selected' : '') + '>' + j + '</option>'; }).join('') + '</select>'; }
@@ -39,6 +43,7 @@ function adDash() {
   busy('กำลังโหลด…');
   api('dash').then(function (r) {
     closeModal(); var P = r.pending;
+    if (ME.isOwner && r.issues) setTimeout(function () { var v = $('adView'); if (v) v.insertAdjacentHTML('afterbegin', '<div class="card" style="border-color:var(--gold2);cursor:pointer" onclick="adminOpen(\'usage\')"><b>📈 มีปัญหาการใช้งานที่ยังไม่ได้แก้ ' + r.issues + ' รายการ</b> <span class="mut">แตะเพื่อดู</span></div>'); }, 0);
     var tiles = [['boss', '✅', 'ใบลา', P.leave], ['boss', '⏱', 'ขอแก้เวลา', P.fix], ['boss', '🙂', 'ใบหน้า', P.face], ['reg', '📝', 'ใบสมัครใหม่', P.reg], ['docs', '📄', 'เอกสารรอตรวจ', P.doc]];
     $('adView').innerHTML = '<div class="card"><h3>วันนี้ ' + esc(r.today) + ' · ' + esc(r.now) + ' น.</h3>' + (r.workday ? '' : '<div class="chip warn">วันหยุด ' + esc(r.holiday || '') + '</div>') +
       (r.jobs.length ? r.jobs.map(function (j) {
@@ -70,7 +75,7 @@ function stDraw() {
   var q = ($('stQ').value || '').trim().toLowerCase(), j = $('stJob').value;
   var L = AD.staff.list.filter(function (e) { return (!j || e.job === j) && (!q || (e.id + ' ' + e.name).toLowerCase().indexOf(q) >= 0); });
   $('stList').innerHTML = '<div class="mut" style="font-size:13px">' + L.length + ' คน · ✓หน้า = ลงทะเบียนใบหน้าแล้ว · เอกสาร = ผ่าน/ทั้งหมด</div>' + L.map(function (e) {
-    return '<div class="it" onclick="stEdit(\'' + esc(e.id) + '\')" style="cursor:pointer"><div><b>' + esc(e.id) + '</b> ' + esc(e.name) + (e.status === 'ลาออก' ? ' <span class="chip">ลาออก</span>' : '') +
+    return '<div class="it" onclick="stEdit(\'' + esc(e.id) + '\')" style="cursor:pointer"><div><b>' + esc(e.id) + '</b> ' + esc(e.name) + (e.role === 'เจ้าของ' ? ' <span class="chip warn">เจ้าของ</span>' : e.role === 'แอดมิน' ? ' <span class="chip ok">แอดมิน</span>' : '') + (e.status === 'ลาออก' ? ' <span class="chip">ลาออก</span>' : '') +
       '<br><small class="k">' + esc(e.job + (e.unit ? ' · ' + e.unit : '') + (e.position ? ' · ' + e.position : '')) + '</small></div><div style="text-align:right;flex:0 0 auto">' +
       (e.face ? '<span class="chip ok">✓หน้า</span>' : '<span class="chip">ไม่มีหน้า</span>') + (e.docs ? '<br><span class="chip ' + (e.docsLate ? 'bad' : '') + '">เอกสาร ' + e.docs + '</span>' : '') + '</div></div>';
   }).join('');
@@ -81,7 +86,7 @@ function stEdit(id) {
   var inp = function (f) {
     var k = f[0], v = e[k] == null ? '' : e[k], t = f[2];
     if (t === 'job') return '<select id="se_' + k + '">' + JOBS_ALL.map(function (j) { return '<option' + (j === v ? ' selected' : '') + '>' + j + '</option>'; }).join('') + '</select>';
-    if (t === 'role') return '<select id="se_' + k + '">' + ['พนักงาน', 'หัวหน้า', 'แอดมิน'].map(function (j) { return '<option' + (j === v ? ' selected' : '') + '>' + j + '</option>'; }).join('') + '</select>';
+    if (t === 'role') return '<select id="se_' + k + '">' + (ME.isOwner ? ['พนักงาน', 'หัวหน้า', 'แอดมิน', 'เจ้าของ'] : (v === 'แอดมิน' || v === 'เจ้าของ') ? [v] : ['พนักงาน', 'หัวหน้า']).map(function (j) { return '<option' + (j === v ? ' selected' : '') + '>' + j + '</option>'; }).join('') + '</select>';
     if (t === 'yn') return '<select id="se_' + k + '"><option' + (v !== 'N' ? ' selected' : '') + '>Y</option><option' + (v === 'N' ? ' selected' : '') + '>N</option></select>';
     if (t === 'status') return '<select id="se_' + k + '">' + ['ทำงาน', 'ลาออก'].map(function (j) { return '<option' + (j === v ? ' selected' : '') + '>' + j + '</option>'; }).join('') + '</select>';
     if (t === 'edu') return '<select id="se_' + k + '">' + ['', 'ปวส.', 'ต่ำกว่า ปวช.', 'ปวช.', 'ปริญญาตรี'].map(function (j) { return '<option' + (j === v ? ' selected' : '') + '>' + j + '</option>'; }).join('') + '</select>';
@@ -333,4 +338,82 @@ function edSave() {
   var rows = Array.prototype.slice.call($('edT').rows, 1).map(function (tr) { return Array.prototype.map.call(tr.querySelectorAll('input'), function (i) { return i.value.trim(); }); });
   busy('กำลังบันทึก…');
   api('tableSave', { table: AD.table, rows: rows }).then(function (r) { closeModal(); toast('บันทึก ' + r.count + ' แถว'); adSet(); }).catch(fail);
+}
+
+/* ---------- เจ้าของ: ข้อมูลการใช้งานและปัญหา (อัปเดตเองทุก 30 วินาที) ---------- */
+var IS_C = { 'ใหม่': 'bad', 'เกิดซ้ำ': 'bad', 'แก้แล้ว': 'ok' };
+function adUsage() {
+  $('adView').innerHTML = '<div id="usBox"><div class="card"><div class="spin"></div></div></div>';
+  usLoad(true);
+  AD.live = setInterval(function () { if (AD.view === 'usage' && !$('pAdmin').classList.contains('hide') && document.visibilityState === 'visible' && $('ov').classList.contains('hide')) usLoad(); else if (AD.view !== 'usage') clearInterval(AD.live); }, 30000);
+}
+function usLoad(logs) {
+  api('usageGet', { logs: !!(logs || AD.usLogs) }).then(function (r) { AD.usage = r; if (r.logs && r.logs.length) AD.usLogs = r.logs; usDraw(); }).catch(function (e) { var b = $('usBox'); if (b && !AD.usage) b.innerHTML = '<div class="card">' + esc(e.message) + '</div>'; });
+}
+function usDraw() {
+  var r = AD.usage, box = $('usBox'); if (!box || !r) return;
+  var sum = function (d, e) { return r.stats.filter(function (x) { return x.d === d && x.e === e; }).reduce(function (a, x) { return a + x.n; }, 0); };
+  var ok = sum(r.today, 'ลงเวลาสำเร็จ'), bad = sum(r.today, 'ลงเวลาไม่ผ่าน'), opens = sum(r.today, 'เปิดแอป');
+  var sc = r.stats.filter(function (x) { return x.d === r.today && x.e === 'สแกนหน้าสำเร็จ'; }), scN = sc.reduce(function (a, x) { return a + x.n; }, 0), scMs = sc.reduce(function (a, x) { return a + x.ms; }, 0);
+  var days = []; for (var i = 6; i >= 0; i--) { var d = new Date(Date.parse(r.today + 'T00:00:00Z') - i * 86400000).toISOString().slice(0, 10); days.push(d); }
+  var mx = Math.max.apply(null, days.map(function (d) { return sum(d, 'ลงเวลาสำเร็จ') + sum(d, 'ลงเวลาไม่ผ่าน'); }).concat([1]));
+  var bars = days.map(function (d) {
+    var a = sum(d, 'ลงเวลาสำเร็จ'), b = sum(d, 'ลงเวลาไม่ผ่าน');
+    return '<div style="flex:1;text-align:center;font-size:11.5px"><div style="height:70px;display:flex;flex-direction:column;justify-content:flex-end"><div style="background:var(--bad);height:' + Math.round(b / mx * 70) + 'px;border-radius:4px 4px 0 0"></div><div style="background:var(--g2);height:' + Math.round(a / mx * 70) + 'px;' + (b ? '' : 'border-radius:4px 4px 0 0') + '"></div></div>' + (+d.slice(8)) + '<br><b>' + a + '</b>' + (b ? '<span style="color:var(--bad)">/' + b + '</span>' : '') + '</div>';
+  }).join('');
+  var ev = {}; r.stats.filter(function (x) { return x.d === r.today; }).forEach(function (x) { var o = ev[x.e] || (ev[x.e] = { n: 0, ms: 0, dev: {} }); o.n += x.n; o.ms += x.ms; o.dev[x.dev] = (o.dev[x.dev] || 0) + x.n; });
+  var DEVN = { 'ios-chrome': 'iPhone Chrome', 'ios-safari': 'iPhone Safari', android: 'Android', inapp: 'ในแอป LINE/FB', other: 'คอมฯ/อื่น', '-': '-' };
+  var open = r.issues.filter(function (i) { return i.status !== 'แก้แล้ว'; }), done = r.issues.filter(function (i) { return i.status === 'แก้แล้ว'; });
+  var item = function (i) {
+    return '<div class="it" style="display:block"><span class="chip ' + (IS_C[i.status] || '') + '">' + esc(i.status) + '</span> <b>' + esc(i.type) + '</b> <span class="chip">' + i.count + ' ครั้ง</span>' +
+      '<div style="margin:3px 0;word-break:break-word">' + esc(i.msg) + '</div><small class="k">ล่าสุด ' + esc(String(i.last).slice(5, 16)) + ' · ' + esc(i.user || '') + (i.users && i.users.indexOf(',') > 0 ? ' · พบ ' + i.users.split(',').length + ' คน' : '') +
+      (i.dev ? ' · ' + esc(i.dev.split(',').map(function (d) { return DEVN[d] || d; }).join(', ')) : '') + (i.ver ? ' · ' + esc(i.ver) : '') + (i.note ? ' · หมายเหตุ: ' + esc(i.note) : '') + (i.fixer ? ' · แก้โดย ' + esc(i.fixer) : '') + '</small><div>' +
+      (i.status === 'แก้แล้ว' ? '<button class="btn sec mini" onclick="usSet(\'' + esc(i.key) + '\',\'ใหม่\')">เปิดใหม่</button>' : '<button class="btn in mini" onclick="usSet(\'' + esc(i.key) + '\',\'แก้แล้ว\')">✓ แก้แล้ว</button>') + '</div></div>';
+  };
+  box.innerHTML = '<div class="card"><h3>การใช้งานวันนี้ <small class="k" style="font-weight:400">อัปเดต ' + esc(r.now) + ' น. · รีเฟรชเองทุก 30 วินาที</small></h3>' +
+    '<div class="kpi"><div><b>' + opens + '</b>เปิดแอป</div><div><b style="color:var(--ok)">' + ok + '</b>ลงเวลาสำเร็จ</div><div><b style="color:var(--bad)">' + bad + '</b>ไม่ผ่าน</div><div><b>' + (scN ? (scMs / scN / 1000).toFixed(1) : '–') + '</b>วินาที/สแกน</div></div>' +
+    '<div class="mut" style="margin:10px 0 2px;font-size:13px">ลงเวลา 7 วันล่าสุด (เขียว = สำเร็จ · แดง = ไม่ผ่าน)</div><div style="display:flex;gap:4px;align-items:flex-end">' + bars + '</div>' +
+    '<details style="margin-top:8px"><summary class="mut">รายละเอียดเหตุการณ์วันนี้</summary><div class="list">' + (Object.keys(ev).sort(function (a, b) { return ev[b].n - ev[a].n; }).map(function (k) {
+      var o = ev[k]; return '<div class="it"><span>' + esc(k) + '<br><small class="k">' + Object.keys(o.dev).map(function (d) { return esc(DEVN[d] || d) + ' ' + o.dev[d]; }).join(' · ') + '</small></span><span><b>' + o.n + '</b>' + (o.ms ? ' <small class="k">เฉลี่ย ' + (o.ms / o.n / 1000).toFixed(1) + ' วิ</small>' : '') + '</span></div>';
+    }).join('') || '<div class="mut">ยังไม่มีข้อมูลวันนี้</div>') + '</div></details></div>' +
+    '<div class="card"><h3>ปัญหาที่ยังไม่ได้แก้ <span class="badge">' + open.length + '</span></h3><div class="mut" style="font-size:13px">ปัญหาเดียวกันรวมเป็นรายการเดียวและนับจำนวนครั้ง · กด "แก้แล้ว" เมื่อจัดการเสร็จ ถ้าเกิดอีกจะขึ้น "เกิดซ้ำ"</div><div class="list">' + (open.map(item).join('') || '<div class="mut">ไม่มีปัญหาค้าง 👍</div>') + '</div></div>' +
+    '<div class="card"><h3>แก้แล้ว <span class="chip ok">' + done.length + '</span></h3>' + (done.length ? '<details><summary class="mut">ดูรายการ</summary><div class="list">' + done.map(item).join('') + '</div></details><button class="btn sec" onclick="usPurge()">🗑 ลบรายการที่แก้แล้วทั้งหมด</button><div class="mut" style="font-size:13px">แนะนำ: เก็บไว้ 1–2 สัปดาห์เพื่อดูว่าเกิดซ้ำหรือไม่ แล้วค่อยลบ</div>' : '<div class="mut">ยังไม่มี</div>') + '</div>' +
+    '<div class="card"><h3>บันทึกระบบล่าสุด</h3><details><summary class="mut">ดู 60 รายการล่าสุด (ใครทำอะไร เมื่อไร)</summary><div class="list">' + (AD.usLogs || []).map(function (l) { return '<div class="it" style="display:block"><small class="k">' + esc(String(l.t).slice(5, 16)) + ' · ' + esc(l.u) + '</small> <b>' + esc(l.a) + '</b> ' + esc(l.d) + '</div>'; }).join('') + '</div></details></div>';
+}
+function usSet(key, st) {
+  var note = st === 'แก้แล้ว' ? (prompt('แก้อย่างไร (บันทึกไว้ดูภายหลัง — เว้นว่างได้)') || '') : '';
+  busy(); api('issueSet', { key: key, status: st, note: note }).then(function () { closeModal(); toast(st === 'แก้แล้ว' ? 'ทำเครื่องหมายแก้แล้ว' : 'เปิดใหม่แล้ว'); usLoad(); }).catch(fail);
+}
+function usPurge() {
+  if (!confirm('ลบรายการที่แก้แล้วทั้งหมด? (ลบแล้วเรียกคืนได้จากชุดสำรองเท่านั้น)')) return;
+  busy(); api('issuePurge').then(function (r) { closeModal(); toast('ลบ ' + r.count + ' รายการ'); usLoad(); }).catch(fail);
+}
+
+/* ---------- เจ้าของ: สำรองข้อมูล / ย้อนกลับ ---------- */
+function adBackup() {
+  busy('กำลังโหลด…');
+  api('backupList').then(function (r) {
+    closeModal(); AD.bk = r;
+    $('adView').innerHTML = '<div class="card"><h3>สำรองข้อมูล</h3><div class="mut" style="font-size:14px">ระบบสำรองทั้งชีตอัตโนมัติวันละครั้ง (เมื่อเจ้าของหรือแอดมินเปิดหน้าภาพรวม) เก็บ ' + r.keep + ' ชุดล่าสุดในโฟลเดอร์ "สำรองข้อมูล" · ควรกดสำรองเองก่อนแก้ข้อมูลครั้งใหญ่ เช่น ก่อนยืนยันเงินเดือน</div>' +
+      '<button class="btn" onclick="bkNow()">💾 สำรองตอนนี้</button></div>' +
+      '<div class="card"><h3>ย้อนกลับข้อมูล</h3><div class="mut" style="font-size:14px">เลือกชุดสำรอง แล้วเลือกตารางที่จะย้อน · ก่อนย้อน ระบบจะสำรองสถานะปัจจุบันไว้ให้อีกชุดเสมอ จึงย้อนกลับมาได้</div><div class="list">' +
+      (r.list.map(function (b) { return '<div class="it"><span><b>' + esc(b.at) + '</b><br><small class="k">' + esc(b.name.replace(/^สำรอง [^—]*— /, '')) + '</small></span><button class="btn sec mini" onclick="bkPick(\'' + esc(b.id) + '\')">ย้อนกลับ…</button></div>'; }).join('') || '<div class="mut">ยังไม่มีชุดสำรอง</div>') + '</div></div>' +
+      '<div class="card mut" style="font-size:13.5px"><b>ย้อนรุ่นของแอป:</b> หน้าแอปและโค้ดหลังบ้านเก็บประวัติทุกรุ่นไว้ ถ้ารุ่นใหม่มีปัญหา แจ้ง Claude ให้ย้อนกลับไปรุ่นก่อนหน้าได้ (ข้อมูลในชีตไม่หาย)</div>';
+  }).catch(fail);
+}
+function bkNow() { busy('กำลังสำรอง…'); api('backupNow').then(function () { toast('สำรองแล้ว'); adBackup(); }).catch(fail); }
+function bkPick(id) {
+  var b = AD.bk.list.filter(function (x) { return x.id === id; })[0];
+  modal('<h3>ย้อนกลับจากชุด ' + esc(b.at) + '</h3><div class="note">ข้อมูลในตารางที่เลือกจะกลับไปเป็นเหมือนเวลา ' + esc(b.at) + ' — สิ่งที่บันทึกหลังจากนั้นในตารางนั้นจะหายไป (เช่น การลงเวลาหลังเวลานั้น ถ้าเลือกตาราง "ลงเวลา")</div>' +
+    AD.bk.tables.map(function (t) { return '<label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin:6px 0"><input type="checkbox" class="bk_t" value="' + esc(t) + '" style="width:auto"> ' + esc(t) + '</label>'; }).join('') +
+    '<label>พิมพ์คำว่า <b>ย้อนกลับ</b> เพื่อยืนยัน</label><input id="bkOk"><button class="btn bad" onclick="bkGo(\'' + esc(id) + '\')">ย้อนกลับข้อมูลที่เลือก</button><button class="btn sec" onclick="closeModal()">ยกเลิก</button>');
+}
+function bkGo(id) {
+  var t = Array.prototype.map.call(document.querySelectorAll('.bk_t:checked'), function (x) { return x.value; });
+  if (!t.length) return toast('เลือกตารางอย่างน้อย 1 ตาราง');
+  if ($('bkOk').value.trim() !== 'ย้อนกลับ') return toast('พิมพ์คำว่า ย้อนกลับ ให้ตรง');
+  busy('กำลังย้อนกลับ… อย่าปิดหน้านี้');
+  api('restore', { id: id, tables: t }).then(function (r) {
+    modal('<div class="res"><div class="ic">↩️</div><h3>ย้อนกลับแล้ว</h3><div>' + esc(r.done.join(', ')) + (r.skip.length ? '<br><small class="k">ไม่มีในชุดสำรอง: ' + esc(r.skip.join(', ')) + '</small>' : '') + '</div><div class="mut" style="margin-top:6px">สถานะก่อนย้อนเก็บไว้ในชุด "' + esc(r.safety.replace(/^สำรอง /, '')) + '"</div><button class="btn" onclick="closeModal();adBackup()">ตกลง</button></div>');
+  }).catch(fail);
 }
