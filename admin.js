@@ -4,7 +4,7 @@ var AD = { view: 'dash', staff: null, reg: null, board: null, ym: null, job: '' 
 var AD_MENU = [['dash', '📊', 'ภาพรวม'], ['staff', '👥', 'พนักงาน'], ['reg', '📝', 'ใบสมัคร'], ['docs', '📄', 'เอกสาร'], ['pay', '💰', 'เงินเดือน'],
   ['short', '⚠️', 'ขาดคน'], ['face', '🙂', 'ใบหน้า'], ['set', '⚙️', 'ตั้งค่า']];
 var AD_OWNER = [['usage', '📈', 'การใช้งาน'], ['backup', '🗄️', 'สำรอง/ย้อน']];
-var JOBS_ALL = ['ช่าง 32', 'อพ.สธ.', 'ขับรถ', 'สำนักงาน'];
+var JOBS_ALL = ['ช่าง 32', 'อพ.สธ.', 'สำนักงาน'];
 
 function adminOpen(view) {
   if (view) AD.view = view;

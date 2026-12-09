@@ -14,10 +14,10 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
-<script src="config.js?v=9"></script>
+<script src="config.js?v=10"></script>
 <script defer src="vendor/face-api.js"></script>
-<script src="live.js?v=9"></script>
-<script defer src="admin.js?v=9"></script>
+<script src="live.js?v=10"></script>
+<script defer src="admin.js?v=10"></script>
 <style>
 :root{--g:#0F4A35;--g2:#17694B;--gd:#0A3626;--gold:#E2C47E;--gold2:#B8913F;--gold3:#8A6420;--cream:#F7F1E3;--bd:#E2D3AC;
 --b:var(--g);--b2:var(--g2);--ok:#1E7A46;--bad:#B3261E;--warn:#8A6420;--bg:#F5F2EA;--card:#fff;--mut:#5A665F;--line:#ECE6D6;--ink:#17261F}
@@ -1050,7 +1050,7 @@ function sendIssue() {
   busy('กำลังส่ง…'); api('issueReport', { text: t }).then(function () { closeModal(); toast('ส่งแล้ว ขอบคุณครับ'); }).catch(fail);
 }
 /* ---------- อัปเดตอัตโนมัติ ---------- */
-var FE_VERSION = 'bl6.2';
+var FE_VERSION = 'bl6.3';
 function checkUpdate() {
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
     if (v && v.version && v.version !== FE_VERSION && store('blhr_upd') !== v.version) {
