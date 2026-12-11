@@ -14,10 +14,10 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
-<script src="config.js?v=10"></script>
+<script src="config.js?v=11"></script>
 <script defer src="vendor/face-api.js"></script>
-<script src="live.js?v=10"></script>
-<script defer src="admin.js?v=10"></script>
+<script src="live.js?v=11"></script>
+<script defer src="admin.js?v=11"></script>
 <style>
 :root{--g:#0F4A35;--g2:#17694B;--gd:#0A3626;--gold:#E2C47E;--gold2:#B8913F;--gold3:#8A6420;--cream:#F7F1E3;--bd:#E2D3AC;
 --b:var(--g);--b2:var(--g2);--ok:#1E7A46;--bad:#B3261E;--warn:#8A6420;--bg:#F5F2EA;--card:#fff;--mut:#5A665F;--line:#ECE6D6;--ink:#17261F}
@@ -178,7 +178,7 @@ table.mx tr:nth-child(odd) td{background:#FCFAF4}
     <label>PIN ใหม่ (4–8 หลัก)</label><input id="pNew" type="password" inputmode="numeric">
     <label>ยืนยัน PIN ใหม่</label><input id="pNew2" type="password" inputmode="numeric">
     <button class="btn" onclick="doChangePin()">บันทึก PIN</button>
-    <button class="btn sec" id="pinBack" onclick="go('home')">ย้อนกลับ</button>
+    <button class="btn sec" id="pinBack" onclick="go(isMgr() ? 'admin' : 'home')">ย้อนกลับ</button>
   </div>
 </section>
 
@@ -202,6 +202,11 @@ table.mx tr:nth-child(odd) td{background:#FCFAF4}
 
 <!-- หน้าแรก -->
 <section id="pHome" class="hide">
+  <div class="card hide" id="empBar" style="border-color:var(--gold2);background:var(--cream)">
+    <b>โหมดทดสอบแบบพนักงาน</b>
+    <div class="mut" style="font-size:13.5px">หน้านี้คือสิ่งที่พนักงานเห็น ใช้ลองลงเวลา ลา และดูประวัติได้ รายการที่ลองจะบันทึกในชื่อของคุณ แต่ไม่นำไปคิดเงินเดือนหรือสถิติของพนักงาน</div>
+    <button class="btn" onclick="setEmpMode(false)">กลับสู่หน้าจัดการ</button>
+  </div>
   <div class="card">
     <div class="mut" id="tdDate" style="text-align:center"></div>
     <div class="clock" id="clock">--:--</div>
@@ -291,7 +296,7 @@ table.mx tr:nth-child(odd) td{background:#FCFAF4}
 <section id="pDocs" class="hide">
   <div class="card"><h3>เอกสารที่ต้องส่ง (ตาม TOR)</h3><div class="mut" style="font-size:14px">ถ่ายรูปเอกสารให้ชัด อ่านออก แล้วกด "ส่ง" · แอดมินจะตรวจและขึ้น ✓ ผ่าน</div><div id="dcSum" style="margin-top:6px"></div></div>
   <div class="card"><div id="dcList"></div></div>
-  <button class="btn sec" onclick="go('home')">กลับหน้าแรก</button>
+  <button class="btn sec" onclick="go(isMgr() ? 'admin' : 'home')">กลับหน้าแรก</button>
 </section>
 
 <!-- สลิป -->
@@ -336,6 +341,14 @@ table.mx tr:nth-child(odd) td{background:#FCFAF4}
     <label>เหตุผล</label><input id="mpReason" maxlength="200" placeholder="เช่น โทรศัพท์เสีย ลงชื่อในใบกระดาษ">
     <button class="btn" onclick="manualPunch()">บันทึกเวลา</button>
   </div>
+  </div>
+  <div class="card hide" id="mgrCard">
+    <h3>บัญชีของฉัน</h3>
+    <button class="btn sec" onclick="setEmpMode(true)">🧪 ทดสอบระบบแบบพนักงาน</button>
+    <div class="mut" style="font-size:13px;margin:-4px 0 8px">เปิดหน้าลงเวลา ลา ประวัติ และสลิป แบบที่พนักงานเห็น เพื่อลองใช้หรือสอนพนักงาน</div>
+    <button class="btn sec" onclick="go('pin',true)">เปลี่ยน PIN</button>
+    <button class="btn sec" onclick="reportIssue()">💬 แจ้งปัญหาการใช้งาน</button>
+    <button class="btn sec" onclick="doLogout()">ออกจากระบบ</button>
   </div>
   <div class="mut" style="text-align:center;font-size:12px" id="adVer"></div>
 </section>
@@ -404,9 +417,16 @@ function go(name, keepBack) {
   if (name === 'hist') loadHist();
   if (name === 'slip') loadSlips();
   if (name === 'boss') loadBoss();
-  if (name === 'admin') { if (window.adminOpen) adminOpen(); else loadAdmin(); }
+  if (name === 'admin') openAdminWhenReady(0);
   if (name === 'docs') loadDocs();
   if (PAGE_TH[name] && window.track && ME) track('หน้า ' + PAGE_TH[name]);
+}
+/* admin.js โหลดแบบ defer — ถ้ายังไม่มา รอสักครู่ (สูงสุด ~6 วินาที) แล้วค่อยเปิด */
+function openAdminWhenReady(n) {
+  if ($('pAdmin').classList.contains('hide')) return;
+  if (window.adminOpen) return adminOpen();
+  if (n > 40) return loadAdmin();
+  setTimeout(function () { openAdminWhenReady(n + 1); }, 150);
 }
 var PAGE_TH = { leave: 'ลา', hist: 'ประวัติ', slip: 'สลิป', boss: 'อนุมัติ', admin: 'แอดมิน', docs: 'เอกสาร' };
 function showLogin() { $('tabs').classList.add('hide'); $('hName').textContent = 'หจก.บี.แอล. เอ็นจิเนียร์'; $('hSub').textContent = 'ระบบบุคลากร · งาน กฟผ. เขื่อนบางลาง'; go('login'); }
@@ -428,7 +448,7 @@ function doChangePin() {
   busy('กำลังบันทึก…');
   api('changePin', { oldPin: $('pOld').value.trim(), newPin: a }).then(function () { $('pOld').value = $('pNew').value = $('pNew2').value = ''; toast('เปลี่ยน PIN แล้ว'); ME = null; boot(); }).catch(fail);
 }
-function doLogout() { api('logout').catch(function () { }); ME = null; TOKEN = null; store('blhr_t', null); store('blhr_me', null); store('blhr_mb', null); MB = null; MB_AT = 0; showLogin(); }
+function doLogout() { api('logout').catch(function () { }); ME = null; TOKEN = null; store('blhr_t', null); store('blhr_me', null); store('blhr_mb', null); store('blhr_emp', null); MB = null; MB_AT = 0; showLogin(); }
 function doConsent() { busy(); api('consent').then(function () { ME = null; store('blhr_me', null); boot(); }).catch(fail); }
 
 /* เปิดแอป: แสดงหน้าแรกจากข้อมูลที่จำไว้ทันที แล้วดึงข้อมูลล่าสุดตามหลัง (ไม่ต้องรอหน้าจอหมุน) */
@@ -442,6 +462,14 @@ function boot() {
     .catch(function (e) { if (!used) fail(e); });
 }
 function localDate() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+/* โหมดผู้ดูแล: แอดมิน/เจ้าของที่ไม่ได้คิดเงินเดือน เห็นหน้าจัดการแทนหน้าพนักงาน */
+function isMgrAcct() { return !!(ME && ME.isAdmin && ME.payroll === false); }
+function isMgr() { return isMgrAcct() && store('blhr_emp') !== '1'; }
+function setEmpMode(on) {
+  store('blhr_emp', on ? '1' : null); track(on ? 'เปิดโหมดทดสอบแบบพนักงาน' : 'ปิดโหมดทดสอบแบบพนักงาน');
+  applyMe(ME, true);
+  if (on) { startGps(); if (ME.requireFace) loadModels(); }
+}
 function applyMe(r, nav, fromCache) {
   var was = ME; ME = r;
   if (!fromCache) { try { var c = {}; for (var k in r) c[k] = r[k]; store('blhr_me', JSON.stringify(c)); } catch (e) { } }
@@ -450,9 +478,13 @@ function applyMe(r, nav, fromCache) {
   $('tabs').classList.remove('hide');
   $('tabBoss').classList.toggle('hide', r.role === 'พนักงาน');
   $('tabAdmin').classList.toggle('hide', !r.isAdmin);
+  var mgr = isMgr();
+  ['home', 'leave', 'hist', 'slip'].forEach(function (t) { var b = document.querySelector('.tabs button[data-t="' + t + '"]'); if (b) b.classList.toggle('hide', mgr); });
+  $('empBar').classList.toggle('hide', !(isMgrAcct() && !mgr));
+  $('mgrCard').classList.toggle('hide', !isMgrAcct());
   $('pendBadge').innerHTML = r.pending ? '<span class="badge">' + r.pending + '</span>' : '';
   renderToday(); renderDocCard(); renderFaceState(); if (!fromCache) loadMyBoard(); else drawMyBoard();
-  if (nav) { go('home'); if (!was) { startGps(); track('เปิดแอป'); if (r.requireFace) loadModels(); } }
+  if (nav) { go(mgr ? 'admin' : 'home'); if (!was) { track('เปิดแอป'); if (!mgr) { startGps(); if (r.requireFace) loadModels(); } } }
 }
 function renderToday() {
   $('tdDate').textContent = ME.todayText; $('tdIn').textContent = ME.in || '–'; $('tdOut').textContent = ME.out || '–';
@@ -1050,7 +1082,7 @@ function sendIssue() {
   busy('กำลังส่ง…'); api('issueReport', { text: t }).then(function () { closeModal(); toast('ส่งแล้ว ขอบคุณครับ'); }).catch(fail);
 }
 /* ---------- อัปเดตอัตโนมัติ ---------- */
-var FE_VERSION = 'bl6.3';
+var FE_VERSION = 'bl6.4';
 function checkUpdate() {
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
     if (v && v.version && v.version !== FE_VERSION && store('blhr_upd') !== v.version) {
