@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>ลงทะเบียนพนักงาน หจก.บี.แอล.เอ็นจิเนียร์</title>
+<title>ใบสมัครงาน / ลงทะเบียนพนักงาน หจก.บี.แอล.เอ็นจิเนียร์</title>
 <meta name="theme-color" content="#0F4A35">
 <link rel="icon" href="../icons/icon-192.png?v=6">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png?v=6">
@@ -52,59 +52,126 @@ input:focus,select:focus,textarea:focus{border-color:var(--g2);box-shadow:0 0 0 
 .note{background:var(--cream);border:1px solid var(--bd);border-radius:12px;padding:10px 12px}
 .spin{width:36px;height:36px;border:4px solid var(--cream);border-top-color:var(--g2);border-radius:50%;animation:sp 1s linear infinite;margin:6px auto}
 @keyframes sp{to{transform:rotate(360deg)}}
+.opt{display:block;margin:7px 0 0;cursor:pointer}
+.opt input,.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.opt span{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1.5px solid #DAD3C0;border-radius:12px;background:#fff;line-height:1.3;font-size:15.5px}
+.opt span:before{content:"";flex:0 0 auto;width:18px;height:18px;margin-top:1px;border-radius:50%;border:2px solid #8C9A93;background:#fff}
+.opt input:checked+span{border-color:var(--g2);background:#EEF5F1;font-weight:600}
+.opt input:checked+span:before{border:6px solid var(--g)}
+.opt input:focus-visible+span,.chips input:focus-visible+span{box-shadow:0 0 0 3px rgba(23,105,75,.25)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative;margin:0}
+.chips span{display:inline-flex;align-items:center;min-height:42px;padding:4px 16px;border:1.5px solid #DAD3C0;border-radius:999px;background:#fff;font-size:16px;color:var(--ink);font-weight:600;cursor:pointer}
+.chips input:checked+span{background:var(--g);border-color:var(--g);color:#fff}
+.sub{margin:6px 0 2px 10px;padding-left:12px;border-left:3px solid var(--gold)}
+.subh{font-weight:700;font-size:14px;color:var(--gold3);margin:10px 0 0}
+fieldset{border:1.5px dashed #DAD3C0;border-radius:12px;padding:2px 12px 12px;margin:10px 0 0}
+fieldset legend{font-weight:700;color:var(--g);font-size:15px;padding:0 6px}
+.more{width:100%;margin-top:10px;border:1.5px dashed var(--g2);border-radius:12px;background:#fff;color:var(--g);font:700 16px Sarabun,sans-serif;padding:11px;cursor:pointer}
+.decl{font-size:14.5px;line-height:1.55;background:var(--cream);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.age{display:inline-block;margin-left:6px;color:var(--g);font-weight:700}
+.saved{font-size:13px;color:var(--mut);text-align:right;margin-top:-4px}
 </style>
 </head>
 <body>
-<header><div class="top"><img src="../icons/logo.png" alt="โลโก้"><div><div class="co">ห้างหุ้นส่วนจำกัด บี.แอล. เอ็นจิเนียร์</div><div class="en">B.L. ENGINEER LIMITED PARTNERSHIP</div></div></div><h1>ลงทะเบียนพนักงาน</h1><p>ประจำปี 2570 · งาน กฟผ. เขื่อนบางลาง</p></header>
+<header><div class="top"><img src="../icons/logo.png" alt="โลโก้"><div><div class="co">ห้างหุ้นส่วนจำกัด บี.แอล. เอ็นจิเนียร์</div><div class="en">B.L. ENGINEER LIMITED PARTNERSHIP</div></div></div><h1>ใบสมัครงาน</h1><p>ลงทะเบียนพนักงาน 2570 · กฟผ. เขื่อนบางลาง</p></header>
 <main>
-<div class="seg"><button id="tReg" class="on" onclick="tab('reg')">📝 ลงทะเบียน</button><button id="tSt" onclick="tab('st')">🔎 ตรวจสถานะ</button></div>
+<div class="seg"><button id="tReg" class="on" onclick="tab('reg')">📝 สมัครงาน</button><button id="tSt" onclick="tab('st')">🔎 ตรวจสถานะ</button></div>
 
 <section id="pReg">
   <div class="card">
-    <h3><span class="no">1</span>ข้อมูลผู้สมัคร</h3>
-    <label>ชื่อ-สกุล (มีคำนำหน้า) <b>*</b></label><input id="fName" placeholder="นาย / นาง / นางสาว ..." autocomplete="name">
-    <label>เลขบัตรประชาชน 13 หลัก <b>*</b></label><input id="fId" inputmode="numeric" maxlength="17" placeholder="x-xxxx-xxxxx-xx-x">
-    <div class="row"><div><label>วันเกิด</label><input id="fBirth" type="date"></div><div><label>เบอร์โทร <b>*</b></label><input id="fPhone" inputmode="tel" maxlength="12" placeholder="08x-xxx-xxxx"></div></div>
-    <label>ที่อยู่ปัจจุบัน</label><textarea id="fAddr" rows="2" maxlength="300"></textarea>
+    <div class="mut">กรอกข้อมูลให้ครบตาม <b>แบบฟอร์มสมัครงาน</b> ของ หจก. ช่องที่มี <b style="color:var(--bad)">*</b> ต้องกรอก · ระบบจำข้อมูลที่กรอกไว้ในเครื่องนี้ ถ้าหน้าเว็บปิดไปก่อนส่ง เปิดใหม่ข้อมูลยังอยู่</div>
   </div>
   <div class="card">
-    <h3><span class="no">2</span>งานที่สมัคร</h3>
-    <label>งาน <b>*</b></label><select id="fJob"><option>ช่าง 32</option><option>อพ.สธ.</option></select>
-    <label>ตำแหน่ง / ทักษะ (เช่น ช่างไฟฟ้า ช่างโยธา ช่างเชื่อม คนสวน)</label><input id="fSkill" maxlength="120">
-    <label>วุฒิการศึกษาสูงสุด</label><select id="fEdu"><option>ต่ำกว่า ปวช.</option><option>ปวช.</option><option>ปวส.</option><option>ปริญญาตรี</option></select>
-    <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input id="fOld" type="checkbox" style="width:auto"> เป็นพนักงานเดิมของ หจก. (ปี 2569)</label>
+    <h3><span class="no">1</span>ตำแหน่งงาน / แผนกที่สมัคร</h3>
+    <label class="opt"><input type="radio" name="fJob" value="ช่าง 32"><span>งานจ้างเหมาบริการเพื่อทำงานด้านช่าง ประจำปี 2570 (32 อัตรา)</span></label>
+    <div class="sub hide" id="deptBox">
+      <div class="subh">หน่วยงาน · แผนกบำรุงรักษาโยธา</div>
+      <label class="opt"><input type="radio" name="fDept" value="งานบำรุงรักษาโยธา"><span>งานบำรุงรักษาโยธา</span></label>
+      <label class="opt"><input type="radio" name="fDept" value="งานบำรุงรักษาไฟฟ้าบริเวณ"><span>งานบำรุงรักษาไฟฟ้าบริเวณ</span></label>
+      <label class="opt"><input type="radio" name="fDept" value="งานบำรุงรักษาเครื่องปรับอากาศ"><span>งานบำรุงรักษาเครื่องปรับอากาศ</span></label>
+      <div class="subh">หน่วยงาน · แผนกอื่น</div>
+      <label class="opt"><input type="radio" name="fDept" value="แผนกบำรุงรักษาเครื่องกล"><span>แผนกบำรุงรักษาเครื่องกล</span></label>
+      <label class="opt"><input type="radio" name="fDept" value="แผนกธุรการและบริการ"><span>แผนกธุรการและบริการ</span></label>
+      <label class="opt"><input type="radio" name="fDept" value="งานบริการดิจิทัล"><span>งานบริการดิจิทัล</span></label>
+    </div>
+    <label class="opt"><input type="radio" name="fJob" value="อพ.สธ."><span>งาน อพ.สธ.</span></label>
+    <label class="opt"><input type="radio" name="fJob" value="อื่น ๆ"><span>งานอื่น ๆ (ระบุ)</span></label>
+    <div class="sub hide" id="otherBox"><label>ระบุงาน <b>*</b></label><input id="fJobOther" maxlength="80"></div>
+    <label>ตำแหน่ง (เช่น ช่างไฟฟ้า ช่างโยธา ช่างแอร์ ช่างเชื่อม คนสวน)</label><input id="fSkill" maxlength="120">
+    <label>วุฒิ <b>*</b></label>
+    <div class="chips"><label><input type="radio" name="fEdu" value="ปวส."><span>ปวส.</span></label><label><input type="radio" name="fEdu" value="ต่ำกว่า ปวช."><span>ต่ำกว่า ปวช.</span></label></div>
+    <label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin-top:12px"><input id="fOld" type="checkbox" style="width:auto"> เป็นพนักงานเดิมที่ทำงานนี้ในปี 2569</label>
   </div>
   <div class="card">
-    <h3><span class="no">3</span>บัญชีรับเงินเดือน</h3>
+    <h3><span class="no">2</span>ข้อมูลเกี่ยวกับผู้สมัคร</h3>
+    <label>คำนำหน้า <b>*</b></label>
+    <div class="chips"><label><input type="radio" name="fTitle" value="นาย"><span>นาย</span></label><label><input type="radio" name="fTitle" value="นาง"><span>นาง</span></label><label><input type="radio" name="fTitle" value="นางสาว"><span>นางสาว</span></label></div>
+    <div class="row"><div><label>ชื่อ <b>*</b></label><input id="fFirst" maxlength="60" autocomplete="given-name"></div><div><label>นามสกุล <b>*</b></label><input id="fLast" maxlength="60" autocomplete="family-name"></div></div>
+    <div class="row"><div><label>วันเกิด <b>*</b> <span class="age" id="ageOut"></span></label><input id="fBirth" type="date"></div><div><label>ชื่อเล่น</label><input id="fNick" maxlength="30"></div></div>
+    <div class="row"><div><label>เชื้อชาติ</label><input id="fRace" maxlength="30" value="ไทย"></div><div><label>สัญชาติ</label><input id="fNation" maxlength="30" value="ไทย"></div></div>
+    <label>ศาสนา</label><input id="fReligion" maxlength="30" list="religions"><datalist id="religions"><option value="อิสลาม"><option value="พุทธ"><option value="คริสต์"></datalist>
+    <label>เลขประจำตัวประชาชน 13 หลัก <b>*</b></label><input id="fId" inputmode="numeric" maxlength="17" placeholder="x-xxxx-xxxxx-xx-x" autocomplete="off">
+    <label>โรคประจำตัว (ถ้าไม่มี ใส่ "ไม่มี")</label><input id="fDisease" maxlength="120">
+    <div class="row"><div><label>โทรศัพท์ <b>*</b></label><input id="fPhone" inputmode="tel" maxlength="12" placeholder="08x-xxx-xxxx" autocomplete="tel"></div><div><label>อีเมล / LINE ID</label><input id="fLine" maxlength="80" autocapitalize="off" autocomplete="off"></div></div>
+  </div>
+  <div class="card">
+    <h3><span class="no">3</span>ที่อยู่ปัจจุบัน</h3>
+    <div class="row"><div><label>บ้านเลขที่</label><input id="fAddrNo" maxlength="20"></div><div><label>หมู่ที่</label><input id="fMoo" maxlength="10" inputmode="numeric"></div></div>
+    <div class="row"><div><label>ตำบล <b>*</b></label><input id="fTambon" maxlength="40"></div><div><label>อำเภอ <b>*</b></label><input id="fAmphoe" maxlength="40"></div></div>
+    <div class="row"><div><label>จังหวัด <b>*</b></label><input id="fProvince" maxlength="40"></div><div><label>รหัสไปรษณีย์</label><input id="fZip" maxlength="5" inputmode="numeric"></div></div>
+  </div>
+  <div class="card">
+    <h3><span class="no">4</span>บุคคลที่ติดต่อได้กรณีฉุกเฉิน</h3>
+    <label>ชื่อ–สกุล <b>*</b></label><input id="fEmgName" maxlength="80">
+    <div class="row"><div><label>เกี่ยวข้องเป็น</label><input id="fEmgRel" maxlength="40" list="rels"><datalist id="rels"><option value="บิดา"><option value="มารดา"><option value="สามี"><option value="ภรรยา"><option value="พี่"><option value="น้อง"><option value="บุตร"></datalist></div>
+      <div><label>เบอร์โทรศัพท์ <b>*</b></label><input id="fEmgPhone" maxlength="12" inputmode="tel"></div></div>
+  </div>
+  <div class="card">
+    <h3><span class="no">5</span>ข้อมูลการศึกษา</h3>
+    <datalist id="degrees"><option value="ป.6"><option value="ม.3"><option value="ม.6"><option value="ปวช."><option value="ปวส."><option value="ปริญญาตรี"></datalist>
+    <div id="eduBox"></div><button type="button" class="more" id="eduMore" onclick="moreRow('edu')">+ เพิ่มวุฒิการศึกษา</button>
+  </div>
+  <div class="card">
+    <h3><span class="no">6</span>ประสบการณ์ในการทำงาน</h3>
+    <div class="mut">เรียงจากล่าสุดไปหาแรกสุด ถ้าไม่มีให้เว้นว่าง</div>
+    <div id="expBox"></div><button type="button" class="more" id="expMore" onclick="moreRow('exp')">+ เพิ่มที่ทำงาน</button>
+  </div>
+  <div class="card">
+    <h3><span class="no">7</span>บัญชีรับเงินเดือน</h3>
     <div class="row"><div><label>ธนาคาร</label><input id="fBank" value="กรุงไทย"></div><div><label>เลขบัญชี</label><input id="fAcc" inputmode="numeric" maxlength="16" placeholder="924-0-xxxxx-x"></div></div>
   </div>
   <div class="card">
-    <h3><span class="no">4</span>แนบรูปเอกสาร</h3>
-    <div class="mut">ถ่ายรูปให้เห็นทั้งแผ่น ตัวหนังสือชัด · ที่มี "ถ้ามี" ไม่บังคับ ส่งเพิ่มทีหลังได้</div>
+    <h3><span class="no">8</span>แนบรูปเอกสาร</h3>
+    <div class="mut">ถ่ายรูปให้เห็นทั้งแผ่น ตัวหนังสือชัด · ที่มี "ถ้ามี" ไม่บังคับ ส่งเพิ่มทีหลังได้ · วันสมัครให้นำสำเนาตัวจริงมาด้วย (บัตรประชาชน 4 ทะเบียนบ้าน 4 วุฒิ 2 รูปถ่าย 2 ใบอบรมความปลอดภัย 2 ใบขับขี่ 2 สมุดบัญชีกรุงไทย 1)</div>
     <div id="docs"></div>
   </div>
   <div class="card">
+    <h3><span class="no">9</span>คำรับรอง</h3>
+    <div class="decl">ข้าพเจ้าขอรับรองว่าข้อความข้างต้นเป็นความจริงทุกประการ หากปรากฏในภายหลังว่าข้อความที่ข้าพเจ้าได้กล่าวข้างต้นเป็นเท็จ ห้างหุ้นส่วนจำกัด บี.แอล. เอ็นจิเนียร์ อาจพิจารณาเลิกจ้างข้าพเจ้าได้ โดยข้าพเจ้าจะไม่เรียกร้องค่าชดเชยหรือค่าเสียหายใด ๆ ทั้งสิ้น และข้าพเจ้ายินยอมให้ห้างฯ เก็บรวบรวมและใช้ข้อมูลส่วนบุคคลในใบสมัครนี้ (รวมถึงข้อมูลสุขภาพ เชื้อชาติ และศาสนา) เพื่อการพิจารณารับสมัครงานและการจ้างงานเท่านั้น ตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562</div>
     <label style="display:flex;gap:8px;align-items:flex-start;color:var(--ink);margin:0"><input id="fOk" type="checkbox" style="width:auto;margin-top:4px">
-      <span style="font-size:14.5px">ข้าพเจ้ายินยอมให้ หจก.บี.แอล.เอ็นจิเนียร์ เก็บและใช้ข้อมูลนี้เพื่อการจ้างงาน การจ่ายค่าจ้าง ประกันสังคม และส่งให้ กฟผ. ตามที่สัญญาจ้างกำหนด (พ.ร.บ.คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562)</span></label>
+      <span style="font-size:15px">ข้าพเจ้าได้อ่านและรับรองตามข้อความข้างต้น</span></label>
     <div class="err" id="err"></div>
-    <button class="btn ok" id="bSend" onclick="send()">ส่งใบลงทะเบียน</button>
+    <button class="btn ok" id="bSend" onclick="send()">ส่งใบสมัคร</button>
+    <div class="saved" id="savedAt"></div>
     <div class="mut" style="text-align:center">ส่งซ้ำด้วยเลขบัตรเดิมได้ ถ้าต้องการแก้ข้อมูลหรือแนบเอกสารเพิ่ม</div>
   </div>
 </section>
 
 <section id="pDone" class="hide">
   <div class="card" style="text-align:center">
-    <div style="font-size:54px">✅</div><h3 id="dTitle">ส่งใบลงทะเบียนแล้ว</h3>
-    <div class="mut">เลขที่ใบลงทะเบียน</div><div class="big" id="dNo"></div>
+    <div style="font-size:54px">✅</div><h3 id="dTitle" style="justify-content:center">ส่งใบสมัครแล้ว</h3>
+    <div class="mut">เลขที่ใบสมัคร</div><div class="big" id="dNo"></div>
     <div class="mut" id="dDocs" style="margin:8px 0"></div>
     <div class="mut">หจก. จะตรวจเอกสารและแจ้งผล · ดูผลได้ที่ "ตรวจสถานะ" ด้วยเลขบัตรประชาชนและเบอร์โทร</div>
-    <button class="btn" onclick="tab('st')">ตรวจสถานะ</button>
+    <button class="btn ok" onclick="printA4()">🖨️ ดู / บันทึกใบสมัคร A4 (PDF)</button>
+    <button class="btn sec" onclick="tab('st')">ตรวจสถานะ</button>
   </div>
 </section>
 
 <section id="pSt" class="hide">
   <div class="card">
-    <h3>ตรวจสถานะใบลงทะเบียน</h3>
+    <h3>ตรวจสถานะใบสมัคร</h3>
     <label>เลขบัตรประชาชน</label><input id="sId" inputmode="numeric" maxlength="17">
     <label>เบอร์โทรที่ใช้ลงทะเบียน</label><input id="sPhone" inputmode="tel" maxlength="12">
     <div class="err" id="sErr"></div>
@@ -119,13 +186,21 @@ input:focus,select:focus,textarea:focus{border-color:var(--g2);box-shadow:0 0 0 
 <div id="ov" class="hide" style="position:fixed;inset:0;background:rgba(10,20,30,.55);display:flex;align-items:center;justify-content:center;z-index:9"><div style="background:#fff;border-radius:16px;padding:22px;text-align:center;min-width:220px"><div class="spin"></div><div id="ovMsg">กำลังส่ง…</div></div></div>
 
 <script>
-var API = window.BLHR_API, FILES = {};
-var DOCS = [['IDCARD', 'บัตรประชาชน (หน้า)', 1], ['HOUSE', 'ทะเบียนบ้าน', 1], ['EDU', 'วุฒิการศึกษา', 1], ['BANK', 'หน้าสมุดบัญชีกรุงไทย', 1],
-  ['DRIVE', 'ใบขับขี่ (ถ้ามี)'], ['CONFINED', 'ใบอับอากาศ (ถ้ามี)'], ['HEIGHT', 'ใบที่สูง (ถ้ามี)'], ['ELEC', 'ใบช่างไฟฟ้า/แอร์ (ถ้ามี)'], ['SAFE6', 'ใบอบรมความปลอดภัย (ถ้ามี)'], ['CRIME', 'ผลตรวจประวัติ (ถ้ามี)']];
+var API = window.BLHR_API, FILES = {}, LAST = null;
+var DOCS = [['IDCARD', 'บัตรประชาชน (หน้า)', 1], ['HOUSE', 'ทะเบียนบ้าน', 1], ['EDU', 'วุฒิการศึกษา', 1], ['PHOTO', 'รูปถ่ายหน้าตรง (ใช้ติดใบสมัคร)', 1], ['BANK', 'หน้าสมุดบัญชีกรุงไทย', 1],
+  ['SAFE6', 'ใบอบรมความปลอดภัย (ถ้ามี)'], ['DRIVE', 'ใบขับขี่ (ถ้ามี)'], ['CONFINED', 'ใบอับอากาศ (ถ้ามี)'], ['HEIGHT', 'ใบที่สูง (ถ้ามี)'], ['ELEC', 'ใบช่างไฟฟ้า/แอร์ (ถ้ามี)'], ['CRIME', 'ผลตรวจประวัติ (ถ้ามี)']];
+var TXT = ['fJobOther', 'fSkill', 'fFirst', 'fLast', 'fBirth', 'fNick', 'fRace', 'fNation', 'fReligion', 'fId', 'fDisease', 'fPhone', 'fLine', 'fAddrNo', 'fMoo', 'fTambon', 'fAmphoe', 'fProvince', 'fZip',
+  'fEmgName', 'fEmgRel', 'fEmgPhone', 'fBank', 'fAcc'];
+var RAD = ['fJob', 'fDept', 'fEdu', 'fTitle'];
+var GRID = { edu: { box: 'eduBox', title: 'วุฒิที่', cols: [['วุฒิการศึกษา', 30, 'degrees'], ['ชื่อสถาบันการศึกษา', 80], ['สาขาวิชา / วิชาเอก', 60], ['ปีที่จบ (พ.ศ.)', 4, '', 'numeric']] },
+  exp: { box: 'expBox', title: 'ที่ทำงานที่', cols: [['ระยะเวลา (พ.ศ.–พ.ศ.)', 20], ['ชื่อสถานที่ทำงาน', 80], ['ตำแหน่ง', 50], ['เงินเดือน (บาท)', 12, '', 'numeric']] } };
+var DRAFT = 'blreg_draft';
 function $(i) { return document.getElementById(i); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function busy(m) { $('ovMsg').textContent = m || 'กำลังส่ง…'; $('ov').classList.remove('hide'); }
 function idle() { $('ov').classList.add('hide'); }
+function rv(n) { var c = document.querySelector('input[name="' + n + '"]:checked'); return c ? c.value : ''; }
+function setRv(n, v) { document.querySelectorAll('input[name="' + n + '"]').forEach(function (r) { r.checked = r.value === v; }); }
 function tab(t) {
   $('tReg').classList.toggle('on', t === 'reg'); $('tSt').classList.toggle('on', t === 'st');
   $('pReg').classList.toggle('hide', t !== 'reg'); $('pSt').classList.toggle('hide', t !== 'st'); $('pDone').classList.add('hide');
@@ -138,6 +213,26 @@ function post(action, p) {
     .catch(function () { throw new Error(navigator.onLine === false ? 'ไม่มีอินเทอร์เน็ต ลองใหม่เมื่อมีสัญญาณ' : 'เชื่อมต่อระบบไม่ได้ ลองใหม่อีกครั้ง'); });
 }
 function validId(s) { var d = String(s).replace(/\D/g, ''); if (d.length !== 13) return false; var t = 0; for (var i = 0; i < 12; i++) t += (+d[i]) * (13 - i); return ((11 - (t % 11)) % 10) === +d[12]; }
+function ageOf(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); if (!m) return ''; var n = new Date(), a = n.getFullYear() - +m[1]; if (n.getMonth() + 1 < +m[2] || (n.getMonth() + 1 === +m[2] && n.getDate() < +m[3])) a--; return a >= 0 && a < 120 ? a : ''; }
+/* ----- ตารางการศึกษา / ประสบการณ์ (≤ 3 แถว) ----- */
+var NROW = { edu: 1, exp: 1 };
+function drawGrid(k, rows) {
+  var G = GRID[k], n = Math.max(NROW[k], (rows || []).length || 0, 1); NROW[k] = Math.min(n, 3);
+  $(G.box).innerHTML = [0, 1, 2].slice(0, NROW[k]).map(function (i) {
+    return '<fieldset><legend>' + G.title + ' ' + (i + 1) + '</legend>' + G.cols.map(function (c, j) {
+      var v = rows && rows[i] ? rows[i][j] || '' : '';
+      return '<label>' + esc(c[0]) + '</label><input data-g="' + k + '" data-r="' + i + '" data-c="' + j + '" maxlength="' + c[1] + '"' + (c[2] ? ' list="' + c[2] + '"' : '') + (c[3] ? ' inputmode="' + c[3] + '"' : '') + ' value="' + esc(v) + '">';
+    }).join('') + '</fieldset>';
+  }).join('');
+  $(k + 'More').classList.toggle('hide', NROW[k] >= 3);
+}
+function gridVal(k) {
+  var out = [[], [], []];
+  document.querySelectorAll('input[data-g="' + k + '"]').forEach(function (el) { out[+el.dataset.r][+el.dataset.c] = el.value.trim(); });
+  return out.slice(0, NROW[k]).map(function (r) { return [0, 1, 2, 3].map(function (j) { return r[j] || ''; }); }).filter(function (r) { return r.join('') !== ''; });
+}
+function moreRow(k) { NROW[k] = Math.min(3, NROW[k] + 1); var keep = []; document.querySelectorAll('input[data-g="' + k + '"]').forEach(function (el) { (keep[+el.dataset.r] = keep[+el.dataset.r] || [])[+el.dataset.c] = el.value; }); drawGrid(k, keep); saveDraft(); }
+/* ----- เอกสาร ----- */
 function drawDocs() {
   $('docs').innerHTML = DOCS.map(function (d) {
     var f = FILES[d[0]];
@@ -163,29 +258,78 @@ function shrink(file, max) {
 }
 function pick(code) {
   var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*,application/pdf';
-  inp.onchange = function () { if (!inp.files[0]) return; shrink(inp.files[0], 1700).then(function (f) { FILES[code] = f; drawDocs(); }).catch(function (e) { $('err').textContent = e.message; }); };
+  inp.onchange = function () { if (!inp.files[0]) return; shrink(inp.files[0], code === 'PHOTO' ? 900 : 1700).then(function (f) { FILES[code] = f; drawDocs(); }).catch(function (e) { $('err').textContent = e.message; }); };
   inp.click();
+}
+/* ----- เงื่อนไขการแสดงช่อง ----- */
+function syncJob() {
+  var j = rv('fJob');
+  $('deptBox').classList.toggle('hide', j !== 'ช่าง 32'); $('otherBox').classList.toggle('hide', j !== 'อื่น ๆ');
+  if (j !== 'ช่าง 32') setRv('fDept', '');
+}
+function syncAge() { var a = ageOf($('fBirth').value); $('ageOut').textContent = a === '' ? '' : 'อายุ ' + a + ' ปี'; }
+/* ----- ร่างในเครื่อง (ไม่รวมรูป) ----- */
+var saveT = null;
+function saveDraft() {
+  clearTimeout(saveT);
+  saveT = setTimeout(function () {
+    var d = { v: 1, t: Date.now(), r: {}, x: {}, edu: gridVal('edu'), exp: gridVal('exp'), old: $('fOld').checked };
+    TXT.forEach(function (k) { d.x[k] = $(k).value; }); RAD.forEach(function (k) { d.r[k] = rv(k); });
+    try { localStorage.setItem(DRAFT, JSON.stringify(d)); $('savedAt').textContent = 'จำข้อมูลในเครื่องนี้แล้ว ' + new Date().toTimeString().slice(0, 5) + ' น.'; } catch (e) { }
+  }, 400);
+}
+function loadDraft() {
+  var d; try { d = JSON.parse(localStorage.getItem(DRAFT) || 'null'); } catch (e) { d = null; }
+  if (!d || Date.now() - d.t > 30 * 86400000) return false;
+  TXT.forEach(function (k) { if (d.x && d.x[k] != null && $(k)) $(k).value = d.x[k]; });
+  RAD.forEach(function (k) { if (d.r && d.r[k]) setRv(k, d.r[k]); });
+  $('fOld').checked = !!d.old; drawGrid('edu', d.edu); drawGrid('exp', d.exp);
+  return true;
+}
+function collect() {
+  return { title: rv('fTitle'), first: $('fFirst').value.trim(), last: $('fLast').value.trim(), nick: $('fNick').value.trim(), birth: $('fBirth').value,
+    race: $('fRace').value.trim(), nation: $('fNation').value.trim(), religion: $('fReligion').value.trim(), idCard: $('fId').value.replace(/\D/g, ''), disease: $('fDisease').value.trim(),
+    phone: $('fPhone').value.replace(/\D/g, ''), line: $('fLine').value.trim(), addrNo: $('fAddrNo').value.trim(), moo: $('fMoo').value.trim(), tambon: $('fTambon').value.trim(),
+    amphoe: $('fAmphoe').value.trim(), province: $('fProvince').value.trim(), zip: $('fZip').value.replace(/\D/g, ''), emgName: $('fEmgName').value.trim(), emgRel: $('fEmgRel').value.trim(),
+    emgPhone: $('fEmgPhone').value.trim(), job: rv('fJob'), dept: rv('fDept'), jobOther: $('fJobOther').value.trim(), skill: $('fSkill').value.trim(), edu: rv('fEdu'),
+    eduList: gridVal('edu'), expList: gridVal('exp'), old: $('fOld').checked, bank: $('fBank').value.trim(), account: $('fAcc').value.trim(), files: {} };
 }
 function send() {
   var e = $('err'); e.textContent = '';
-  var p = { name: $('fName').value.trim(), idCard: $('fId').value.replace(/\D/g, ''), birth: $('fBirth').value, phone: $('fPhone').value.replace(/\D/g, ''), address: $('fAddr').value.trim(),
-    job: $('fJob').value, skill: $('fSkill').value.trim(), edu: $('fEdu').value, old: $('fOld').checked, bank: $('fBank').value.trim(), account: $('fAcc').value.trim(), files: {} };
-  if (p.name.length < 5) return e.textContent = 'กรอกชื่อ-สกุล';
-  if (!validId(p.idCard)) return e.textContent = 'เลขบัตรประชาชนไม่ถูกต้อง ตรวจอีกครั้ง';
-  if (!/^0\d{8,9}$/.test(p.phone)) return e.textContent = 'เบอร์โทรไม่ถูกต้อง';
+  var p = collect();
+  if (!p.job) return e.textContent = 'เลือกงานที่สมัคร (ข้อ 1)';
+  if (p.job === 'อื่น ๆ' && !p.jobOther) return e.textContent = 'ระบุงานอื่นที่สมัคร (ข้อ 1)';
+  if (!p.edu) return e.textContent = 'เลือกวุฒิ ปวส. หรือ ต่ำกว่า ปวช. (ข้อ 1)';
+  if (!p.title) return e.textContent = 'เลือกคำนำหน้า (ข้อ 2)';
+  if (!p.first || !p.last) return e.textContent = 'กรอกชื่อและนามสกุล (ข้อ 2)';
+  if (!p.birth) return e.textContent = 'กรอกวันเกิด (ข้อ 2)';
+  if (!validId(p.idCard)) return e.textContent = 'เลขบัตรประชาชนไม่ถูกต้อง ตรวจอีกครั้ง (ข้อ 2)';
+  if (!/^0\d{8,9}$/.test(p.phone)) return e.textContent = 'เบอร์โทรไม่ถูกต้อง (ข้อ 2)';
+  if (!p.tambon || !p.amphoe || !p.province) return e.textContent = 'กรอกที่อยู่ ตำบล อำเภอ จังหวัด (ข้อ 3)';
+  if (!p.emgName || !p.emgPhone) return e.textContent = 'กรอกชื่อและเบอร์ผู้ติดต่อกรณีฉุกเฉิน (ข้อ 4)';
+  if (p.job !== 'ช่าง 32') p.dept = '';
+  if (p.job !== 'อื่น ๆ') p.jobOther = '';
   var miss = DOCS.filter(function (d) { return d[2] && !FILES[d[0]]; }).map(function (d) { return d[1]; });
   if (miss.length && !confirm('ยังไม่ได้แนบ: ' + miss.join(', ') + '\n\nส่งไปก่อนแล้วแนบเพิ่มทีหลังได้ ต้องการส่งเลยหรือไม่?')) return;
-  if (!$('fOk').checked) return e.textContent = 'กรุณาติ๊กยินยอมการเก็บข้อมูลก่อนส่ง';
+  if (!$('fOk').checked) return e.textContent = 'กรุณาติ๊กรับรองข้อความ (ข้อ 9) ก่อนส่ง';
   Object.keys(FILES).forEach(function (k) { p.files[k] = { mime: FILES[k].mime, data: FILES[k].data }; });
   busy('กำลังส่งข้อมูลและรูปเอกสาร… อย่าปิดหน้านี้'); $('bSend').disabled = true;
   post('regSubmit', p).then(function (r) {
     idle(); $('bSend').disabled = false;
     if (!r.ok) return e.textContent = r.msg || 'ส่งไม่สำเร็จ';
-    try { localStorage.setItem('blreg', JSON.stringify({ id: p.idCard, phone: p.phone })); } catch (x) { }
+    delete p.files; p.no = r.no; p.stamp = new Date().toISOString(); LAST = p;
+    try { localStorage.setItem('blreg', JSON.stringify({ id: p.idCard, phone: p.phone })); localStorage.removeItem(DRAFT); } catch (x) { }
     $('pReg').classList.add('hide'); $('pDone').classList.remove('hide');
-    $('dTitle').textContent = r.updated ? 'แก้ไขใบลงทะเบียนแล้ว' : 'ส่งใบลงทะเบียนแล้ว'; $('dNo').textContent = r.no;
+    $('dTitle').textContent = r.updated ? 'แก้ไขใบสมัครแล้ว' : 'ส่งใบสมัครแล้ว'; $('dNo').textContent = r.no;
     $('dDocs').textContent = 'เอกสารที่ระบบได้รับ ' + r.docs.length + ' รายการ'; window.scrollTo(0, 0);
   }).catch(function (x) { idle(); $('bSend').disabled = false; e.textContent = x.message; });
+}
+/* เปิดใบสมัคร A4 (หน้า apply) พร้อมข้อมูล — ส่งผ่านที่เก็บของเบราว์เซอร์เครื่องนี้ ใช้ครั้งเดียวแล้วลบ */
+function printA4() {
+  if (!LAST) return;
+  try { localStorage.setItem('blhr_apply_fill', JSON.stringify({ t: Date.now(), r: LAST, photo: FILES.PHOTO && /^image\//.test(FILES.PHOTO.mime) ? FILES.PHOTO.data : '' })); }
+  catch (x) { try { localStorage.setItem('blhr_apply_fill', JSON.stringify({ t: Date.now(), r: LAST, photo: '' })); } catch (y) { return alert('เปิดใบสมัครไม่ได้ (ที่เก็บข้อมูลของเบราว์เซอร์เต็ม)'); } }
+  location.href = '../apply/';
 }
 var ST_C = { 'รอตรวจ': 'warn', 'ขาดเอกสาร': 'bad', 'ไม่ผ่าน': 'bad', 'รับเข้าทำงาน': 'ok' };
 function check() {
@@ -206,9 +350,14 @@ function check() {
 }
 (function () {
   drawDocs();
+  if (!loadDraft()) { drawGrid('edu'); drawGrid('exp'); }
+  syncJob(); syncAge();
   try { var s = JSON.parse(localStorage.getItem('blreg') || 'null'); if (s) { $('sId').value = s.id; $('sPhone').value = s.phone; } } catch (x) { }
   if (/[?&]p=status/.test(location.search)) tab('st');
-  var j = (location.search.match(/[?&]job=([^&]+)/) || [])[1]; if (j) { j = decodeURIComponent(j); Array.prototype.forEach.call($('fJob').options, function (o) { if (o.value === j) $('fJob').value = j; }); }
+  var j = (location.search.match(/[?&]job=([^&]+)/) || [])[1]; if (j) { j = decodeURIComponent(j); if (j === 'ช่าง' || j === 'ช่าง32') j = 'ช่าง 32'; if (document.querySelector('input[name="fJob"][value="' + j.replace(/"/g, '') + '"]')) { setRv('fJob', j); syncJob(); } }
+  $('pReg').addEventListener('input', saveDraft); $('pReg').addEventListener('change', function (ev) { if (ev.target.name === 'fJob') syncJob(); if (ev.target.id === 'fBirth') syncAge(); saveDraft(); });
+  $('fBirth').addEventListener('input', syncAge);
+  $('fId').addEventListener('input', function () { var el = $('fId'), d = el.value.replace(/\D/g, '').slice(0, 13), g = [1, 4, 5, 2, 1], o = [], q = 0; for (var i = 0; i < g.length && q < d.length; i++) { o.push(d.substr(q, g[i])); q += g[i]; } el.value = o.join('-'); });
 })();
 </script>
 </body>

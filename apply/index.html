@@ -162,6 +162,8 @@ table.grid td input.r{text-align:right}
   .page{display:block!important;margin:0;box-shadow:none;zoom:1!important}
   .f:focus,.idg input:focus,table.grid td input:focus{background:transparent}
 }
+html.embed .toolbar,html.embed .mbar{display:none!important}
+html.embed body.preview .page{margin-bottom:12px}
 /* PDF build mode (blank master for fillable PDF) */
 html.pdfmode body{background:#fff}
 html.pdfmode .toolbar,html.pdfmode .mf,html.pdfmode .mbar{display:none!important}
@@ -517,6 +519,56 @@ html.pdfmode .page{margin:0;box-shadow:none}
     page.querySelectorAll('input').forEach(function(el){ if(el.type==='checkbox') el.checked=false; else if(el.name!=='applicant_sign_date') el.value=''; });
     window.scrollTo(0,0);
   });
+  // ======== เติมข้อมูลจากระบบ HR (ใบสมัครออนไลน์ / แอดมิน) ========
+  var DEPT={'งานบำรุงรักษาโยธา':'dept_civil','งานบำรุงรักษาไฟฟ้าบริเวณ':'dept_elec','งานบำรุงรักษาเครื่องปรับอากาศ':'dept_aircon','แผนกบำรุงรักษาเครื่องกล':'dept_mech','แผนกธุรการและบริการ':'dept_admin','งานบริการดิจิทัล':'dept_digital'};
+  function setM(k,v){ var el=document.querySelector('.mf input[data-k="'+k+'"]'); if(el) el.value=v; }
+  function setBoth(k,v){ v=(v==null?'':String(v)); setA(k,v); setM(k,v); }
+  function pickR(name,val){ q('.mf input[name="'+name+'"]').forEach(function(o){ o.checked=(o.value===val); var b=A(o.value); if(b) b.checked=o.checked; }); }
+  window.fillFromReg=function(r,photo){
+    if(!r) return;
+    page.querySelectorAll('input').forEach(function(el){ if(el.type==='checkbox') el.checked=false; else el.value=''; });
+    var st=r.stamp? new Date(String(r.stamp).replace(' ','T')) : new Date(); if(isNaN(st)) st=new Date();
+    var seq=(String(r.no||'').match(/-(\d+)$/)||[])[1]; setA('app_no', seq? String(parseInt(seq,10)) : String(r.no||''));
+    setA('app_year', r.no? String(st.getFullYear()+543):'');
+    var TMS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.']; setA('app_date', st.getDate()+' '+TMS[st.getMonth()]+' '+(st.getFullYear()+543));
+    pickR('m_job', r.job==='ช่าง 32'?'job_tech': r.job==='อพ.สธ.'?'job_aphs': r.job?'job_other':'');
+    q('.mf .sub[data-show]').forEach(function(s){ var c=document.querySelector('.mf input[name="m_job"][value="'+s.dataset.show+'"]'); s.hidden=!(c&&c.checked); });
+    pickR('m_dept', r.job==='ช่าง 32'? (DEPT[r.dept]||''):'');
+    setBoth('job_other_text', r.job==='อื่น ๆ'? (r.jobOther||'') : (r.job && ['ช่าง 32','อพ.สธ.'].indexOf(r.job)<0 ? r.job : ''));
+    setBoth('position', r.skill||'');
+    pickR('m_qual', r.edu==='ปวส.'?'qual_pvs': r.edu==='ต่ำกว่า ปวช.'?'qual_below':'');
+    var first=r.first, last=r.last, title=r.title||'';
+    if(!first && !last && r.name){ var nm=String(r.name).trim(); ['นางสาว','นาย','นาง'].some(function(t){ if(nm.indexOf(t)===0){ title=t; nm=nm.slice(t.length).trim(); return true; } }); var sp=nm.split(/\s+/); first=sp.shift()||''; last=sp.join(' '); }
+    pickR('m_title', {'นาย':'title_mr','นาง':'title_mrs','นางสาว':'title_ms'}[title]||'');
+    setBoth('first_name', first||''); setBoth('last_name', last||''); setBoth('nickname', r.nick||'');
+    var bd=parseISO(String(r.birth||'').slice(0,10));
+    setA('dob', bd? thaiDate(bd):''); var md=document.querySelector('.mf input[data-k="dob"]'); if(md) md.value= bd? String(r.birth).slice(0,10):'';
+    setBoth('age', bd? ageOf(bd):'');
+    setBoth('race', r.race||''); setBoth('nationality', r.nation||''); setBoth('religion', r.religion||'');
+    var d=String(r.idCard||'').replace(/\D/g,'').slice(0,13); ids.forEach(function(b,i){ b.value=d[i]||''; });
+    var g=[1,4,5,2,1],o=[],p=0; for(var i=0;i<g.length&&p<d.length;i++){ o.push(d.substr(p,g[i])); p+=g[i]; } mid.value=o.join('-');
+    setBoth('disease', r.disease||'');
+    var ph=String(r.phone||'').replace(/\D/g,''); setBoth('tel', ph.length===10? ph.replace(/(\d{3})(\d{3})(\d{4})/,'$1-$2-$3'): ph);
+    setBoth('line_id', r.line||'');
+    setBoth('addr_no', r.addrNo||''); setBoth('addr_moo', r.moo||''); setBoth('addr_tambon', r.tambon||''); setBoth('addr_amphoe', r.amphoe||''); setBoth('addr_province', r.province||''); setBoth('addr_zip', r.zip||'');
+    if(!r.tambon && !r.amphoe && r.address){ setBoth('addr_no', r.address); }
+    var ep=String(r.emgPhone||''), epd=ep.replace(/\D/g,''); setBoth('emg_name', r.emgName||''); setBoth('emg_relation', r.emgRel||''); setBoth('emg_tel', epd.length===10? epd.replace(/(\d{3})(\d{3})(\d{4})/,'$1-$2-$3') : ep);
+    var K1=['degree','school','major','year'], K2=['period','company','position','salary'];
+    [1,2,3].forEach(function(n){ var e=(r.eduList||[])[n-1]||[], x=(r.expList||[])[n-1]||[];
+      K1.forEach(function(k,j){ setBoth('edu'+n+'_'+k, e[j]||''); }); K2.forEach(function(k,j){ setBoth('exp'+n+'_'+k, x[j]||''); }); });
+    q('.mf fieldset[data-rep]').forEach(function(f){ if(Array.prototype.some.call(f.querySelectorAll('input'),function(i){return i.value;})) f.hidden=false; });
+    setA('applicant_print_name', (title||'')+(first||'')+(last?' '+last:''));
+    setBoth('applicant_sign_date', thaiDate(st)); sd.value=thaiDate(st);
+    var box=page.querySelector('.photo');
+    if(photo && /^data:image\//.test(photo)){ box.innerHTML=''; var im=new Image(); im.src=photo; im.alt='รูปถ่ายผู้สมัคร'; im.style.cssText='width:100%;height:100%;object-fit:cover;display:block'; box.style.padding='0'; box.appendChild(im); }
+    if(window.matchMedia && window.matchMedia('(max-width:830px)').matches){ document.body.classList.add('preview'); pv.textContent='กลับไปกรอกข้อมูล'; }
+    window.scrollTo(0,0);
+  };
+  (function(){ var raw=null; try{ raw=localStorage.getItem('blhr_apply_fill'); if(raw) localStorage.removeItem('blhr_apply_fill'); }catch(e){}
+    if(!raw) return; var o=null; try{ o=JSON.parse(raw); }catch(e){}
+    if(o && o.r && Date.now()-o.t < 15*60*1000) window.fillFromReg(o.r, o.photo);
+  })();
+  if(/[?&]embed=1/.test(location.search)){ document.documentElement.classList.add('embed'); }
   var armed=null;
   window.clearAll = function(){
     var b=document.querySelector('.toolbar .cl');

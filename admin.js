@@ -119,7 +119,7 @@ function adStaff() {
   api('staffList').then(function (r) {
     closeModal(); AD.staff = r;
     $('adView').innerHTML = '<div class="card"><div class="row"><input id="stQ" placeholder="ค้นหาชื่อ/รหัส" oninput="stDraw()"><div style="flex:0 0 40%">' + jobSel('stJob', '', true) + '</div></div>' +
-      '<button class="btn" onclick="stEdit(\'\')">+ เพิ่มพนักงาน</button><div id="stList" class="list"></div></div>';
+      '<button class="btn" onclick="stEdit(\'\')">+ เพิ่มพนักงาน</button><button class="btn sec" onclick="anOpen()">🖨️ ประกาศผลการคัดเลือก / บัญชีรายชื่อ (PDF)</button><div id="stList" class="list"></div></div>';
     $('stJob').onchange = stDraw; stDraw();
   }).catch(fail);
 }
@@ -178,7 +178,7 @@ function adReg() {
   api('regList').then(function (r) {
     closeModal(); AD.reg = r;
     var st = ['รอตรวจ', 'ขาดเอกสาร', 'รับเข้าทำงาน', 'ไม่ผ่าน'];
-    $('adView').innerHTML = '<div class="card"><h3>ใบสมัคร / ลงทะเบียนพนักงาน</h3><div class="seg" id="rgSeg">' + [''].concat(st).map(function (s) {
+    $('adView').innerHTML = '<div class="card"><h3>ใบสมัคร / ลงทะเบียนพนักงาน</h3><button class="btn sec mini" onclick="anOpen()">🖨️ ประกาศผลการคัดเลือก (PDF)</button><div class="seg" id="rgSeg">' + [''].concat(st).map(function (s) {
       var n = r.list.filter(function (x) { return !s || x.status === s; }).length;
       return '<button onclick="rgDraw(\'' + s + '\')" data-s="' + s + '">' + (s || 'ทั้งหมด') + ' ' + n + '</button>';
     }).join('') + '</div><div id="rgList" class="list"></div></div>';
@@ -196,18 +196,56 @@ function rgDraw(s) {
 function rgOpen(no) {
   var x = AD.reg.list.filter(function (r) { return r.no === no; })[0];
   var units = AD.reg.units.map(function (u) { return u.split('|'); });
-  var info = [['เลขบัตร', x.idCard], ['วันเกิด', x.birth], ['โทร', x.phone], ['ที่อยู่', x.address], ['งาน', x.job], ['ทักษะ/ตำแหน่ง', x.skill], ['วุฒิ', x.edu], ['บัญชี', (x.bank || '') + ' ' + (x.account || '')], ['พนักงานเดิม', x.old ? 'ใช่' : 'ไม่ใช่'], ['หมายเหตุ', x.note]];
-  modal('<h3>' + esc(x.name) + ' <small class="k">' + esc(x.no) + '</small></h3><div class="list">' + info.map(function (i) { return '<div class="it"><small class="k">' + esc(i[0]) + '</small><span style="text-align:right">' + esc(i[1] || '-') + '</span></div>'; }).join('') + '</div>' +
+  var job = x.job === 'อื่น ๆ' ? 'อื่น ๆ: ' + (x.jobOther || '-') : x.job + (x.dept ? ' · ' + x.dept : '');
+  var info = [['งานที่สมัคร', job], ['ตำแหน่ง', x.skill], ['วุฒิ', x.edu], ['เลขบัตร', x.idCard], ['วันเกิด', x.birth + (rgAge(x.birth) !== '' ? ' (อายุ ' + rgAge(x.birth) + ' ปี)' : '')], ['ชื่อเล่น', x.nick],
+    ['เชื้อชาติ / สัญชาติ / ศาสนา', [x.race, x.nation, x.religion].filter(String).join(' / ')], ['โรคประจำตัว', x.disease], ['โทร', x.phone], ['อีเมล / LINE', x.line], ['ที่อยู่', x.address],
+    ['ผู้ติดต่อฉุกเฉิน', [x.emgName, x.emgRel && '(' + x.emgRel + ')', x.emgPhone].filter(Boolean).join(' ')], ['บัญชี', (x.bank || '') + ' ' + (x.account || '')], ['พนักงานเดิม', x.old ? 'ใช่' : 'ไม่ใช่'], ['หมายเหตุ', x.note]];
+  var grid = function (title, head, rows) {
+    return rows && rows.length ? '<h3 style="margin-top:10px">' + title + '</h3><div class="scrollx"><table class="mx"><tr>' + head.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr>' +
+      rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td class="l">' + esc(c || '-') + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div>' : '';
+  };
+  var unitGuess = x.dept && units.some(function (u) { return u[1] === x.dept; }) ? x.dept : '';
+  modal('<h3>' + esc(x.name) + ' <small class="k">' + esc(x.no) + '</small></h3>' +
+    '<button class="btn sec" onclick="rgPrint(\'' + esc(x.no) + '\')">🖨️ ดู / พิมพ์ใบสมัคร A4</button>' +
+    '<div class="list">' + info.map(function (i) { return '<div class="it"><small class="k">' + esc(i[0]) + '</small><span style="text-align:right">' + esc(i[1] || '-') + '</span></div>'; }).join('') + '</div>' +
+    grid('การศึกษา', ['วุฒิ', 'สถาบัน', 'สาขา', 'ปีที่จบ'], x.eduList) + grid('ประสบการณ์ทำงาน', ['ระยะเวลา', 'สถานที่ทำงาน', 'ตำแหน่ง', 'เงินเดือน'], x.expList) +
     '<h3 style="margin-top:10px">เอกสารที่แนบ</h3><div>' + (x.docs.length ? x.docs.map(function (c) { return '<button class="btn sec mini" onclick="viewFile(\'regFile\',{no:\'' + esc(x.no) + '\',code:\'' + esc(c) + '\'})">' + esc(c) + '</button>'; }).join('') : '<span class="mut">ไม่มี</span>') + '</div>' +
     (x.status === 'รับเข้าทำงาน' ? '<div class="chip ok" style="margin-top:10px">รับเข้าทำงานแล้ว รหัส ' + esc(x.empId) + '</div><button class="btn sec" onclick="closeModal()">ปิด</button>' :
-      '<h3 style="margin-top:12px">รับเข้าทำงาน</h3><label>งาน</label>' + jobSel('rgJob', x.job) +
-      '<label>หน่วยงาน กฟผ.</label><input id="rgUnit" list="rgUnits"><datalist id="rgUnits">' + units.map(function (u) { return '<option value="' + esc(u[1]) + '">' + esc(u[0]) + '</option>'; }).join('') + '</datalist>' +
+      '<h3 style="margin-top:12px">รับเข้าทำงาน</h3><label>งาน</label>' + jobSel('rgJob', x.job === 'อื่น ๆ' ? '' : x.job) +
+      '<label>หน่วยงาน กฟผ.</label><input id="rgUnit" list="rgUnits" value="' + esc(unitGuess) + '"><datalist id="rgUnits">' + units.map(function (u) { return '<option value="' + esc(u[1]) + '">' + esc(u[0]) + '</option>'; }).join('') + '</datalist>' +
+      (x.dept && !unitGuess ? '<div class="mut">ผู้สมัครเลือก: ' + esc(x.dept) + '</div>' : '') +
       '<div class="row"><div><label>ตำแหน่ง</label><input id="rgPos" value="' + esc(x.skill || '') + '"></div><div><label>วุฒิ</label><select id="rgEdu">' + ['ปวส.', 'ต่ำกว่า ปวช.', 'ปวช.', 'ปริญญาตรี'].map(function (e) { return '<option' + (e === x.edu ? ' selected' : '') + '>' + e + '</option>'; }).join('') + '</select></div></div>' +
       '<div class="row"><div><label>ค่าจ้าง/เดือน</label><input id="rgWage" type="number" placeholder="15300 / 13000"></div><div><label>วันเริ่มงาน</label><input id="rgStart" type="date" value="2027-01-01"></div></div>' +
       '<button class="btn in" onclick="rgDecide(\'' + esc(x.no) + '\',\'รับเข้าทำงาน\')">✓ รับเข้าทำงาน (สร้างรหัสพนักงาน)</button>' +
       '<label>หรือแจ้งผู้สมัคร (ผู้สมัครเห็นข้อความนี้ในหน้าตรวจสถานะ)</label><input id="rgNote" value="' + esc(x.note || '') + '" placeholder="เช่น ขอสำเนาทะเบียนบ้านเพิ่ม">' +
       '<div class="row"><button class="btn sec" onclick="rgDecide(\'' + esc(x.no) + '\',\'ขาดเอกสาร\')">ขาดเอกสาร</button><button class="btn bad" onclick="rgDecide(\'' + esc(x.no) + '\',\'ไม่ผ่าน\')">ไม่ผ่าน</button></div>' +
       '<button class="btn sec" onclick="closeModal()">ปิด</button>'));
+}
+function rgAge(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); if (!m) return ''; var n = new Date(), a = n.getFullYear() - +m[1]; if (n.getMonth() + 1 < +m[2] || (n.getMonth() + 1 === +m[2] && n.getDate() < +m[3])) a--; return a >= 0 && a < 120 ? a : ''; }
+/* ใบสมัคร A4: เปิดหน้า apply/ ในกรอบเต็มจอภายในแอป แล้วเติมข้อมูล (และรูปถ่ายถ้ามี) */
+function rgPrint(no) {
+  var x = AD.reg.list.filter(function (r) { return r.no === no; })[0]; if (!x) return;
+  var show = function (photo) {
+    closeModal(); var old = $('rgA4'); if (old) old.remove();
+    var w = document.createElement('div'); w.id = 'rgA4';
+    w.style.cssText = 'position:fixed;inset:0;z-index:60;background:#1f2937;display:flex;flex-direction:column';
+    w.innerHTML = '<div style="display:flex;gap:8px;padding:8px;padding-top:calc(8px + env(safe-area-inset-top))"><button class="btn mini" style="margin:0;flex:1" id="rgA4p">🖨️ พิมพ์ / บันทึก PDF</button>' +
+      '<button class="btn sec mini" style="margin:0;flex:1" id="rgA4n">เปิดหน้าต่างใหม่</button><button class="btn sec mini" style="margin:0;flex:0 0 auto" onclick="$(\'rgA4\').remove();rgOpen(\'' + esc(no) + '\')">ปิด</button></div>' +
+      '<iframe id="rgA4f" src="apply/?embed=1" style="flex:1;border:0;background:#fff;width:100%"></iframe>';
+    document.body.appendChild(w);
+    var f = $('rgA4f');
+    f.onload = function () { try { f.contentWindow.fillFromReg(x, photo); } catch (e) { toast('เติมข้อมูลไม่ได้ ใช้ปุ่มเปิดหน้าต่างใหม่'); } };
+    $('rgA4p').onclick = function () { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { toast('พิมพ์ไม่ได้ ใช้ปุ่มเปิดหน้าต่างใหม่'); } };
+    $('rgA4n').onclick = function () {
+      try { localStorage.setItem('blhr_apply_fill', JSON.stringify({ t: Date.now(), r: x, photo: photo || '' })); } catch (e) { try { localStorage.setItem('blhr_apply_fill', JSON.stringify({ t: Date.now(), r: x, photo: '' })); } catch (e2) { } }
+      window.open('apply/', '_blank');
+    };
+  };
+  if (x.docs.indexOf('PHOTO') < 0) return show('');
+  busy('กำลังโหลดรูปถ่าย…');
+  api('regFile', { no: no, code: 'PHOTO' }).then(function (r) {
+    var f = r.file; show(f && /^image\//.test(f.mime) ? 'data:' + f.mime + ';base64,' + f.data : '');
+  }).catch(function () { show(''); });
 }
 function rgDecide(no, d) {
   var p = { no: no, decision: d, note: $('rgNote') ? $('rgNote').value : '' };
@@ -217,6 +255,47 @@ function rgDecide(no, d) {
     if (r.id) modal('<div class="res"><div class="ic">✅</div><h3>รับเข้าทำงานแล้ว</h3><div>รหัสพนักงาน <b>' + esc(r.id) + '</b><br>PIN แรก <b>' + esc(r.pin) + '</b> (เลขบัตร 6 หลักท้าย)</div><div class="mut">เอกสารจากใบสมัครย้ายไปที่ "เอกสาร" สถานะรอตรวจ</div><button class="btn" onclick="adReg()">ตกลง</button></div>');
     else { toast('บันทึกแล้ว'); adReg(); }
   }).catch(fail);
+}
+
+/* ---------- ประกาศผลการคัดเลือก / บัญชีรายชื่อ (PDF) ---------- */
+function anPeople(job) {
+  return (AD.staff ? AD.staff.list : []).filter(function (e) { return e.status !== 'ลาออก' && e.job !== 'สำนักงาน' && (!job || e.job === job); });
+}
+function anOpen() {
+  if (!AD.staff) { busy('กำลังโหลดรายชื่อ…'); return api('staffList').then(function (r) { AD.staff = r; anOpen(); }).catch(fail); }
+  var today = new Date(), iso = today.getFullYear() + '-' + ('0' + (today.getMonth() + 1)).slice(-2) + '-' + ('0' + today.getDate()).slice(-2);
+  var y = today.getMonth() >= 9 ? today.getFullYear() + 544 : today.getFullYear() + 543;
+  modal('<h3>🖨️ ประกาศผลการคัดเลือก / บัญชีรายชื่อ</h3><div class="mut" style="font-size:13px">ระบบดึงรายชื่อพนักงานที่สถานะ "ทำงาน" ของงานช่างและ อพ.สธ. (ไม่รวมสำนักงาน และคนที่ลาออก) ออกเป็น PDF A4 พร้อมเก็บสำเนาในโฟลเดอร์ระบบ</div>' +
+    '<label>รูปแบบ</label><select id="anKind" onchange="anPrev()"><option value="announce">ประกาศผลการคัดเลือก (A4 แนวตั้ง มีตราและช่องลงนาม)</option><option value="list">บัญชีรายชื่อ + ช่องลงชื่อรับทราบ (A4 แนวนอน)</option></select>' +
+    '<div class="row"><div><label>งาน</label><select id="anJob" onchange="anPrev()"><option value="">ทุกงาน</option><option>ช่าง 32</option><option>อพ.สธ.</option></select></div><div><label>ประจำปี (พ.ศ.)</label><input id="anYear" type="number" value="' + y + '"></div></div>' +
+    '<div class="row"><div><label>วันที่ประกาศ</label><input id="anDate" type="date" value="' + iso + '"></div><div><label>ระยะเวลาจ้าง</label><input id="anPeriod" value="1 มกราคม ' + y + ' ถึงวันที่ 31 ธันวาคม ' + y + '"></div></div>' +
+    '<div id="anNoteBox"><label>ข้อความแจ้งผู้ผ่านการคัดเลือก (ไม่บังคับ)</label><textarea id="anNote" rows="3">ให้ผู้ผ่านการคัดเลือกเข้าร่วมประชุมพนักงานเพื่อเตรียมความพร้อมและรับเอกสารสัญญาจ้าง ในวันอังคารที่ 15 ธันวาคม 2569 เวลา 13.30 – 16.00 น. ณ ห้องประชุมอาคารอัลอัสฮาณ โรงเรียนศรีบางลางวิทยานุสรณ์ โดยนำบัตรประจำตัวประชาชนและสมุดบัญชีธนาคารกรุงไทยมาด้วย</textarea></div>' +
+    '<div class="row"><div><label>ผู้ลงนาม</label><input id="anSigner" value="นายอิสมาแอ ยูโซะ"></div><div><label>ตำแหน่ง</label><input id="anTitle" value="หุ้นส่วนผู้จัดการ"></div></div>' +
+    '<div id="anPrev" class="list" style="max-height:200px;overflow:auto;margin-top:8px"></div>' +
+    '<button class="btn" onclick="anMake()">📄 สร้าง PDF</button><button class="btn sec" onclick="closeModal()">ปิด</button>');
+  anPrev();
+}
+function anPrev() {
+  var L = anPeople($('anJob').value), by = {};
+  L.forEach(function (e) { by[e.job] = (by[e.job] || 0) + 1; });
+  $('anNoteBox').style.display = $('anKind').value === 'announce' ? '' : 'none';
+  $('anPrev').innerHTML = '<div class="mut" style="font-size:13px">จะมีรายชื่อ ' + L.length + ' คน' + (L.length ? ' (' + Object.keys(by).map(function (j) { return j + ' ' + by[j]; }).join(' · ') + ')' : ' — เพิ่มพนักงานหรือรับเข้าทำงานจากใบสมัครก่อน') + '</div>' +
+    L.map(function (e, i) { return '<div class="it"><span>' + (i + 1) + '. ' + esc(e.name) + '</span><small class="k">' + esc(e.job + (e.position ? ' · ' + e.position : '') + (e.unit ? ' · ' + e.unit : '')) + '</small></div>'; }).join('');
+}
+function anLogo() {
+  return fetch('icons/logo.png').then(function (r) { return r.blob(); }).then(function (b) {
+    return new Promise(function (res) { var fr = new FileReader(); fr.onload = function () { res(fr.result); }; fr.onerror = function () { res(''); }; fr.readAsDataURL(b); });
+  }).catch(function () { return ''; });
+}
+function anMake() {
+  var p = { kind: $('anKind').value, job: $('anJob').value, year: $('anYear').value, date: $('anDate').value, period: $('anPeriod').value.trim(),
+    note: $('anKind').value === 'announce' ? $('anNote').value.trim() : '', signer: $('anSigner').value.trim(), signerTitle: $('anTitle').value.trim() };
+  if (!anPeople(p.job).length) return toast('ยังไม่มีรายชื่อพนักงานในงานที่เลือก');
+  busy('กำลังสร้าง PDF (10–60 วินาที)…');
+  (p.kind === 'announce' ? anLogo() : Promise.resolve('')).then(function (logo) {
+    if (logo) p.logo = logo;
+    return api('announcePdf', p);
+  }).then(function (r) { if (r.file) downloadFile(r.file, r.url); else { closeModal(); toast(r.msg || 'สร้างไม่สำเร็จ', 4500); } }).catch(fail);
 }
 
 /* ---------- เอกสาร ---------- */
