@@ -208,6 +208,12 @@ function rgOpen(no) {
   modal('<h3>' + esc(x.name) + ' <small class="k">' + esc(x.no) + '</small></h3>' +
     '<button class="btn sec" onclick="rgPrint(\'' + esc(x.no) + '\')">🖨️ ดู / พิมพ์ใบสมัคร A4</button>' +
     '<div class="list">' + info.map(function (i) { return '<div class="it"><small class="k">' + esc(i[0]) + '</small><span style="text-align:right">' + esc(i[1] || '-') + '</span></div>'; }).join('') + '</div>' +
+    (beHas(6, 8) ? '<details style="margin-top:8px"' + (posInfo(x.skill) ? '' : ' open') + '><summary style="font-weight:700;color:var(--g);cursor:pointer">✏️ แก้ไขงาน / ตำแหน่งในใบสมัคร' + (posInfo(x.skill) ? '' : ' <span class="chip warn">ตำแหน่งไม่ตรงตัวเลือก</span>') + '</summary>' +
+      '<div class="row"><div><label>งาน</label><select id="reJob" onchange="reJobChange()">' + AN_JOB.map(function (j) { return '<option' + (j === (AN_JOB.indexOf(x.job) >= 0 ? x.job : 'อื่น ๆ') ? ' selected' : '') + '>' + j + '</option>'; }).join('') + '</select></div>' +
+      '<div><label>ตำแหน่ง</label><div id="rePosBox">' + rePosSel(AN_JOB.indexOf(x.job) >= 0 ? x.job : 'อื่น ๆ', x.skill || '') + '</div></div></div>' +
+      '<input id="reText" placeholder="พิมพ์ตำแหน่ง" value="' + esc(posInfo(x.skill) ? '' : (x.skill || x.jobOther || '')) + '"' + (posInfo(x.skill) ? ' style="display:none"' : '') + '>' +
+      '<button class="btn sec" onclick="reSave(\'' + esc(x.no) + '\')">บันทึกตำแหน่ง</button></details>' :
+      '<div class="mut" style="margin-top:8px">✏️ ปุ่มแก้ตำแหน่งในใบสมัครจะขึ้นหลังอัปเดตระบบหลังบ้าน (bl6.8) · ตอนนี้เลือกตำแหน่งได้ตอนกด “รับเข้าทำงาน” และแก้ได้ที่เมนูพนักงาน</div>') +
     grid('การศึกษา', ['วุฒิ', 'สถาบัน', 'สาขา', 'ปีที่จบ'], x.eduList) + grid('ประสบการณ์ทำงาน', ['ระยะเวลา', 'สถานที่ทำงาน', 'ตำแหน่ง', 'เงินเดือน'], x.expList) +
     '<h3 style="margin-top:10px">เอกสารที่แนบ</h3><div>' + (x.docs.length ? x.docs.map(function (c) { return '<button class="btn sec mini" onclick="viewFile(\'regFile\',{no:\'' + esc(x.no) + '\',code:\'' + esc(c) + '\'})">' + esc(c) + '</button>'; }).join('') : '<span class="mut">ไม่มี</span>') + '</div>' +
     (x.status === 'รับเข้าทำงาน' ? '<div class="chip ok" style="margin-top:10px">รับเข้าทำงานแล้ว รหัส ' + esc(x.empId) + '</div><button class="btn sec" onclick="closeModal()">ปิด</button>' :
@@ -270,6 +276,29 @@ function rgPosChange() {
   if (pi) { $('rgEdu').value = pi[3]; if (pi[1] && !$('rgUnit').value) $('rgUnit').value = pi[1]; }
   var w = (window.BLHR_WAGE || {})[job + '|' + $('rgEdu').value]; if (w) $('rgWage').value = w;
 }
+/* รุ่นหลังบ้านอย่างน้อย blA.B หรือไม่ (ME.version เช่น 'bl6.8') */
+function beHas(a, b) { var m = /bl(\d+)\.(\d+)/.exec((typeof ME !== 'undefined' && ME && ME.version) || ''); return !!m && (+m[1] > a || (+m[1] === a && +m[2] >= b)); }
+/* แก้งาน/ตำแหน่งในใบสมัคร (หลังบ้าน bl6.8 คำสั่ง regEdit) */
+function rePosSel(job, val) {
+  var L = posList(job), has = L.some(function (p) { return p[2] === val; });
+  return '<select id="rePos" onchange="rePosChange()"><option value=""></option>' + L.map(function (p) {
+    return '<option value="' + esc(p[2]) + '"' + (p[2] === val ? ' selected' : '') + '>' + esc(p[2] + ' · ' + p[3]) + '</option>'; }).join('') +
+    '<option value="__other"' + (!has ? ' selected' : '') + '>อื่น ๆ (พิมพ์เอง)</option></select>';
+}
+function rePosChange() { var o = $('rePos').value === '__other'; $('reText').style.display = o ? '' : 'none'; if (o) $('reText').focus(); }
+function reJobChange() { $('rePosBox').innerHTML = rePosSel($('reJob').value, ''); rePosChange(); }
+function reSave(no) {
+  var x = AD.reg.list.filter(function (r) { return r.no === no; })[0], job = $('reJob').value, v = $('rePos').value;
+  var skill = v && v !== '__other' ? v : $('reText').value.trim(), pi = posInfo(skill);
+  if (!skill) return toast('เลือกหรือพิมพ์ตำแหน่ง');
+  var p = { no: no, job: job, skill: skill, dept: pi ? pi[1] : (job === 'ช่าง 32' ? x.dept : ''), edu: pi ? pi[3] : x.edu, jobOther: job === 'อื่น ๆ' ? (x.jobOther && x.job === 'อื่น ๆ' ? x.jobOther : skill) : '' };
+  busy('กำลังบันทึก…');
+  api('regEdit', p).then(function (r) {
+    x.job = p.job; x.skill = p.skill; x.dept = p.dept; x.edu = p.edu || x.edu; x.jobOther = p.jobOther;
+    if (r.emp && AD.staff) AD.staff = null;
+    toast(r.emp ? 'บันทึกแล้ว (แก้ตำแหน่งของพนักงานด้วย)' : 'บันทึกตำแหน่งแล้ว'); rgOpen(no);
+  }).catch(function (e) { closeModal(); toast(/ไม่รู้จัก|unknown|คำสั่ง|ไม่มีสิทธิ์ใช้งานเมนู/i.test(e.message || '') ? 'ระบบหลังบ้านยังไม่รองรับ ต้องอัปเดตหลังบ้านก่อน (bl6.8)' : (e.message || 'บันทึกไม่สำเร็จ'), 5000); setTimeout(function () { rgOpen(no); }, 300); });
+}
 function rgJobChange() { var cur = $('rgPos').value; $('rgPosBox').innerHTML = posSelect('rgPos', $('rgJob').value, cur, 'rgPosChange()'); rgPosChange(); }
 function rgDecide(no, d) {
   var p = { no: no, decision: d, note: $('rgNote') ? $('rgNote').value : '' };
@@ -298,26 +327,29 @@ function stApp(id) {
 /* ประกาศรายชื่อผู้สมัครทั้งหมด: ใบสมัครทุกใบ + พนักงานที่เพิ่มโดยตรง (ไม่มีใบสมัคร) */
 var AN_ST = { 'รอตรวจ': 'รอตรวจ', 'ขาดเอกสาร': 'ขาดเอกสาร', 'ไม่ผ่าน': 'ไม่ผ่าน', 'รับเข้าทำงาน': 'ผ่านการคัดเลือก' };
 var AN_JOB = ['ช่าง 32', 'อพ.สธ.', 'อื่น ๆ'];
-var AN_TITLE = { 'ช่าง 32': 'งานจ้างเหมาบริการเพื่อทำงานด้านช่าง (32 อัตรา)', 'อพ.สธ.': 'งานจ้างเหมาบริการดูแลรักษาพรรณไม้ (อพ.สธ.) และโครงการชีววิถี', 'อื่น ๆ': 'งานอื่น ๆ' };
+var AN_TITLE = { 'ช่าง 32': 'งานจ้างเหมาบริการเพื่อทำงานด้านช่าง', 'อพ.สธ.': 'งานจ้างเหมาบริการดูแลรักษาพรรณไม้ (อพ.สธ.) และโครงการชีววิถี', 'อื่น ๆ': 'งานอื่น ๆ' };
+var AN_QUOTA = { 'ช่าง 32': 32, 'อพ.สธ.': 3 };   // เกินจำนวนอัตรา = รายชื่อสำรอง
+var AN_RANK = { 'รับเข้าทำงาน': 0, 'รอตรวจ': 1, 'ขาดเอกสาร': 2, 'ไม่ผ่าน': 3 };
 function anApplicants(job, noReject, withStaff) {
   var regs = AD.reg ? AD.reg.list : [], staff = AD.staff ? AD.staff.list : [], linked = {}, out = [];
   var byId = {}; staff.forEach(function (e) { byId[e.id] = e; });
   regs.forEach(function (r) {
     if (r.empId) linked[r.empId] = 1;
     if (noReject && r.status === 'ไม่ผ่าน') return;
-    var x = { job: AN_JOB.indexOf(r.job) >= 0 ? r.job : 'อื่น ๆ', name: r.name, pos: r.skill || r.jobOther || '', unit: r.dept || '', edu: r.edu || '', status: AN_ST[r.status] || r.status || '' };
+    var x = { job: AN_JOB.indexOf(r.job) >= 0 ? r.job : 'อื่น ๆ', name: r.name, pos: r.skill || r.jobOther || '', unit: r.dept || '', edu: r.edu || '', status: AN_ST[r.status] || r.status || '', rank: AN_RANK[r.status] != null ? AN_RANK[r.status] : 1 };
     var e = r.empId && byId[r.empId];
     if (e) { x.job = e.job; x.name = e.name || x.name; x.pos = e.position || x.pos; x.unit = e.unit || x.unit; x.edu = e.edu || x.edu; }
     out.push(x);
   });
   if (withStaff) staff.forEach(function (e) {
     if (e.status === 'ลาออก' || e.job === 'สำนักงาน' || linked[e.id]) return;
-    out.push({ job: e.job, name: e.name, pos: e.position || '', unit: e.unit || '', edu: e.edu || '', status: 'ผ่านการคัดเลือก' });
+    out.push({ job: e.job, name: e.name, pos: e.position || '', unit: e.unit || '', edu: e.edu || '', status: 'ผ่านการคัดเลือก', rank: 0 });
   });
   if (job) out = out.filter(function (x) { return x.job === job; });
   var P = (window.BLHR_POS || []).map(function (p) { return p[2]; });
   out.sort(function (a, b) {
     var ja = AN_JOB.indexOf(a.job), jb = AN_JOB.indexOf(b.job); if (ja !== jb) return ja - jb;
+    if (a.rank !== b.rank) return a.rank - b.rank;   // ผ่านการคัดเลือกขึ้นก่อน คนที่เกินอัตราเป็นรายชื่อสำรอง
     var pa = P.indexOf(a.pos), pb = P.indexOf(b.pos); pa = pa < 0 ? 99 : pa; pb = pb < 0 ? 99 : pb; if (pa !== pb) return pa - pb;
     return String(a.name).replace(/^(นางสาว|นาย|นาง)/, '').localeCompare(String(b.name).replace(/^(นางสาว|นาย|นาง)/, ''), 'th');
   });
@@ -336,7 +368,7 @@ function anOpen() {
     '<label>รูปแบบ</label><select id="anKind" onchange="anPrev()"><option value="applicants">ประกาศรายชื่อผู้สมัครทั้งหมด (A4 แนวตั้ง · ทุกคนที่สมัคร)</option><option value="announce">ประกาศผลการคัดเลือก (A4 แนวตั้ง มีตราและช่องลงนาม)</option><option value="list">บัญชีรายชื่อ + ช่องลงชื่อรับทราบ (A4 แนวนอน)</option></select>' +
     '<div class="row"><div><label>งาน</label><select id="anJob" onchange="anPrev()"><option value="">ทุกงาน</option><option>ช่าง 32</option><option>อพ.สธ.</option></select></div><div><label>ประจำปี (พ.ศ.)</label><input id="anYear" type="number" value="' + y + '"></div></div>' +
     '<div class="row"><div><label>วันที่ประกาศ</label><input id="anDate" type="date" value="' + iso + '"></div><div><label>ระยะเวลาจ้าง</label><input id="anPeriod" value="1 มกราคม ' + y + ' ถึงวันที่ 31 ธันวาคม ' + y + '"></div></div>' +
-    '<div id="anAppBox"><label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="anSt" checked style="width:auto" onchange="anPrev()"> แสดงสถานะ (รอตรวจ / ขาดเอกสาร / ผ่าน / ไม่ผ่าน)</label>' +
+    '<div id="anAppBox"><div class="mut" style="font-size:13px">ตาราง 3 ช่อง: ลำดับที่ · ชื่อ–สกุล · ตำแหน่งที่สมัคร · คนที่ผ่านการคัดเลือกเรียงก่อน · เกินจำนวนอัตรา (ช่าง 32 · อพ.สธ. 3) เป็นรายชื่อสำรอง · แก้ตำแหน่งได้ที่ ใบสมัคร › เปิดชื่อ › แก้ไขงาน/ตำแหน่ง</div>' +
     '<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="anNoRej" style="width:auto" onchange="anPrev()"> ไม่รวมผู้ที่ไม่ผ่าน</label>' +
     '<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="anStaff" checked style="width:auto" onchange="anPrev()"> รวมพนักงานที่เพิ่มในระบบโดยตรง (ไม่มีใบสมัคร)</label></div>' +
     '<div id="anNoteBox"><label>ข้อความแจ้งผู้ผ่านการคัดเลือก (ไม่บังคับ)</label><textarea id="anNote" rows="3">ให้ผู้ผ่านการคัดเลือกเข้าร่วมประชุมพนักงานเพื่อเตรียมความพร้อมและรับเอกสารสัญญาจ้าง ในวันอังคารที่ 15 ธันวาคม 2569 เวลา 13.30 – 16.00 น. ณ ห้องประชุมอาคารอัลอัสฮาณ โรงเรียนศรีบางลางวิทยานุสรณ์ โดยนำบัตรประจำตัวประชาชนและสมุดบัญชีธนาคารกรุงไทยมาด้วย</textarea></div>' +
@@ -350,8 +382,10 @@ function anPrev() {
     $('anNoteBox').style.display = 'none'; $('anAppBox').style.display = '';
     var A = anApplicants($('anJob').value, $('anNoRej').checked, $('anStaff').checked), bj = {};
     A.forEach(function (e) { bj[e.job] = (bj[e.job] || 0) + 1; });
-    $('anPrev').innerHTML = '<div class="mut" style="font-size:13px">ผู้สมัครทั้งหมด ' + A.length + ' คน' + (A.length ? ' (' + Object.keys(bj).map(function (j) { return j + ' ' + bj[j]; }).join(' · ') + ')' : ' — ยังไม่มีใบสมัคร') + '</div>' +
-      A.map(function (e, i) { return '<div class="it"><span>' + (i + 1) + '. ' + esc(e.name) + '</span><small class="k">' + esc([e.job, e.pos, e.status].filter(Boolean).join(' · ')) + '</small></div>'; }).join('');
+    var seq = {};
+    $('anPrev').innerHTML = '<div class="mut" style="font-size:13px">ผู้สมัครทั้งหมด ' + A.length + ' คน' + (A.length ? ' (' + Object.keys(bj).map(function (j) { var q = AN_QUOTA[j]; return j + ' ' + bj[j] + (q && bj[j] > q ? ' · สำรอง ' + (bj[j] - q) : ''); }).join(' · ') + ')' : ' — ยังไม่มีใบสมัคร') + '</div>' +
+      A.map(function (e) { seq[e.job] = (seq[e.job] || 0) + 1; var n = seq[e.job], q = AN_QUOTA[e.job];
+        return '<div class="it"><span>' + esc(e.job) + ' ' + n + '. ' + esc(e.name) + (q && n > q ? ' <span class="chip">สำรอง</span>' : '') + '</span><small class="k">' + esc([e.pos, e.status].filter(Boolean).join(' · ')) + '</small></div>'; }).join('');
     return;
   }
   $('anAppBox').style.display = 'none';
@@ -370,8 +404,8 @@ function anMake() {
   if ($('anKind').value === 'applicants') {
     var A = anApplicants($('anJob').value, $('anNoRej').checked, $('anStaff').checked);
     if (!A.length) return toast('ยังไม่มีรายชื่อผู้สมัคร');
-    var d = { year: $('anYear').value, date: $('anDate').value, site: 'โรงไฟฟ้าเขื่อนบางลาง จังหวัดยะลา', signer: $('anSigner').value.trim(), signerTitle: $('anTitle').value.trim(), showStatus: $('anSt').checked,
-      groups: AN_JOB.map(function (j) { return { title: AN_TITLE[j], unit: j === 'ช่าง 32', rows: A.filter(function (x) { return x.job === j; }) }; }).filter(function (g) { return g.rows.length; }) };
+    var d = { year: $('anYear').value, date: $('anDate').value, site: 'โรงไฟฟ้าเขื่อนบางลาง จังหวัดยะลา', signer: $('anSigner').value.trim(), signerTitle: $('anTitle').value.trim(),
+      groups: AN_JOB.map(function (j) { return { title: AN_TITLE[j], quota: AN_QUOTA[j] || 0, rows: A.filter(function (x) { return x.job === j; }).map(function (x) { return { name: x.name, pos: x.pos }; }) }; }).filter(function (g) { return g.rows.length; }) };
     return a4View('announce/?embed=1', function (win) { win.fillList(d); }, anOpen, 'blhr_announce_fill', function () { return { t: Date.now(), d: d }; });
   }
   var p = { kind: $('anKind').value, job: $('anJob').value, year: $('anYear').value, date: $('anDate').value, period: $('anPeriod').value.trim(),
