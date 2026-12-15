@@ -190,7 +190,7 @@ function rgDraw(s) {
   var L = AD.reg.list.filter(function (x) { return !s || x.status === s; });
   $('rgList').innerHTML = L.map(function (x) {
     return '<div class="it" style="cursor:pointer" onclick="rgOpen(\'' + esc(x.no) + '\')"><div><b>' + esc(x.name) + '</b> <small class="k">' + esc(x.no) + '</small><br><small class="k">' + esc(x.job + ' · ' + x.phone + ' · ส่ง ' + String(x.stamp).slice(0, 16) + ' · เอกสาร ' + x.docs.length) + (x.old ? ' · พนักงานเดิม' : '') + '</small></div>' +
-      '<span class="chip ' + (REG_C[x.status] || '') + '">' + esc(x.status) + (x.empId ? ' ' + esc(x.empId) : '') + '</span></div>';
+      (isReserve(x) ? '<span class="chip warn">สำรอง</span> ' : '') + '<span class="chip ' + (REG_C[x.status] || '') + '">' + esc(x.status) + (x.empId ? ' ' + esc(x.empId) : '') + '</span></div>';
   }).join('') || '<div class="mut">ไม่มีรายการ</div>';
 }
 function rgOpen(no) {
@@ -205,7 +205,8 @@ function rgOpen(no) {
       rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td class="l">' + esc(c || '-') + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div>' : '';
   };
   var unitGuess = x.dept && units.some(function (u) { return u[1] === x.dept; }) ? x.dept : '';
-  modal('<h3>' + esc(x.name) + ' <small class="k">' + esc(x.no) + '</small></h3>' +
+  modal('<h3>' + esc(x.name) + ' <small class="k">' + esc(x.no) + '</small>' + (isReserve(x) ? ' <span class="chip warn">รายชื่อสำรอง</span>' : '') + '</h3>' +
+    (x.status !== 'รับเข้าทำงาน' ? '<button class="btn sec" onclick="rgReserve(\'' + esc(x.no) + '\',' + (isReserve(x) ? 'false' : 'true') + ')">' + (isReserve(x) ? '↩️ เอาออกจากรายชื่อสำรอง' : '⭐ ตั้งเป็นรายชื่อสำรอง (ในประกาศรายชื่อ)') + '</button>' : '') +
     '<button class="btn sec" onclick="rgPrint(\'' + esc(x.no) + '\')">🖨️ ดู / พิมพ์ใบสมัคร A4</button>' +
     '<div class="list">' + info.map(function (i) { return '<div class="it"><small class="k">' + esc(i[0]) + '</small><span style="text-align:right">' + esc(i[1] || '-') + '</span></div>'; }).join('') + '</div>' +
     (beHas(6, 8) ? '<details style="margin-top:8px"' + (posInfo(x.skill) ? '' : ' open') + '><summary style="font-weight:700;color:var(--g);cursor:pointer">✏️ แก้ไขงาน / ตำแหน่งในใบสมัคร' + (posInfo(x.skill) ? '' : ' <span class="chip warn">ตำแหน่งไม่ตรงตัวเลือก</span>') + '</summary>' +
@@ -330,13 +331,34 @@ var AN_JOB = ['ช่าง 32', 'อพ.สธ.', 'อื่น ๆ'];
 var AN_TITLE = { 'ช่าง 32': 'งานจ้างเหมาบริการเพื่อทำงานด้านช่าง', 'อพ.สธ.': 'งานจ้างเหมาบริการดูแลรักษาพรรณไม้ (อพ.สธ.) และโครงการชีววิถี', 'อื่น ๆ': 'งานอื่น ๆ' };
 var AN_QUOTA = { 'ช่าง 32': 32, 'อพ.สธ.': 3 };   // เกินจำนวนอัตรา = รายชื่อสำรอง
 var AN_RANK = { 'รับเข้าทำงาน': 0, 'รอตรวจ': 1, 'ขาดเอกสาร': 2, 'ไม่ผ่าน': 3 };
+/* รายชื่อสำรอง: แอดมินกำหนดเองได้ (เก็บเป็นข้อความในหมายเหตุใบสมัคร "อยู่ในรายชื่อสำรอง" ผ่านคำสั่ง regDecide เดิม) */
+var RESERVE_MARK = 'อยู่ในรายชื่อสำรอง';
+function isReserve(x) { return x.status !== 'รับเข้าทำงาน' && (x.status === 'สำรอง' || /รายชื่อสำรอง/.test(x.note || '')); }
+function rgReserve(no, on, back) {
+  var x = AD.reg.list.filter(function (r) { return r.no === no; })[0]; if (!x) return;
+  if (x.status === 'รับเข้าทำงาน') return toast('รับเข้าทำงานแล้ว ตั้งเป็นรายชื่อสำรองไม่ได้');
+  var base = String(x.note || '').replace(/\s*·?\s*อยู่ในรายชื่อสำรอง\s*/g, ' ').replace(/^[\s·]+|[\s·]+$/g, '').trim();
+  var note = on ? (base ? base + ' · ' + RESERVE_MARK : RESERVE_MARK) : base;
+  var dec = ['รอตรวจ', 'ขาดเอกสาร', 'ไม่ผ่าน'].indexOf(x.status) >= 0 ? x.status : 'รอตรวจ';
+  if (dec !== 'รอตรวจ' && !note) note = dec;
+  busy('กำลังบันทึก…');
+  api('regDecide', { no: no, decision: dec, note: note }).then(function () {
+    x.note = note; x.status = dec; toast(on ? 'ตั้งเป็นรายชื่อสำรองแล้ว' : 'ยกเลิกรายชื่อสำรองแล้ว');
+    (back || function () { rgOpen(no); })();
+  }).catch(fail);
+}
+/* แบ่งตัวจริง/สำรองของแต่ละงาน: คนที่ตั้งเป็นสำรอง + คนที่เกินจำนวนอัตรา */
+function anSplit(rows, quota) {
+  var norm = rows.filter(function (x) { return !x.reserve; }), q = quota || norm.length;
+  return { main: norm.slice(0, q), reserve: norm.slice(q).concat(rows.filter(function (x) { return x.reserve; })) };
+}
 function anApplicants(job, noReject, withStaff) {
   var regs = AD.reg ? AD.reg.list : [], staff = AD.staff ? AD.staff.list : [], linked = {}, out = [];
   var byId = {}; staff.forEach(function (e) { byId[e.id] = e; });
   regs.forEach(function (r) {
     if (r.empId) linked[r.empId] = 1;
-    if (noReject && r.status === 'ไม่ผ่าน') return;
-    var x = { job: AN_JOB.indexOf(r.job) >= 0 ? r.job : 'อื่น ๆ', name: r.name, pos: r.skill || r.jobOther || '', unit: r.dept || '', edu: r.edu || '', status: AN_ST[r.status] || r.status || '', rank: AN_RANK[r.status] != null ? AN_RANK[r.status] : 1 };
+    if (r.status === 'ยกเลิก' || (noReject && r.status === 'ไม่ผ่าน')) return;
+    var x = { job: AN_JOB.indexOf(r.job) >= 0 ? r.job : 'อื่น ๆ', name: r.name, pos: r.skill || r.jobOther || '', unit: r.dept || '', edu: r.edu || '', status: AN_ST[r.status] || r.status || '', rank: AN_RANK[r.status] != null ? AN_RANK[r.status] : 1, no: r.no, reserve: isReserve(r) };
     var e = r.empId && byId[r.empId];
     if (e) { x.job = e.job; x.name = e.name || x.name; x.pos = e.position || x.pos; x.unit = e.unit || x.unit; x.edu = e.edu || x.edu; }
     out.push(x);
@@ -382,10 +404,17 @@ function anPrev() {
     $('anNoteBox').style.display = 'none'; $('anAppBox').style.display = '';
     var A = anApplicants($('anJob').value, $('anNoRej').checked, $('anStaff').checked), bj = {};
     A.forEach(function (e) { bj[e.job] = (bj[e.job] || 0) + 1; });
-    var seq = {};
-    $('anPrev').innerHTML = '<div class="mut" style="font-size:13px">ผู้สมัครทั้งหมด ' + A.length + ' คน' + (A.length ? ' (' + Object.keys(bj).map(function (j) { var q = AN_QUOTA[j]; return j + ' ' + bj[j] + (q && bj[j] > q ? ' · สำรอง ' + (bj[j] - q) : ''); }).join(' · ') + ')' : ' — ยังไม่มีใบสมัคร') + '</div>' +
-      A.map(function (e) { seq[e.job] = (seq[e.job] || 0) + 1; var n = seq[e.job], q = AN_QUOTA[e.job];
-        return '<div class="it"><span>' + esc(e.job) + ' ' + n + '. ' + esc(e.name) + (q && n > q ? ' <span class="chip">สำรอง</span>' : '') + '</span><small class="k">' + esc([e.pos, e.status].filter(Boolean).join(' · ')) + '</small></div>'; }).join('');
+    var h = '';
+    AN_JOB.forEach(function (j) {
+      var R = A.filter(function (x) { return x.job === j; }); if (!R.length) return;
+      var S = anSplit(R, AN_QUOTA[j]), row = function (e, n, res) {
+        return '<div class="it"><span>' + n + '. ' + esc(e.name) + (res ? ' <span class="chip warn">สำรอง</span>' : '') + '<br><small class="k">' + esc([e.pos, e.status].filter(Boolean).join(' · ')) + '</small></span>' +
+          (e.no && e.status !== 'ผ่านการคัดเลือก' ? '<button class="btn sec mini" style="margin:0;flex:0 0 auto" onclick="rgReserve(\'' + esc(e.no) + '\',' + (e.reserve ? 'false' : 'true') + ',anOpen)">' + (e.reserve ? 'เอาออกจากสำรอง' : 'ตั้งเป็นสำรอง') + '</button>' : '') + '</div>';
+      };
+      h += '<h3 style="margin-top:10px">' + esc(j) + ' · ตัวจริง ' + S.main.length + (S.reserve.length ? ' · สำรอง ' + S.reserve.length : '') + '</h3>' +
+        S.main.map(function (e, i) { return row(e, i + 1, false); }).join('') + S.reserve.map(function (e, i) { return row(e, S.main.length + i + 1, true); }).join('');
+    });
+    $('anPrev').innerHTML = '<div class="mut" style="font-size:13px">ผู้สมัครทั้งหมด ' + A.length + ' คน' + (A.length ? '' : ' — ยังไม่มีใบสมัคร') + ' · กด “ตั้งเป็นสำรอง” เพื่อย้ายไปรายชื่อสำรอง (ช่าง เกิน 32 · อพ.สธ. เกิน 3 เป็นสำรองให้เอง)</div>' + h;
     return;
   }
   $('anAppBox').style.display = 'none';
@@ -405,7 +434,10 @@ function anMake() {
     var A = anApplicants($('anJob').value, $('anNoRej').checked, $('anStaff').checked);
     if (!A.length) return toast('ยังไม่มีรายชื่อผู้สมัคร');
     var d = { year: $('anYear').value, date: $('anDate').value, site: 'โรงไฟฟ้าเขื่อนบางลาง จังหวัดยะลา', signer: $('anSigner').value.trim(), signerTitle: $('anTitle').value.trim(),
-      groups: AN_JOB.map(function (j) { return { title: AN_TITLE[j], quota: AN_QUOTA[j] || 0, rows: A.filter(function (x) { return x.job === j; }).map(function (x) { return { name: x.name, pos: x.pos }; }) }; }).filter(function (g) { return g.rows.length; }) };
+      groups: AN_JOB.map(function (j) {
+        var S = anSplit(A.filter(function (x) { return x.job === j; }), AN_QUOTA[j]), m = function (x) { return { name: x.name, pos: x.pos }; };
+        return { title: AN_TITLE[j], quota: AN_QUOTA[j] || 0, main: S.main.map(m), reserve: S.reserve.map(m), rows: S.main.concat(S.reserve).map(m) };
+      }).filter(function (g) { return g.rows.length; }) };
     return a4View('announce/?embed=1', function (win) { win.fillList(d); }, anOpen, 'blhr_announce_fill', function () { return { t: Date.now(), d: d }; });
   }
   var p = { kind: $('anKind').value, job: $('anJob').value, year: $('anYear').value, date: $('anDate').value, period: $('anPeriod').value.trim(),

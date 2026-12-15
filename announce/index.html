@@ -48,7 +48,7 @@ td.c{text-align:center}
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var TM = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
   function thaiFormal(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? (+m[3]) + ' ' + TM[+m[2] - 1] + ' พ.ศ. ' + (+m[1] + 543) : ''; }
-  /* d = { year, date, site, signer, signerTitle, note, groups: [{ title, quota, rows: [{ name, pos }] }] } — เกินจำนวนอัตรา = รายชื่อสำรอง */
+  /* d = { year, date, site, signer, signerTitle, note, groups: [{ title, quota, main, reserve, rows: [{ name, pos }] }] } — reserve = รายชื่อสำรอง (ไม่ส่งมา: เกินจำนวนอัตรา) */
   function table(rows, start) {
     return '<table><colgroup><col class="no"><col class="nm"><col class="ps"></colgroup><thead><tr><th>ลำดับ</th><th>ชื่อ – สกุล</th><th>ตำแหน่งที่สมัคร</th></tr></thead><tbody>' +
       rows.map(function (r, i) { return '<tr><td class="c">' + (start + i) + '</td><td>' + esc(r.name) + '</td><td>' + esc(r.pos || '-') + '</td></tr>'; }).join('') + '</tbody></table>';
@@ -62,8 +62,9 @@ td.c{text-align:center}
     d.groups.forEach(function (g) {
       if (!g.rows.length) return; gi++;
       var q = g.quota && g.rows.length > g.quota ? g.quota : g.rows.length;
-      h += '<h3>' + gi + '. ' + esc(g.title) + (g.quota ? ' ' + g.quota + ' อัตรา' : '') + '  จำนวน ' + g.rows.length + ' คน</h3>' + table(g.rows.slice(0, q), 1);
-      if (g.rows.length > q) h += '<h4>รายชื่อสำรอง (ลำดับที่ ' + (q + 1) + ' เป็นต้นไป)  จำนวน ' + (g.rows.length - q) + ' คน</h4>' + table(g.rows.slice(q), q + 1);
+      var main = g.main || g.rows.slice(0, q), res = g.reserve || g.rows.slice(q);
+      h += '<h3>' + gi + '. ' + esc(g.title) + (g.quota ? ' ' + g.quota + ' อัตรา' : '') + '  จำนวน ' + (main.length + res.length) + ' คน</h3>' + (main.length ? table(main, 1) : '');
+      if (res.length) h += '<h4>รายชื่อสำรอง (ลำดับที่ ' + (main.length + 1) + ' เป็นต้นไป)  จำนวน ' + res.length + ' คน</h4>' + table(res, main.length + 1);
     });
     if (d.note) h += '<p class="in">' + esc(d.note) + '</p>';
     h += '<div class="end"><p class="in">จึงประกาศมาให้ทราบโดยทั่วกัน</p>';

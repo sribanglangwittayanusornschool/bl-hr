@@ -1,6 +1,6 @@
 /* เก็บหน้าแอปและตัวจดจำใบหน้าไว้ในเครื่อง — เปิดเร็ว ไม่ต้องโหลด 6 MB ซ้ำ */
-var V = 'blhr-v16';
-var CORE = ['./', 'index.html', 'live.js?v=11', 'config.js?v=12', 'admin.js?v=15', 'manifest.webmanifest?v=6', 'icons/icon-192.png?v=6', 'icons/logo.png', 'vendor/face-api.js',
+var V = 'blhr-v17';
+var CORE = ['./', 'index.html', 'live.js?v=11', 'config.js?v=12', 'admin.js?v=16', 'manifest.webmanifest?v=6', 'icons/icon-192.png?v=6', 'icons/logo.png', 'vendor/face-api.js',
   'models/tiny_face_detector_model-weights_manifest.json', 'models/tiny_face_detector_model.bin',
   'models/face_landmark_68_tiny_model-weights_manifest.json', 'models/face_landmark_68_tiny_model.bin',
   'models/face_recognition_model-weights_manifest.json', 'models/face_recognition_model.bin'];
