@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ประกาศรายชื่อผู้สมัครงาน หจก. บี.แอล. เอ็นจิเนียร์</title>
+<style>
+@font-face{font-family:'TH Sarabun New';font-weight:400;src:url(../fonts/thsarabunnew-400.ttf) format('truetype')}
+@font-face{font-family:'TH Sarabun New';font-weight:700;src:url(../fonts/thsarabunnew-700.ttf) format('truetype')}
+@page{size:A4;margin:14mm 14mm 14mm 20mm;@bottom-center{content:"หน้า " counter(page) " / " counter(pages);font-family:'TH Sarabun New';font-size:11pt;color:#555}}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:'TH Sarabun New',sans-serif;font-size:15pt;line-height:1.25;color:#000;background:#d9dde3;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet{width:210mm;min-height:297mm;margin:12px auto;padding:14mm 14mm 14mm 20mm;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);zoom:var(--z,1)}
+.hd{text-align:center}
+.hd img{width:26mm;height:26mm;display:block;margin:0 auto 2mm}
+.hd .t1{font-weight:700;font-size:17pt}
+.hd .t2{font-weight:700;font-size:17pt}
+.hd .t3{font-size:15pt}
+.hd .ln{width:40mm;border-top:1px solid #000;margin:2mm auto 3mm}
+p.in{text-indent:20mm;text-align:justify;margin:0 0 2mm}
+h3{font-size:15.5pt;margin:3mm 0 1mm}
+table{width:100%;border-collapse:collapse;font-size:13pt;margin-bottom:2mm}
+th,td{border:0.6pt solid #555;padding:0.4mm 1.6mm;vertical-align:top}
+th{background:#e4efe8;font-weight:700;text-align:center}
+thead{display:table-header-group}
+tr{page-break-inside:avoid}
+td.c{text-align:center}
+.sum{font-size:14pt;margin:1mm 0 2mm}
+.sig{margin:8mm 0 0 48%;text-align:center;page-break-inside:avoid}
+.sig div{margin-top:1mm}
+.empty{color:#a4161a;text-align:center;margin-top:30mm;font-size:18pt}
+@media screen and (max-width:830px){.sheet{margin:6px auto}}
+@media print{body{background:#fff}.sheet{margin:0;padding:0;box-shadow:none;width:auto;min-height:0;zoom:1!important}}
+</style>
+</head>
+<body>
+<div class="sheet" id="sheet"><div class="empty">ยังไม่มีข้อมูล — เปิดหน้านี้จากเมนู “ประกาศรายชื่อ” ในระบบ HR</div></div>
+<script>
+(function () {
+  function fit() { var w = window.innerWidth; document.documentElement.style.setProperty('--z', w < 830 ? Math.max(0.3, (w - 12) / 794) : 1); }
+  fit(); window.addEventListener('resize', fit);
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var TM = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+  function thaiFormal(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? (+m[3]) + ' ' + TM[+m[2] - 1] + ' พ.ศ. ' + (+m[1] + 543) : ''; }
+  /* d = { year, date, site, signer, signerTitle, showStatus, note, groups: [{ title, rows: [{ name, pos, unit, edu, status }] }] } */
+  window.fillList = function (d) {
+    var total = 0; d.groups.forEach(function (g) { total += g.rows.length; });
+    var h = '<div class="hd"><img src="../icons/logo.png" alt="ตรา หจก. บี.แอล. เอ็นจิเนียร์"><div class="t1">ประกาศห้างหุ้นส่วนจำกัด บี.แอล.เอ็นจิเนียร์</div>' +
+      '<div class="t2">เรื่อง  ประกาศรายชื่อผู้สมัครงาน ประจำปี ' + esc(d.year) + '</div><div class="t3">งานจ้างเหมาบริการ การไฟฟ้าฝ่ายผลิตแห่งประเทศไทย ' + esc(d.site) + '</div><div class="ln"></div></div>';
+    h += '<p class="in">ตามที่ ห้างหุ้นส่วนจำกัด บี.แอล.เอ็นจิเนียร์ ได้เปิดรับสมัครบุคคลเพื่อปฏิบัติงานตามสัญญาจ้างเหมาบริการกับการไฟฟ้าฝ่ายผลิตแห่งประเทศไทย (กฟผ.) ' + esc(d.site) +
+      ' ประจำปี ' + esc(d.year) + ' นั้น บัดนี้ ห้างฯ ขอประกาศรายชื่อผู้สมัครทั้งหมด จำนวน ' + total + ' คน' + (d.showStatus ? ' พร้อมสถานะการพิจารณา' : '') + ' ดังต่อไปนี้</p>';
+    d.groups.forEach(function (g, gi) {
+      if (!g.rows.length) return;
+      h += '<h3>' + (gi + 1) + '. ' + esc(g.title) + '  จำนวน ' + g.rows.length + ' คน</h3><table><thead><tr><th style="width:7%">ลำดับ</th><th>ชื่อ – สกุล</th><th style="width:20%">ตำแหน่งที่สมัคร</th>' +
+        (g.unit ? '<th style="width:22%">หน่วยงาน</th>' : '') + '<th style="width:12%">วุฒิ</th>' + (d.showStatus ? '<th style="width:13%">สถานะ</th>' : '') + '</tr></thead><tbody>' +
+        g.rows.map(function (r, i) {
+          return '<tr><td class="c">' + (i + 1) + '</td><td>' + esc(r.name) + '</td><td>' + esc(r.pos || '-') + '</td>' + (g.unit ? '<td>' + esc(r.unit || '-') + '</td>' : '') +
+            '<td class="c">' + esc(r.edu || '-') + '</td>' + (d.showStatus ? '<td class="c">' + esc(r.status || '') + '</td>' : '') + '</tr>';
+        }).join('') + '</tbody></table>';
+    });
+    if (d.note) h += '<p class="in">' + esc(d.note) + '</p>';
+    h += '<p class="in">จึงประกาศมาให้ทราบโดยทั่วกัน</p>';
+    h += '<div class="sig"><div>ประกาศ ณ วันที่  ' + esc(thaiFormal(d.date)) + '</div><div style="margin-top:10mm">(ลงชื่อ) ..................................................</div>' +
+      '<div>(' + esc(d.signer || '..................................................') + ')</div><div>' + esc(d.signerTitle || '') + '</div><div>ห้างหุ้นส่วนจำกัด บี.แอล.เอ็นจิเนียร์</div></div>';
+    document.getElementById('sheet').innerHTML = h;
+    document.title = 'ประกาศรายชื่อผู้สมัครงาน ประจำปี ' + d.year;
+  };
+  try { var raw = localStorage.getItem('blhr_announce_fill'); if (raw) { localStorage.removeItem('blhr_announce_fill'); var o = JSON.parse(raw); if (o && o.d && Date.now() - o.t < 15 * 60 * 1000) window.fillList(o.d); } } catch (e) { }
+})();
+</script>
+</body>
+</html>

@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="ลงทะเบียน BL">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
-<script src="../config.js?v=6"></script>
+<script src="../config.js?v=12"></script>
 <style>
 :root{--g:#0F4A35;--g2:#17694B;--gd:#0A3626;--gold:#E2C47E;--gold2:#B8913F;--gold3:#8A6420;--cream:#F7F1E3;--bd:#E2D3AC;--b:var(--g);--b2:var(--g2);--ok:#1E7A46;--bad:#B3261E;--warn:#8A6420;--bg:#F5F2EA;--mut:#5A665F;--line:#ECE6D6;--ink:#17261F}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -74,7 +74,7 @@ fieldset legend{font-weight:700;color:var(--g);font-size:15px;padding:0 6px}
 </style>
 </head>
 <body>
-<header><div class="top"><img src="../icons/logo.png" alt="โลโก้"><div><div class="co">ห้างหุ้นส่วนจำกัด บี.แอล. เอ็นจิเนียร์</div><div class="en">B.L. ENGINEER LIMITED PARTNERSHIP</div></div></div><h1>ใบสมัครงาน</h1><p>ลงทะเบียนพนักงาน 2570 · กฟผ. เขื่อนบางลาง</p></header>
+<header><div class="top"><img src="../icons/logo.png" alt="โลโก้"><div><div class="co">ห้างหุ้นส่วนจำกัด บี.แอล. เอ็นจิเนียร์</div><div class="en">B.L. ENGINEER LIMITED PARTNERSHIP</div></div></div><h1>ตรวจสถานะใบสมัคร</h1><p>ลงทะเบียนพนักงาน 2570 · กฟผ. เขื่อนบางลาง</p></header>
 <main>
 <div class="seg"><button id="tReg" class="on" onclick="tab('reg')">📝 สมัครงาน</button><button id="tSt" onclick="tab('st')">🔎 ตรวจสถานะ</button></div>
 
@@ -202,6 +202,7 @@ function idle() { $('ov').classList.add('hide'); }
 function rv(n) { var c = document.querySelector('input[name="' + n + '"]:checked'); return c ? c.value : ''; }
 function setRv(n, v) { document.querySelectorAll('input[name="' + n + '"]').forEach(function (r) { r.checked = r.value === v; }); }
 function tab(t) {
+  if (t === 'reg') { location.href = '../apply/'; return; }
   $('tReg').classList.toggle('on', t === 'reg'); $('tSt').classList.toggle('on', t === 'st');
   $('pReg').classList.toggle('hide', t !== 'reg'); $('pSt').classList.toggle('hide', t !== 'st'); $('pDone').classList.add('hide');
   if (t === 'st' && !$('sId').value) { $('sId').value = $('fId').value; $('sPhone').value = $('fPhone').value; }
@@ -349,6 +350,8 @@ function check() {
   }).catch(function (x) { idle(); e.textContent = x.message; });
 }
 (function () {
+  /* bl6.7: ใบสมัครใช้หน้า apply/ (แบบเดียวกับใบสมัคร A4) หน้านี้เหลือเฉพาะตรวจสถานะ */
+  if (!/[?&]p=status/.test(location.search)) { var jj = (location.search.match(/[?&]job=([^&]+)/) || [])[1]; location.replace('../apply/' + (jj ? '?job=' + jj : '')); return; }
   drawDocs();
   if (!loadDraft()) { drawGrid('edu'); drawGrid('exp'); }
   syncJob(); syncAge();
