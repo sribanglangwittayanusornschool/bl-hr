@@ -1,5 +1,5 @@
 /* เก็บหน้าแอปและตัวจดจำใบหน้าไว้ในเครื่อง — เปิดเร็ว ไม่ต้องโหลด 6 MB ซ้ำ */
-var V = 'blhr-v17';
+var V = 'blhr-v18';
 var CORE = ['./', 'index.html', 'live.js?v=11', 'config.js?v=12', 'admin.js?v=16', 'manifest.webmanifest?v=6', 'icons/icon-192.png?v=6', 'icons/logo.png', 'vendor/face-api.js',
   'models/tiny_face_detector_model-weights_manifest.json', 'models/tiny_face_detector_model.bin',
   'models/face_landmark_68_tiny_model-weights_manifest.json', 'models/face_landmark_68_tiny_model.bin',
@@ -14,7 +14,7 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('fetch', function (e) {
   var req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
-  var heavy = /\/(vendor|models|icons)\//.test(url.pathname);
+  var heavy = /\/(vendor|models|icons|fonts)\//.test(url.pathname);
   if (heavy) {   // ไฟล์ใหญ่ ไม่ค่อยเปลี่ยน: ใช้ของในเครื่องก่อน
     e.respondWith(caches.match(req).then(function (hit) {
       return hit || fetch(req).then(function (res) { var cp = res.clone(); caches.open(V).then(function (c) { c.put(req, cp); }); return res; });
