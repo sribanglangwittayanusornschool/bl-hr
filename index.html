@@ -1082,7 +1082,7 @@ function sendIssue() {
   busy('กำลังส่ง…'); api('issueReport', { text: t }).then(function () { closeModal(); toast('ส่งแล้ว ขอบคุณครับ'); }).catch(fail);
 }
 /* ---------- อัปเดตอัตโนมัติ ---------- */
-var FE_VERSION = 'bl6.8.2';
+var FE_VERSION = 'bl6.8.3';
 function checkUpdate() {
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
     if (v && v.version && v.version !== FE_VERSION && store('blhr_upd') !== v.version) {

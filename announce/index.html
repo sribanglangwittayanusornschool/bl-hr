@@ -3,64 +3,79 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ประกาศรายชื่อผู้สมัครงาน หจก. บี.แอล. เอ็นจิเนียร์</title>
+<title>ประกาศรายชื่อ หจก. บี.แอล. เอ็นจิเนียร์</title>
 <style>
 @font-face{font-family:'TH SarabunPSK';font-weight:400;src:local('TH SarabunPSK'),url(../fonts/thsarabunpsk-400.ttf) format('truetype');font-display:block}
 @font-face{font-family:'TH SarabunPSK';font-weight:700;src:local('TH SarabunPSK Bold'),url(../fonts/thsarabunpsk-700.ttf) format('truetype');font-display:block}
-/* แบบหนังสือราชการ: ขอบบน 2.5 ซม. ซ้าย 3 ซม. ขวา 2 ซม. ล่าง 2 ซม. · TH SarabunPSK 16 pt ทั้งหน้า */
-@page{size:A4;margin:25mm 20mm 20mm 30mm;@bottom-center{content:"- " counter(page) " -";font-family:'TH SarabunPSK';font-size:16pt}}
+/* แบบหนังสือราชการ: ขอบบน 2.5 ซม. ซ้าย 3 ซม. ขวา 2 ซม. ล่าง 2 ซม. · TH SarabunPSK 16 pt ทั้งหน้า
+   ขอบกระดาษของเบราว์เซอร์ = 0 (ไม่มีลิงก์ วันที่ ชื่อหน้า พิมพ์ติดมา) · แบ่งหน้าเองให้แต่ละหน้ามีข้อมูลใกล้เคียงกัน */
+@page{size:A4;margin:0}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{margin:0;padding:0}
 body{font-family:'TH SarabunPSK',sans-serif;font-size:16pt;line-height:1.3;color:#000;background:#d9dde3;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.sheet{width:210mm;min-height:297mm;margin:12px auto;padding:25mm 20mm 20mm 30mm;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);zoom:var(--z,1)}
+.pg{width:210mm;height:296.8mm;margin:12px auto;padding:25mm 20mm 20mm 30mm;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);position:relative;zoom:var(--z,1);overflow:visible}
+.pg.land{width:297mm;height:209.8mm;padding:20mm 15mm 15mm 20mm}
+.pg .pn{position:absolute;left:0;right:0;bottom:9mm;text-align:center;font-size:16pt;line-height:1}
+.pg.land .pn{bottom:6mm}
+.pg.ms{position:absolute;left:-4000px;top:0;height:auto;visibility:hidden;zoom:1!important;margin:0;box-shadow:none}
+.bk{display:flow-root}
 .hd{text-align:center}
 .hd img{width:30mm;height:30mm;display:block;margin:0 auto 3mm}
 .hd div{font-size:16pt}
 .hd .b{font-weight:700}
 .hd .ln{width:45mm;border-top:1px solid #000;margin:3mm auto 4mm}
 p.in{text-indent:25mm;text-align:justify;text-justify:inter-character;margin:0 0 3mm}
-h3{font-size:16pt;font-weight:700;margin:3mm 0 1mm;padding-top:1mm;line-height:1.4;text-align:left;break-after:avoid;page-break-after:avoid}
-h4{font-size:16pt;font-weight:700;margin:2mm 0 1mm;padding-top:1mm;line-height:1.4;break-after:avoid;page-break-after:avoid}
+h3{font-size:16pt;font-weight:700;margin:3mm 0 1mm;padding-top:1mm;line-height:1.4;text-align:left}
+h4{font-size:16pt;font-weight:700;margin:2mm 0 1mm;padding-top:1mm;line-height:1.4}
 table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:16pt;margin-bottom:2mm}
 col.no{width:13%} col.nm{width:43.5%} col.ps{width:43.5%}
 th,td{border:0;border-right:0.75pt solid #000;border-bottom:0.75pt solid #000;padding:1.4mm 2mm 0.5mm;vertical-align:middle;line-height:1.3;overflow-wrap:anywhere}
 th{background:#e8f1ec;font-weight:700;text-align:center;border-top:0.75pt solid #000}
 th:first-child,td:first-child{border-left:0.75pt solid #000}
-
-thead{display:table-header-group}
-tr{page-break-inside:avoid;break-inside:avoid}
 td.c{text-align:center}
-.sig{margin:10mm 0 0 38%;text-align:center;page-break-inside:avoid;break-inside:avoid;white-space:nowrap}
+.sig{margin:10mm 0 0 38%;text-align:center;white-space:nowrap}
 .sig div{margin-top:1mm}
-.end{break-inside:avoid;page-break-inside:avoid;padding-top:2mm}
-.empty{color:#a4161a;text-align:center;margin-top:30mm}
+.end{padding-top:2mm}
 /* บัญชีรายชื่อ (A4 แนวนอน) */
-body.land .sheet{width:297mm;min-height:210mm;padding:20mm 15mm 15mm 20mm}
-body.land table.lst th,body.land table.lst td{padding:1.4mm 1.5mm 0.5mm;overflow-wrap:normal;word-break:normal}
-body.land table.lst td{height:12mm}
-.sigR{margin:8mm 0 0 62%;text-align:center;break-inside:avoid;page-break-inside:avoid;white-space:nowrap}
-@media screen and (max-width:830px){.sheet{margin:6px auto}}
-@media print{body{background:#fff}.sheet{margin:0;padding:0;box-shadow:none;width:160mm;min-height:0;zoom:1!important}body.land .sheet{width:262mm;padding:0;min-height:0}}
+table.lst th,table.lst td{padding:1.4mm 1.5mm 0.5mm;overflow-wrap:normal;word-break:normal}
+table.lst td{height:12mm}
+.sigR{margin:8mm 0 0 62%;text-align:center;white-space:nowrap}
+.empty{color:#a4161a;text-align:center;margin-top:30mm}
+@media screen and (max-width:830px){.pg{margin:6px auto}}
+@media print{
+  body{background:#fff}
+  .pg{margin:0;box-shadow:none;zoom:1!important;overflow:hidden;break-after:page;page-break-after:always}
+  .pg:last-of-type{break-after:auto;page-break-after:auto}
+  .pg.ms{display:none}
+}
 </style>
 </head>
 <body>
-<div class="sheet" id="sheet"><div class="empty">ยังไม่มีข้อมูล — เปิดหน้านี้จากเมนู “ประกาศรายชื่อ” ในระบบ HR</div></div>
+<div id="sheet"><div class="pg"><div class="empty">ยังไม่มีข้อมูล — เปิดหน้านี้จากเมนู “ประกาศรายชื่อ” ในระบบ HR</div></div></div>
 <script>
 (function () {
-  function fit() { var w = window.innerWidth, pw = document.body.classList.contains('land') ? 1123 : 794; document.documentElement.style.setProperty('--z', w < pw + 36 ? Math.max(0.25, (w - 12) / pw) : 1); }
+  var LAND = false;
+  function fit() { var w = window.innerWidth, pw = LAND ? 1123 : 794; document.documentElement.style.setProperty('--z', w < pw + 36 ? Math.max(0.25, (w - 12) / pw) : 1); }
   fit(); window.addEventListener('resize', fit);
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var TM = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
   function thaiFormal(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? (+m[3]) + ' ' + TM[+m[2] - 1] + ' พ.ศ. ' + (+m[1] + 543) : ''; }
-  /* d = { year, date, site, signer, signerTitle, note, groups: [{ title, quota, main, reserve, rows: [{ name, pos }] }] } — reserve = รายชื่อสำรอง (ไม่ส่งมา: เกินจำนวนอัตรา) */
-  function table(rows, start) {
-    return '<table><colgroup><col class="no"><col class="nm"><col class="ps"></colgroup><thead><tr><th>ลำดับ</th><th>ชื่อ – สกุล</th><th>ตำแหน่งที่สมัคร</th></tr></thead><tbody>' +
-      rows.map(function (r, i) { return '<tr><td class="c">' + (start + i) + '</td><td>' + esc(r.name) + '</td><td>' + esc(r.pos || '-') + '</td></tr>'; }).join('') + '</tbody></table>';
-  }
   var TS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
   function thaiShort(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? (+m[3]) + ' ' + TS[+m[2] - 1] + ' ' + (+m[1] + 543) : (iso || '-'); }
   var CO = 'ห้างหุ้นส่วนจำกัด บี.แอล.เอ็นจิเนียร์';
+  var MM = 96 / 25.4;
+
+  /* ---------- เนื้อหาเป็นก้อน ๆ: H = ก้อนข้อความ (keep = ไม่แยกจากก้อนถัดไป) · R = แถวตาราง ---------- */
+  function Doc() { this.blocks = []; this.tables = []; }
+  Doc.prototype.h = function (html, keep) { this.blocks.push({ k: 'h', html: html, keep: !!keep }); return this; };
+  Doc.prototype.table = function (cls, head, rows) {
+    var t = this.tables.push({ cls: cls || '', head: head }) - 1, self = this;
+    rows.forEach(function (r) { self.blocks.push({ k: 'r', t: t, html: r }); });
+    return this;
+  };
+  var HEAD3 = function (last) { return '<colgroup><col class="no"><col class="nm"><col class="ps"></colgroup><thead><tr><th>ลำดับ</th><th>ชื่อ – สกุล</th><th>' + last + '</th></tr></thead>'; };
+  function row3(n, r) { return '<tr><td class="c">' + n + '</td><td>' + esc(r.name) + '</td><td>' + esc(r.pos || '-') + '</td></tr>'; }
   function head(subject, site) {
     return '<div class="hd"><img src="../icons/logo.png" alt="ตรา หจก. บี.แอล. เอ็นจิเนียร์"><div class="b">ประกาศ' + CO + '</div>' +
       '<div class="b">เรื่อง  ' + esc(subject) + '</div><div>งานจ้างเหมาบริการ การไฟฟ้าฝ่ายผลิตแห่งประเทศไทย ' + esc(site) + '</div><div class="ln"></div></div>';
@@ -69,69 +84,148 @@ body.land table.lst td{height:12mm}
     return '<div class="sig"><div>ประกาศ ณ วันที่  ' + esc(thaiFormal(d.date)) + '</div><div style="margin-top:12mm">(ลงชื่อ) ..................................................</div>' +
       '<div>(' + esc(d.signer || '..................................................') + ')</div><div>' + esc(d.signerTitle || '') + '</div><div>' + CO + '</div></div>';
   }
-  function setLand(on) {
-    document.body.classList.toggle('land', !!on);
-    var st = document.getElementById('pgLand');
-    if (on && !st) { st = document.createElement('style'); st.id = 'pgLand'; st.textContent = "@page{size:A4 landscape;margin:20mm 15mm 15mm 20mm;@bottom-center{content:'- ' counter(page) ' -';font-family:'TH SarabunPSK';font-size:16pt}}"; document.head.appendChild(st); }
-    if (!on && st) st.remove();
-    fit();
-  }
-  /* ประกาศผลการคัดเลือก: d.kind='result' · groups: [{ title, quota, rows: [{ name, pos }] }] */
-  function fillResult(d) {
-    var total = 0, gi = 0; d.groups.forEach(function (g) { total += g.rows.length; });
-    var h = head('ประกาศรายชื่อผู้ผ่านการคัดเลือกเป็นพนักงาน ประจำปี ' + d.year, d.site);
-    h += '<p class="in">ตามที่ ' + CO + ' ได้รับสมัครและคัดเลือกบุคคลเพื่อปฏิบัติงานตามสัญญาจ้างเหมาบริการกับการไฟฟ้าฝ่ายผลิตแห่งประเทศไทย (กฟผ.) ' + esc(d.site) +
-      ' ประจำปี ' + esc(d.year) + ' นั้น บัดนี้ การคัดเลือกได้ดำเนินการเสร็จสิ้นแล้ว จึงขอประกาศรายชื่อผู้ผ่านการคัดเลือก จำนวน ' + total + ' คน ดังต่อไปนี้</p>';
-    d.groups.forEach(function (g) {
-      if (!g.rows.length) return; gi++;
-      h += '<h3>' + gi + '. ' + esc(g.title) + (g.quota ? ' ' + g.quota + ' อัตรา' : '') + '  จำนวน ' + g.rows.length + ' คน</h3>' +
-        '<table><colgroup><col class="no"><col class="nm"><col class="ps"></colgroup><thead><tr><th>ลำดับ</th><th>ชื่อ – สกุล</th><th>ตำแหน่ง</th></tr></thead><tbody>' +
-        g.rows.map(function (r, i) { return '<tr><td class="c">' + (i + 1) + '</td><td>' + esc(r.name) + '</td><td>' + esc(r.pos || '-') + '</td></tr>'; }).join('') + '</tbody></table>';
-    });
-    if (d.note) h += '<p class="in">' + esc(d.note) + '</p>';
-    h += '<p class="in">ทั้งนี้ ผู้ผ่านการคัดเลือกจะได้รับการจ้างตามสัญญาจ้าง ระยะเวลาตั้งแต่วันที่ ' + esc(d.period) + ' โดยต้องมีคุณสมบัติครบถ้วนตามเงื่อนไขการจ้างของ กฟผ. ' +
-      'และผ่านการตรวจประวัติอาชญากรรมและการตรวจสารเสพติด หากภายหลังปรากฏว่าผู้ใดขาดคุณสมบัติ ' + CO + ' ขอสงวนสิทธิ์ยกเลิกการจ้างผู้นั้น</p>';
-    h += '<div class="end"><p class="in">จึงประกาศมาให้ทราบโดยทั่วกัน</p>' + sign(d) + '</div>';
-    document.getElementById('sheet').innerHTML = h;
-    document.title = 'ประกาศผลการคัดเลือก ประจำปี ' + d.year;
-  }
-  /* บัญชีรายชื่อ (A4 แนวนอน): d.kind='list' · rows: [{ id, name, job, pos, unit, edu, start }] */
-  function fillRoster(d) {
-    var by = {}, jobs = []; d.rows.forEach(function (r) { if (!by[r.job]) { by[r.job] = 0; jobs.push(r.job); } by[r.job]++; });
-    var h = '<div class="hd"><div class="b">' + CO + '</div><div class="b">บัญชีรายชื่อพนักงานที่ผ่านการคัดเลือก ประจำปี ' + esc(d.year) + '</div>' +
-      '<div>งานจ้างเหมาบริการ กฟผ. ' + esc(d.site) + '  ข้อมูล ณ วันที่ ' + esc(thaiFormal(d.date)) + '  รวม ' + d.rows.length + ' คน (' +
-      jobs.map(function (j) { return esc(j) + ' ' + by[j] + ' คน'; }).join(' · ') + ')</div><div class="ln"></div></div>';
-    h += '<table class="lst"><colgroup><col style="width:6%"><col style="width:6%"><col style="width:20%"><col style="width:8%"><col style="width:15%"><col style="width:16%"><col style="width:10%"><col style="width:9%"><col style="width:10%"></colgroup>' +
-      '<thead><tr><th>ลำดับ</th><th>รหัส</th><th>ชื่อ – สกุล</th><th>งาน</th><th>ตำแหน่ง</th><th>หน่วยงาน</th><th>วุฒิ</th><th>วันเริ่มงาน</th><th>ลงชื่อรับทราบ</th></tr></thead><tbody>' +
-      d.rows.map(function (r, i) {
-        return '<tr><td class="c">' + (i + 1) + '</td><td class="c">' + esc(r.id) + '</td><td>' + esc(r.name) + '</td><td class="c">' + esc(r.job) + '</td><td>' + esc(r.pos || '-') +
-          '</td><td>' + esc(r.unit || '-') + '</td><td class="c">' + esc(r.edu || '-') + '</td><td class="c">' + esc(r.start ? thaiShort(r.start) : '-') + '</td><td></td></tr>';
-      }).join('') + '</tbody></table>';
-    h += '<div class="sigR"><div>รับรองว่าถูกต้อง</div><div style="margin-top:10mm">(ลงชื่อ) ..................................................</div>' +
-      '<div>(' + esc(d.signer || '..................................................') + ')</div><div>' + esc(d.signerTitle || '') + '</div></div>';
-    document.getElementById('sheet').innerHTML = h;
-    document.title = 'บัญชีรายชื่อผู้ผ่านการคัดเลือก ประจำปี ' + d.year;
-  }
-  window.fillList = function (d) {
-    setLand(d && d.kind === 'list');
-    if (d && d.kind === 'result') return fillResult(d);
-    if (d && d.kind === 'list') return fillRoster(d);
-    var total = 0, gi = 0; d.groups.forEach(function (g) { total += g.rows.length; });
-    var h = head('ประกาศรายชื่อผู้สมัครงาน ประจำปี ' + d.year, d.site);
-    h += '<p class="in">ตามที่ ห้างหุ้นส่วนจำกัด บี.แอล.เอ็นจิเนียร์ ได้เปิดรับสมัครบุคคลเพื่อปฏิบัติงานตามสัญญาจ้างเหมาบริการกับการไฟฟ้าฝ่ายผลิตแห่งประเทศไทย (กฟผ.) ' + esc(d.site) +
-      ' ประจำปี ' + esc(d.year) + ' นั้น บัดนี้ ห้างฯ ขอประกาศรายชื่อผู้สมัครทั้งหมด จำนวน ' + total + ' คน ดังต่อไปนี้</p>';
+  function endBlock(d) { return '<div class="end"><p class="in">จึงประกาศมาให้ทราบโดยทั่วกัน</p>' + sign(d) + '</div>'; }
+
+  /* ประกาศรายชื่อผู้สมัคร: groups: [{ title, quota, main, reserve, rows: [{ name, pos }] }] */
+  function docApplicants(d) {
+    var total = 0, gi = 0, D = new Doc(); d.groups.forEach(function (g) { total += g.rows.length; });
+    D.h(head('ประกาศรายชื่อผู้สมัครงาน ประจำปี ' + d.year, d.site), true);
+    D.h('<p class="in">ตามที่ ' + CO + ' ได้เปิดรับสมัครบุคคลเพื่อปฏิบัติงานตามสัญญาจ้างเหมาบริการกับการไฟฟ้าฝ่ายผลิตแห่งประเทศไทย (กฟผ.) ' + esc(d.site) +
+      ' ประจำปี ' + esc(d.year) + ' นั้น บัดนี้ ห้างฯ ขอประกาศรายชื่อผู้สมัครทั้งหมด จำนวน ' + total + ' คน ดังต่อไปนี้</p>');
     d.groups.forEach(function (g) {
       if (!g.rows.length) return; gi++;
       var q = g.quota && g.rows.length > g.quota ? g.quota : g.rows.length;
       var main = g.main || g.rows.slice(0, q), res = g.reserve || g.rows.slice(q);
-      h += '<h3>' + gi + '. ' + esc(g.title) + (g.quota ? ' ' + g.quota + ' อัตรา' : '') + '  จำนวน ' + (main.length + res.length) + ' คน</h3>' + (main.length ? table(main, 1) : '');
-      if (res.length) h += '<h4>รายชื่อสำรอง (ลำดับที่ ' + (main.length + 1) + ' เป็นต้นไป)  จำนวน ' + res.length + ' คน</h4>' + table(res, main.length + 1);
+      D.h('<h3>' + gi + '. ' + esc(g.title) + (g.quota ? ' ' + g.quota + ' อัตรา' : '') + '  จำนวน ' + (main.length + res.length) + ' คน</h3>', true);
+      if (main.length) D.table('', HEAD3('ตำแหน่งที่สมัคร'), main.map(function (r, i) { return row3(i + 1, r); }));
+      if (res.length) {
+        D.h('<h4>รายชื่อสำรอง (ลำดับที่ ' + (main.length + 1) + ' เป็นต้นไป)  จำนวน ' + res.length + ' คน</h4>', true);
+        D.table('', HEAD3('ตำแหน่งที่สมัคร'), res.map(function (r, i) { return row3(main.length + i + 1, r); }));
+      }
     });
-    if (d.note) h += '<p class="in">' + esc(d.note) + '</p>';
-    h += '<div class="end"><p class="in">จึงประกาศมาให้ทราบโดยทั่วกัน</p>';
-    h += sign(d) + '</div>';
-    document.getElementById('sheet').innerHTML = h;
-    document.title = 'ประกาศรายชื่อผู้สมัครงาน ประจำปี ' + d.year;
+    if (d.note) D.h('<p class="in">' + esc(d.note) + '</p>');
+    D.h(endBlock(d));
+    D.title = 'ประกาศรายชื่อผู้สมัครงาน ประจำปี ' + d.year;
+    return D;
+  }
+  /* ประกาศผลการคัดเลือก: kind='result' · groups: [{ title, quota, rows: [{ name, pos }] }] */
+  function docResult(d) {
+    var total = 0, gi = 0, D = new Doc(); d.groups.forEach(function (g) { total += g.rows.length; });
+    D.h(head('ประกาศรายชื่อผู้ผ่านการคัดเลือกเป็นพนักงาน ประจำปี ' + d.year, d.site), true);
+    D.h('<p class="in">ตามที่ ' + CO + ' ได้รับสมัครและคัดเลือกบุคคลเพื่อปฏิบัติงานตามสัญญาจ้างเหมาบริการกับการไฟฟ้าฝ่ายผลิตแห่งประเทศไทย (กฟผ.) ' + esc(d.site) +
+      ' ประจำปี ' + esc(d.year) + ' นั้น บัดนี้ การคัดเลือกได้ดำเนินการเสร็จสิ้นแล้ว จึงขอประกาศรายชื่อผู้ผ่านการคัดเลือก จำนวน ' + total + ' คน ดังต่อไปนี้</p>');
+    d.groups.forEach(function (g) {
+      if (!g.rows.length) return; gi++;
+      D.h('<h3>' + gi + '. ' + esc(g.title) + (g.quota ? ' ' + g.quota + ' อัตรา' : '') + '  จำนวน ' + g.rows.length + ' คน</h3>', true);
+      D.table('', HEAD3('ตำแหน่ง'), g.rows.map(function (r, i) { return row3(i + 1, r); }));
+    });
+    if (d.note) D.h('<p class="in">' + esc(d.note) + '</p>');
+    D.h('<p class="in">ทั้งนี้ ผู้ผ่านการคัดเลือกจะได้รับการจ้างตามสัญญาจ้าง ระยะเวลาตั้งแต่วันที่ ' + esc(d.period) + ' โดยต้องมีคุณสมบัติครบถ้วนตามเงื่อนไขการจ้างของ กฟผ. ' +
+      'และผ่านการตรวจประวัติอาชญากรรมและการตรวจสารเสพติด หากภายหลังปรากฏว่าผู้ใดขาดคุณสมบัติ ' + CO + ' ขอสงวนสิทธิ์ยกเลิกการจ้างผู้นั้น</p>');
+    D.h(endBlock(d));
+    D.title = 'ประกาศผลการคัดเลือก ประจำปี ' + d.year;
+    return D;
+  }
+  /* บัญชีรายชื่อ (A4 แนวนอน): kind='list' · rows: [{ id, name, job, pos, unit, edu, start }] */
+  function docRoster(d) {
+    var by = {}, jobs = [], D = new Doc(); D.land = true;
+    d.rows.forEach(function (r) { if (!by[r.job]) { by[r.job] = 0; jobs.push(r.job); } by[r.job]++; });
+    D.h('<div class="hd"><div class="b">' + CO + '</div><div class="b">บัญชีรายชื่อพนักงานที่ผ่านการคัดเลือก ประจำปี ' + esc(d.year) + '</div>' +
+      '<div>งานจ้างเหมาบริการ กฟผ. ' + esc(d.site) + '  ข้อมูล ณ วันที่ ' + esc(thaiFormal(d.date)) + '  รวม ' + d.rows.length + ' คน (' +
+      jobs.map(function (j) { return esc(j) + ' ' + by[j] + ' คน'; }).join(' · ') + ')</div><div class="ln"></div></div>', true);
+    D.table('lst', '<colgroup><col style="width:6%"><col style="width:6%"><col style="width:20%"><col style="width:8%"><col style="width:15%"><col style="width:16%"><col style="width:10%"><col style="width:9%"><col style="width:10%"></colgroup>' +
+      '<thead><tr><th>ลำดับ</th><th>รหัส</th><th>ชื่อ – สกุล</th><th>งาน</th><th>ตำแหน่ง</th><th>หน่วยงาน</th><th>วุฒิ</th><th>วันเริ่มงาน</th><th>ลงชื่อรับทราบ</th></tr></thead>',
+      d.rows.map(function (r, i) {
+        return '<tr><td class="c">' + (i + 1) + '</td><td class="c">' + esc(r.id) + '</td><td>' + esc(r.name) + '</td><td class="c">' + esc(r.job) + '</td><td>' + esc(r.pos || '-') +
+          '</td><td>' + esc(r.unit || '-') + '</td><td class="c">' + esc(r.edu || '-') + '</td><td class="c">' + esc(r.start ? thaiShort(r.start) : '-') + '</td><td></td></tr>';
+      }));
+    D.h('<div class="sigR"><div>รับรองว่าถูกต้อง</div><div style="margin-top:10mm">(ลงชื่อ) ..................................................</div>' +
+      '<div>(' + esc(d.signer || '..................................................') + ')</div><div>' + esc(d.signerTitle || '') + '</div></div>');
+    D.title = 'บัญชีรายชื่อผู้ผ่านการคัดเลือก ประจำปี ' + d.year;
+    return D;
+  }
+
+  /* ---------- วัดความสูงจริงของแต่ละก้อน ---------- */
+  function measure(D) {
+    var ms = document.createElement('div'); ms.className = 'pg ms' + (D.land ? ' land' : ''); document.body.appendChild(ms);
+    var html = '';
+    D.blocks.forEach(function (b, i) { if (b.k === 'h') html += '<div class="bk" data-i="' + i + '">' + b.html + '</div>'; });
+    D.tables.forEach(function (t, ti) {
+      html += '<div class="bk" data-t="' + ti + '"><table class="' + t.cls + '">' + t.head + '<tbody></tbody></table></div>';
+      html += '<div class="bk" data-tr="' + ti + '"><table class="' + t.cls + '">' + t.head + '<tbody>' +
+        D.blocks.filter(function (b) { return b.k === 'r' && b.t === ti; }).map(function (b) { return b.html; }).join('') + '</tbody></table></div>';
+    });
+    ms.innerHTML = html;
+    D.blocks.forEach(function (b, i) { if (b.k === 'h') b.hgt = ms.querySelector('[data-i="' + i + '"]').getBoundingClientRect().height; });
+    D.tables.forEach(function (t, ti) {
+      t.over = ms.querySelector('[data-t="' + ti + '"]').getBoundingClientRect().height;   // หัวตาราง + ระยะใต้ตาราง
+      var trs = ms.querySelectorAll('[data-tr="' + ti + '"] tbody tr'), k = 0;
+      D.blocks.forEach(function (b) { if (b.k === 'r' && b.t === ti) b.hgt = trs[k++].getBoundingClientRect().height; });
+    });
+    ms.remove();
+  }
+  /* ---------- จัดหน้า: ความจุ cap (px) → [[ก้อนในหน้า]] ---------- */
+  function layout(D, cap) {
+    var B = D.blocks, pages = [[]], used = 0;
+    function cur() { return pages[pages.length - 1]; }
+    function startsFrag(i) { var p = cur(), last = p[p.length - 1]; return !(last && last.k === 'r' && last.t === B[i].t && last.i === i - 1); }
+    function need(i, fresh) {   // ความสูงที่ต้องใช้ถ้าวางก้อน i (fresh = ขึ้นหน้าใหม่)
+      var b = B[i]; if (!b) return 0;
+      return b.k === 'r' ? b.hgt + (fresh || startsFrag(i) ? D.tables[b.t].over : 0) : b.hgt;
+    }
+    for (var i = 0; i < B.length; i++) {
+      var b = B[i], n = need(i), chain = n, j = i;
+      while (B[j] && B[j].keep && B[j + 1]) { j++; chain += B[j].k === 'r' ? B[j].hgt + D.tables[B[j].t].over : B[j].hgt; }   // หัวข้อต้องอยู่กับก้อนถัดไป
+      if (j > i && B[j].k === 'r' && B[j + 1] && B[j + 1].k === 'r' && B[j + 1].t === B[j].t) chain += B[j + 1].hgt;   // หัวข้อพร้อมอย่างน้อย 2 แถว
+      if (cur().length && used + chain > cap) { pages.push([]); used = 0; n = need(i, true); }
+      cur().push({ k: b.k, t: b.t, i: i }); used += n;
+    }
+    return pages;
+  }
+  function balanced(D, cap) {
+    var p = layout(D, cap), n = p.length; if (n <= 1) return p;
+    var lo = cap / n * 0.9, hi = cap;
+    for (var k = 0; k < 24; k++) { var mid = (lo + hi) / 2; if (layout(D, mid).length <= n) hi = mid; else lo = mid; }
+    return layout(D, hi);
+  }
+  function render(D, pages) {
+    var B = D.blocks, out = '';
+    pages.forEach(function (p, pi) {
+      var h = '', k = 0;
+      while (k < p.length) {
+        var it = p[k];
+        if (it.k === 'h') { h += '<div class="bk">' + B[it.i].html + '</div>'; k++; continue; }
+        var t = D.tables[it.t], rows = '';
+        while (k < p.length && p[k].k === 'r' && p[k].t === it.t) { rows += B[p[k].i].html; k++; }
+        h += '<div class="bk"><table class="' + t.cls + '" data-t="' + it.t + '">' + t.head + '<tbody>' + rows + '</tbody></table></div>';
+      }
+      out += '<div class="pg' + (D.land ? ' land' : '') + '">' + h + (pages.length > 1 ? '<div class="pn">- ' + (pi + 1) + ' -</div>' : '') + '</div>';
+    });
+    document.getElementById('sheet').innerHTML = out;
+  }
+  function setLand(on) {
+    LAND = !!on;
+    var st = document.getElementById('pgSize');
+    if (!st) { st = document.createElement('style'); st.id = 'pgSize'; document.head.appendChild(st); }
+    st.textContent = '@page{size:A4' + (LAND ? ' landscape' : '') + ';margin:0}';
+    fit();
+  }
+  function fontsReady() {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    return Promise.all([document.fonts.load("16pt 'TH SarabunPSK'"), document.fonts.load("bold 16pt 'TH SarabunPSK'")]).then(function () { return document.fonts.ready; }).catch(function () { });
+  }
+  var seq = 0;
+  window.fillList = function (d) {
+    var my = ++seq; document.body.removeAttribute('data-ready');
+    var D = d && d.kind === 'result' ? docResult(d) : d && d.kind === 'list' ? docRoster(d) : docApplicants(d);
+    setLand(D.land); document.title = D.title;
+    return fontsReady().then(function () {
+      if (my !== seq) return;
+      measure(D);
+      var capMm = D.land ? 210 - 35 : 297 - 45;
+      render(D, balanced(D, (capMm - 2) * MM));
+      document.body.setAttribute('data-ready', '1');
+    });
   };
   try { var raw = localStorage.getItem('blhr_announce_fill'); if (raw) { localStorage.removeItem('blhr_announce_fill'); var o = JSON.parse(raw); if (o && o.d && Date.now() - o.t < 15 * 60 * 1000) window.fillList(o.d); } } catch (e) { }
 })();
