@@ -3,229 +3,350 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ประกาศรายชื่อ หจก. บี.แอล. เอ็นจิเนียร์</title>
+<title>ประกาศ หจก. บี.แอล. เอ็นจิเนียร์</title>
 <style>
 @font-face{font-family:'TH SarabunPSK';font-weight:400;src:local('TH SarabunPSK'),url(../fonts/thsarabunpsk-400.ttf) format('truetype');font-display:block}
 @font-face{font-family:'TH SarabunPSK';font-weight:700;src:local('TH SarabunPSK Bold'),url(../fonts/thsarabunpsk-700.ttf) format('truetype');font-display:block}
-/* แบบหนังสือราชการ: ขอบบน 2.5 ซม. ซ้าย 3 ซม. ขวา 2 ซม. ล่าง 2 ซม. · TH SarabunPSK 16 pt ทั้งหน้า
-   ขอบกระดาษของเบราว์เซอร์ = 0 (ไม่มีลิงก์ วันที่ ชื่อหน้า พิมพ์ติดมา) · แบ่งหน้าเองให้แต่ละหน้ามีข้อมูลใกล้เคียงกัน */
-@page{size:A4;margin:0}
+/* ประกาศ / บัญชีรายชื่อ — วาดเป็นหน้ากระดาษเองแล้วออกเป็นไฟล์ PDF จริง
+   (ไม่ผ่านการพิมพ์ของเบราว์เซอร์ จึงไม่มีลิงก์ วันที่ ชื่อหน้า ติดมา และขอบกระดาษตรงทุกเครื่อง)
+   TH SarabunPSK 16 pt · ขอบกระดาษ 2.54 ซม. ทุกด้าน · ย่อหน้าจัดเต็มบรรทัดแบบไทย · ตารางเต็มแนวขอบ */
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-html,body{margin:0;padding:0}
-body{font-family:'TH SarabunPSK',sans-serif;font-size:16pt;line-height:1.3;color:#000;background:#d9dde3;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.pg{width:210mm;height:296.8mm;margin:12px auto;padding:25mm 20mm 20mm 30mm;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);position:relative;zoom:var(--z,1);overflow:visible}
-.pg.land{width:297mm;height:209.8mm;padding:20mm 15mm 15mm 20mm}
-.pg .pn{position:absolute;left:0;right:0;bottom:9mm;text-align:center;font-size:16pt;line-height:1}
-.pg.land .pn{bottom:6mm}
-.pg.ms{position:absolute;left:-4000px;top:0;height:auto;visibility:hidden;zoom:1!important;margin:0;box-shadow:none}
-.bk{display:flow-root}
-.hd{text-align:center}
-.hd img{width:30mm;height:30mm;display:block;margin:0 auto 3mm}
-.hd div{font-size:16pt}
-.hd .b{font-weight:700}
-.hd .ln{width:45mm;border-top:1px solid #000;margin:3mm auto 4mm}
-p.in{text-indent:25mm;text-align:justify;text-justify:inter-character;margin:0 0 3mm}
-h3{font-size:16pt;font-weight:700;margin:3mm 0 1mm;padding-top:1mm;line-height:1.4;text-align:left}
-h4{font-size:16pt;font-weight:700;margin:2mm 0 1mm;padding-top:1mm;line-height:1.4}
-table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:16pt;margin-bottom:2mm}
-col.no{width:13%} col.nm{width:43.5%} col.ps{width:43.5%}
-th,td{border:0;border-right:0.75pt solid #000;border-bottom:0.75pt solid #000;padding:1.4mm 2mm 0.5mm;vertical-align:middle;line-height:1.3;overflow-wrap:anywhere}
-th{background:#e8f1ec;font-weight:700;text-align:center;border-top:0.75pt solid #000}
-th:first-child,td:first-child{border-left:0.75pt solid #000}
-td.c{text-align:center}
-.sig{margin:10mm 0 0 38%;text-align:center;white-space:nowrap}
-.sig div{margin-top:1mm}
-.end{padding-top:2mm}
-/* บัญชีรายชื่อ (A4 แนวนอน) */
-table.lst th,table.lst td{padding:1.4mm 1.5mm 0.5mm;overflow-wrap:normal;word-break:normal}
-table.lst td{height:12mm}
-.sigR{margin:8mm 0 0 62%;text-align:center;white-space:nowrap}
-.empty{color:#a4161a;text-align:center;margin-top:30mm}
-@media screen and (max-width:830px){.pg{margin:6px auto}}
-@media print{
-  body{background:#fff}
-  .pg{margin:0;box-shadow:none;zoom:1!important;overflow:hidden;break-after:page;page-break-after:always}
-  .pg:last-of-type{break-after:auto;page-break-after:auto}
-  .pg.ms{display:none}
-}
+body{margin:0;font-family:'TH SarabunPSK',sans-serif;font-size:16pt;color:#000;background:#d9dde3}
+.bar{position:sticky;top:0;z-index:2;display:flex;gap:8px;justify-content:center;align-items:center;padding:8px;background:#1f2937;color:#fff;font-size:18px}
+.bar button{font:inherit;font-size:20px;font-weight:700;padding:6px 18px;border-radius:10px;border:0;background:#0f5132;color:#fff}
+.bar button:disabled{opacity:.6}
+body.embed .bar{display:none}
+#sheet{padding:4px 0 24px}
+.pg{position:relative;margin:10px auto;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);width:min(210mm,calc(100vw - 12px))}
+.pg.land{width:min(297mm,calc(100vw - 12px))}
+.pg canvas{display:block;width:100%;height:auto}
+.sr{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:pre-wrap;font-family:'TH SarabunPSK',sans-serif;font-size:16pt}
+.empty{color:#a4161a;text-align:center;padding:30mm 10mm;font-size:16pt}
+@page{size:A4;margin:0}
+@media print{body{background:#fff}.bar{display:none}#sheet{padding:0}.pg{margin:0;box-shadow:none;width:210mm;break-after:page;page-break-after:always}.pg.land{width:297mm}.pg:last-of-type{break-after:auto;page-break-after:auto}}
 </style>
 </head>
 <body>
+<div class="bar"><button id="pdfBtn" disabled>📄 บันทึก / แชร์ PDF</button><span id="pdfMsg"></span></div>
 <div id="sheet"><div class="pg"><div class="empty">ยังไม่มีข้อมูล — เปิดหน้านี้จากเมนู “ประกาศรายชื่อ” ในระบบ HR</div></div></div>
 <script>
 (function () {
-  var LAND = false;
-  function fit() { var w = window.innerWidth, pw = LAND ? 1123 : 794; document.documentElement.style.setProperty('--z', w < pw + 36 ? Math.max(0.25, (w - 12) / pw) : 1); }
-  fit(); window.addEventListener('resize', fit);
+  if (/(^|[?&])embed=1(&|$)/.test(location.search)) document.body.classList.add('embed');
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var TM = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
   function thaiFormal(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? (+m[3]) + ' ' + TM[+m[2] - 1] + ' พ.ศ. ' + (+m[1] + 543) : ''; }
   var TS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
   function thaiShort(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? (+m[3]) + ' ' + TS[+m[2] - 1] + ' ' + (+m[1] + 543) : (iso || '-'); }
   var CO = 'ห้างหุ้นส่วนจำกัด บี.แอล.เอ็นจิเนียร์';
-  var MM = 96 / 25.4;
 
-  /* ---------- เนื้อหาเป็นก้อน ๆ: H = ก้อนข้อความ (keep = ไม่แยกจากก้อนถัดไป) · R = แถวตาราง ---------- */
+  /* ---------- หน่วยเป็น pt (1/72 นิ้ว) ---------- */
+  var MM = 72 / 25.4, MARGIN = 72;          // 2.54 ซม. ทุกด้าน
+  var A4W = 595.28, A4H = 841.89;
+  var FS = 16, LH = FS * 1.3, FAM = "'TH SarabunPSK'";
+  var INDENT = 25 * MM;                       // ย่อหน้า 2.5 ซม.
+  var PW, PH, CW, CH;                         // ขนาดหน้าและพื้นที่เนื้อหาของเอกสารที่กำลังทำ
+  function setPage(land) { PW = land ? A4H : A4W; PH = land ? A4W : A4H; CW = PW - 2 * MARGIN; CH = PH - 2 * MARGIN; }
+  var mc = document.createElement('canvas').getContext('2d');
+  function fnt(b) { return (b ? 'bold ' : '') + FS + 'px ' + FAM; }
+  var ASC = FS * 0.85, DSC = FS * 0.447;
+  function metrics() { mc.font = fnt(false); var m = mc.measureText('กขคฎฐ'); if (m.fontBoundingBoxAscent > 0) { ASC = m.fontBoundingBoxAscent; DSC = m.fontBoundingBoxDescent; } }
+  function baseY(top) { return top + (LH - (ASC + DSC)) / 2 + ASC; }
+  var WSEG = window.Intl && Intl.Segmenter ? new Intl.Segmenter('th', { granularity: 'word' }) : null;
+  var GSEG = window.Intl && Intl.Segmenter ? new Intl.Segmenter('th', { granularity: 'grapheme' }) : null;
+  function words(s) { if (WSEG) return Array.from(WSEG.segment(s), function (x) { return x.segment; }); return s.split(/(\s+)/).filter(Boolean); }
+  function graphemes(s) {
+    if (GSEG) return Array.from(GSEG.segment(s), function (x) { return x.segment; });
+    var out = []; Array.from(s).forEach(function (ch) { if (out.length && /[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/.test(ch)) out[out.length - 1] += ch; else out.push(ch); }); return out;
+  }
+  /* ตัดบรรทัดตามคำ (ภาษาไทยใช้ตัวตัดคำของเครื่อง) */
+  function wrap(text, width, bold, indent) {
+    mc.font = fnt(bold); indent = indent || 0;
+    var toks = [];
+    words(String(text == null ? '' : text)).forEach(function (t) {
+      var w = mc.measureText(t).width, sp = /^\s+$/.test(t);
+      if (!sp && w > width - indent) graphemes(t).forEach(function (g) { toks.push({ t: g, w: mc.measureText(g).width, sp: false }); });
+      else toks.push({ t: t, w: w, sp: sp });
+    });
+    var lines = [], cur = [], cw = 0, avail = width - indent;
+    function flush(last) {
+      while (cur.length && cur[cur.length - 1].sp) cw -= cur.pop().w;
+      lines.push({ segs: cur, w: cw, last: last, ind: lines.length ? 0 : indent }); cur = []; cw = 0; avail = width;
+    }
+    toks.forEach(function (k) {
+      if (k.sp && !cur.length) return;
+      if (cw + k.w > avail && cur.length) { flush(false); if (k.sp) return; }
+      cur.push(k); cw += k.w;
+    });
+    if (cur.length || !lines.length) flush(true); else lines[lines.length - 1].last = true;
+    return lines;
+  }
+  /* วาดบรรทัด: justify = กระจายช่องว่างระหว่างคำให้เต็มบรรทัด (ยกเว้นบรรทัดสุดท้าย) */
+  function drawLines(ctx, lines, x, y, width, align, bold) {
+    ctx.font = fnt(bold); ctx.fillStyle = '#000'; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+    lines.forEach(function (L, i) {
+      var by = baseY(y + i * LH), lx = x + L.ind, avail = width - L.ind, gaps = L.segs.length - 1, extra = 0;
+      if (align === 'center') lx = x + (width - L.w) / 2;
+      else if (align === 'right') lx = x + width - L.w;
+      else if (align === 'justify' && !L.last && gaps > 0) extra = Math.min((avail - L.w) / gaps, FS);
+      if (extra <= 0) { ctx.fillText(L.segs.map(function (s) { return s.t; }).join(''), lx, by); return; }
+      var cx = lx; L.segs.forEach(function (s) { ctx.fillText(s.t, cx, by); cx += s.w + extra; });
+    });
+  }
+  function hline(ctx, x1, x2, y, w) { ctx.fillStyle = '#000'; ctx.fillRect(x1, y - (w || 0.75) / 2, x2 - x1, w || 0.75); }
+  function vline(ctx, x, y1, y2, w) { ctx.fillStyle = '#000'; ctx.fillRect(x - (w || 0.75) / 2, y1, w || 0.75, y2 - y1); }
+
+  /* ---------- ก้อนเนื้อหา ---------- */
+  var LOGO = new Image(); var logoOk = new Promise(function (res) { LOGO.onload = res; LOGO.onerror = res; }); LOGO.src = '../icons/logo600.png';
+  function Para(text, o) {   // o: { bold, align, indent, before, after, left, keep }
+    o = o || {}; var left = o.left || 0, w = CW - left, lines = wrap(text, w, o.bold, o.indent || 0);
+    return { k: 'h', keep: !!o.keep, text: String(text), h: (o.before || 0) + lines.length * LH + (o.after || 0),
+      draw: function (ctx, x, y) { drawLines(ctx, lines, x + left, y + (o.before || 0), w, o.align || 'left', o.bold); } };
+  }
+  function Group(parts, keep) {
+    return { k: 'h', keep: !!keep, text: parts.map(function (p) { return p.text; }).filter(Boolean).join('\n'), h: parts.reduce(function (a, p) { return a + p.h; }, 0),
+      draw: function (ctx, x, y) { parts.forEach(function (p) { p.draw(ctx, x, y); y += p.h; }); } };
+  }
+  function Gap(h) { return { k: 'h', text: '', h: h, draw: function () { } }; }
+  function Logo() { var s = 30 * MM; return { k: 'h', text: '', h: s + 3 * MM, draw: function (ctx, x, y) { if (LOGO.naturalWidth) ctx.drawImage(LOGO, x + (CW - s) / 2, y, s, s); } }; }
+  function Rule(wmm, before, after) { var w = wmm * MM; return { k: 'h', text: '', h: before + after, draw: function (ctx, x, y) { hline(ctx, x + (CW - w) / 2, x + (CW + w) / 2, y + before, 0.75); } }; }
+  function Head(subject, site, logo) {
+    var parts = []; if (logo) parts.push(Logo());
+    parts.push(Para('ประกาศ' + CO, { bold: true, align: 'center' }), Para('เรื่อง  ' + subject, { bold: true, align: 'center' }),
+      Para('งานจ้างเหมาบริการ การไฟฟ้าฝ่ายผลิตแห่งประเทศไทย ' + site, { align: 'center' }), Rule(45, 3 * MM, 4 * MM));
+    return Group(parts, true);
+  }
+  /* ลายเซ็น: บรรทัดจัดกลางในช่วงขวา (เริ่มที่ leftFrac ของความกว้าง) */
+  function Sig(rows, leftFrac, before) {
+    var left = CW * leftFrac, parts = [Gap(before)];
+    rows.forEach(function (r) { parts.push(Para(r[0], { align: 'center', left: left, before: r[1] })); });
+    return Group(parts);
+  }
+  function ndots() { return '..................................................'; }
+  function EndBlock(d) {
+    return Group([Para('จึงประกาศมาให้ทราบโดยทั่วกัน', { indent: INDENT, before: 2 * MM }),
+      Sig([['ประกาศ ณ วันที่  ' + thaiFormal(d.date), 0], ['(ลงชื่อ) ' + ndots(), 12 * MM], ['(' + (d.signer || ndots()) + ')', 1 * MM], [d.signerTitle || '', 1 * MM], [CO, 1 * MM]], 0.38, 10 * MM)]);
+  }
+  /* ตาราง: cols = [{ w: สัดส่วน, al: 'left'|'center', head }] · rows = [[ข้อความแต่ละช่อง]] */
   function Doc() { this.blocks = []; this.tables = []; }
-  Doc.prototype.h = function (html, keep) { this.blocks.push({ k: 'h', html: html, keep: !!keep }); return this; };
-  Doc.prototype.table = function (cls, head, rows) {
-    var t = this.tables.push({ cls: cls || '', head: head }) - 1, self = this;
-    rows.forEach(function (r) { self.blocks.push({ k: 'r', t: t, html: r }); });
+  Doc.prototype.add = function (b) { this.blocks.push(b); return this; };
+  Doc.prototype.table = function (cols, rows, opt) {
+    opt = opt || {}; var ws = cols.map(function (c) { return c.w * CW; }), padX = (opt.padX || 2) * MM, padY = 3, minH = opt.minH || 0;
+    var al = cols.map(function (c) { return c.al || 'left'; });
+    function cell(texts, bold) {
+      var ls = texts.map(function (t, i) { return wrap(t, ws[i] - 2 * padX, bold, 0); });
+      return { ls: ls, h: Math.max(minH, Math.max.apply(null, ls.map(function (l) { return l.length; })) * LH + 2 * padY) };
+    }
+    function drawCell(ctx, x, y, c, bold, aligns, bg) {
+      if (bg) { ctx.fillStyle = bg; ctx.fillRect(x, y, CW, c.h); }
+      var cx = x; c.ls.forEach(function (l, i) { drawLines(ctx, l, cx + padX, y + (c.h - l.length * LH) / 2, ws[i] - 2 * padX, aligns[i], bold); cx += ws[i]; });
+    }
+    var head = cell(cols.map(function (c) { return c.head; }), true), ti = this.tables.length;
+    this.tables.push({ ws: ws, headTexts: cols.map(function (c) { return c.head; }), headH: head.h, over: head.h + 2 * MM, rows: [],
+      drawHead: function (ctx, x, y) { drawCell(ctx, x, y, head, true, cols.map(function () { return 'center'; }), '#e8f1ec'); } });
+    var self = this;
+    rows.forEach(function (r) {
+      var c = cell(r, false), b = { k: 'r', t: ti, cells: r, h: c.h, draw: function (ctx, x, y) { drawCell(ctx, x, y, c, false, al); } };
+      self.tables[ti].rows.push(r); self.blocks.push(b);
+    });
     return this;
   };
-  var HEAD3 = function (last) { return '<colgroup><col class="no"><col class="nm"><col class="ps"></colgroup><thead><tr><th>ลำดับ</th><th>ชื่อ – สกุล</th><th>' + last + '</th></tr></thead>'; };
-  function row3(n, r) { return '<tr><td class="c">' + n + '</td><td>' + esc(r.name) + '</td><td>' + esc(r.pos || '-') + '</td></tr>'; }
-  function head(subject, site) {
-    return '<div class="hd"><img src="../icons/logo.png" alt="ตรา หจก. บี.แอล. เอ็นจิเนียร์"><div class="b">ประกาศ' + CO + '</div>' +
-      '<div class="b">เรื่อง  ' + esc(subject) + '</div><div>งานจ้างเหมาบริการ การไฟฟ้าฝ่ายผลิตแห่งประเทศไทย ' + esc(site) + '</div><div class="ln"></div></div>';
-  }
-  function sign(d) {
-    return '<div class="sig"><div>ประกาศ ณ วันที่  ' + esc(thaiFormal(d.date)) + '</div><div style="margin-top:12mm">(ลงชื่อ) ..................................................</div>' +
-      '<div>(' + esc(d.signer || '..................................................') + ')</div><div>' + esc(d.signerTitle || '') + '</div><div>' + CO + '</div></div>';
-  }
-  function endBlock(d) { return '<div class="end"><p class="in">จึงประกาศมาให้ทราบโดยทั่วกัน</p>' + sign(d) + '</div>'; }
+  var COL3 = function (last) { return [{ w: 0.13, al: 'center', head: 'ลำดับ' }, { w: 0.435, head: 'ชื่อ – สกุล' }, { w: 0.435, head: last }]; };
+  function r3(n, r) { return [String(n), r.name || '', r.pos || '-']; }
 
   /* ประกาศรายชื่อผู้สมัคร: groups: [{ title, quota, main, reserve, rows: [{ name, pos }] }] */
   function docApplicants(d) {
-    var total = 0, gi = 0, D = new Doc(); d.groups.forEach(function (g) { total += g.rows.length; });
-    D.h(head('ประกาศรายชื่อผู้สมัครงาน ประจำปี ' + d.year, d.site), true);
-    D.h('<p class="in">ตามที่ ' + CO + ' ได้เปิดรับสมัครบุคคลเพื่อปฏิบัติงานตามสัญญาจ้างเหมาบริการกับการไฟฟ้าฝ่ายผลิตแห่งประเทศไทย (กฟผ.) ' + esc(d.site) +
-      ' ประจำปี ' + esc(d.year) + ' นั้น บัดนี้ ห้างฯ ขอประกาศรายชื่อผู้สมัครทั้งหมด จำนวน ' + total + ' คน ดังต่อไปนี้</p>');
+    setPage(false); var total = 0, gi = 0, D = new Doc(); d.groups.forEach(function (g) { total += g.rows.length; });
+    D.add(Head('ประกาศรายชื่อผู้สมัครงาน ประจำปี ' + d.year, d.site, true));
+    D.add(Para('ตามที่ ' + CO + ' ได้เปิดรับสมัครบุคคลเพื่อปฏิบัติงานตามสัญญาจ้างเหมาบริการกับการไฟฟ้าฝ่ายผลิตแห่งประเทศไทย (กฟผ.) ' + d.site +
+      ' ประจำปี ' + d.year + ' นั้น บัดนี้ ห้างฯ ขอประกาศรายชื่อผู้สมัครทั้งหมด จำนวน ' + total + ' คน ดังต่อไปนี้', { align: 'justify', indent: INDENT, after: 3 * MM }));
     d.groups.forEach(function (g) {
       if (!g.rows.length) return; gi++;
       var q = g.quota && g.rows.length > g.quota ? g.quota : g.rows.length;
       var main = g.main || g.rows.slice(0, q), res = g.reserve || g.rows.slice(q);
-      D.h('<h3>' + gi + '. ' + esc(g.title) + (g.quota ? ' ' + g.quota + ' อัตรา' : '') + '  จำนวน ' + (main.length + res.length) + ' คน</h3>', true);
-      if (main.length) D.table('', HEAD3('ตำแหน่งที่สมัคร'), main.map(function (r, i) { return row3(i + 1, r); }));
+      D.add(Para(gi + '. ' + g.title + (g.quota ? ' ' + g.quota + ' อัตรา' : '') + '  จำนวน ' + (main.length + res.length) + ' คน', { bold: true, before: 3 * MM, after: 1 * MM, keep: true }));
+      if (main.length) D.table(COL3('ตำแหน่งที่สมัคร'), main.map(function (r, i) { return r3(i + 1, r); }));
       if (res.length) {
-        D.h('<h4>รายชื่อสำรอง (ลำดับที่ ' + (main.length + 1) + ' เป็นต้นไป)  จำนวน ' + res.length + ' คน</h4>', true);
-        D.table('', HEAD3('ตำแหน่งที่สมัคร'), res.map(function (r, i) { return row3(main.length + i + 1, r); }));
+        D.add(Para('รายชื่อสำรอง (ลำดับที่ ' + (main.length + 1) + ' เป็นต้นไป)  จำนวน ' + res.length + ' คน', { bold: true, before: 2 * MM, after: 1 * MM, keep: true }));
+        D.table(COL3('ตำแหน่งที่สมัคร'), res.map(function (r, i) { return r3(main.length + i + 1, r); }));
       }
     });
-    if (d.note) D.h('<p class="in">' + esc(d.note) + '</p>');
-    D.h(endBlock(d));
+    if (d.note) String(d.note).split(/\n+/).forEach(function (t) { if (t.trim()) D.add(Para(t.trim(), { align: 'justify', indent: INDENT, after: 3 * MM })); });
+    D.add(EndBlock(d));
     D.title = 'ประกาศรายชื่อผู้สมัครงาน ประจำปี ' + d.year;
     return D;
   }
   /* ประกาศผลการคัดเลือก: kind='result' · groups: [{ title, quota, rows: [{ name, pos }] }] */
   function docResult(d) {
-    var total = 0, gi = 0, D = new Doc(); d.groups.forEach(function (g) { total += g.rows.length; });
-    D.h(head('ประกาศรายชื่อผู้ผ่านการคัดเลือกเป็นพนักงาน ประจำปี ' + d.year, d.site), true);
-    D.h('<p class="in">ตามที่ ' + CO + ' ได้รับสมัครและคัดเลือกบุคคลเพื่อปฏิบัติงานตามสัญญาจ้างเหมาบริการกับการไฟฟ้าฝ่ายผลิตแห่งประเทศไทย (กฟผ.) ' + esc(d.site) +
-      ' ประจำปี ' + esc(d.year) + ' นั้น บัดนี้ การคัดเลือกได้ดำเนินการเสร็จสิ้นแล้ว จึงขอประกาศรายชื่อผู้ผ่านการคัดเลือก จำนวน ' + total + ' คน ดังต่อไปนี้</p>');
+    setPage(false); var total = 0, gi = 0, D = new Doc(); d.groups.forEach(function (g) { total += g.rows.length; });
+    D.add(Head('ประกาศรายชื่อผู้ผ่านการคัดเลือกเป็นพนักงาน ประจำปี ' + d.year, d.site, true));
+    D.add(Para('ตามที่ ' + CO + ' ได้รับสมัครและคัดเลือกบุคคลเพื่อปฏิบัติงานตามสัญญาจ้างเหมาบริการกับการไฟฟ้าฝ่ายผลิตแห่งประเทศไทย (กฟผ.) ' + d.site +
+      ' ประจำปี ' + d.year + ' นั้น บัดนี้ การคัดเลือกได้ดำเนินการเสร็จสิ้นแล้ว จึงขอประกาศรายชื่อผู้ผ่านการคัดเลือก จำนวน ' + total + ' คน ดังต่อไปนี้', { align: 'justify', indent: INDENT, after: 3 * MM }));
     d.groups.forEach(function (g) {
       if (!g.rows.length) return; gi++;
-      D.h('<h3>' + gi + '. ' + esc(g.title) + (g.quota ? ' ' + g.quota + ' อัตรา' : '') + '  จำนวน ' + g.rows.length + ' คน</h3>', true);
-      D.table('', HEAD3('ตำแหน่ง'), g.rows.map(function (r, i) { return row3(i + 1, r); }));
+      D.add(Para(gi + '. ' + g.title + (g.quota ? ' ' + g.quota + ' อัตรา' : '') + '  จำนวน ' + g.rows.length + ' คน', { bold: true, before: 3 * MM, after: 1 * MM, keep: true }));
+      D.table(COL3('ตำแหน่ง'), g.rows.map(function (r, i) { return r3(i + 1, r); }));
     });
-    if (d.note) D.h('<p class="in">' + esc(d.note) + '</p>');
-    D.h('<p class="in">ทั้งนี้ ผู้ผ่านการคัดเลือกจะได้รับการจ้างตามสัญญาจ้าง ระยะเวลาตั้งแต่วันที่ ' + esc(d.period) + ' โดยต้องมีคุณสมบัติครบถ้วนตามเงื่อนไขการจ้างของ กฟผ. ' +
-      'และผ่านการตรวจประวัติอาชญากรรมและการตรวจสารเสพติด หากภายหลังปรากฏว่าผู้ใดขาดคุณสมบัติ ' + CO + ' ขอสงวนสิทธิ์ยกเลิกการจ้างผู้นั้น</p>');
-    D.h(endBlock(d));
+    if (d.note) String(d.note).split(/\n+/).forEach(function (t) { if (t.trim()) D.add(Para(t.trim(), { align: 'justify', indent: INDENT, after: 3 * MM })); });
+    D.add(Para('ทั้งนี้ ผู้ผ่านการคัดเลือกจะได้รับการจ้างตามสัญญาจ้าง ระยะเวลาตั้งแต่วันที่ ' + (d.period || '') + ' โดยต้องมีคุณสมบัติครบถ้วนตามเงื่อนไขการจ้างของ กฟผ. ' +
+      'และผ่านการตรวจประวัติอาชญากรรมและการตรวจสารเสพติด หากภายหลังปรากฏว่าผู้ใดขาดคุณสมบัติ ' + CO + ' ขอสงวนสิทธิ์ยกเลิกการจ้างผู้นั้น', { align: 'justify', indent: INDENT, after: 3 * MM }));
+    D.add(EndBlock(d));
     D.title = 'ประกาศผลการคัดเลือก ประจำปี ' + d.year;
     return D;
   }
   /* บัญชีรายชื่อ (A4 แนวนอน): kind='list' · rows: [{ id, name, job, pos, unit, edu, start }] */
   function docRoster(d) {
-    var by = {}, jobs = [], D = new Doc(); D.land = true;
+    setPage(true); var by = {}, jobs = [], D = new Doc(); D.land = true;
     d.rows.forEach(function (r) { if (!by[r.job]) { by[r.job] = 0; jobs.push(r.job); } by[r.job]++; });
-    D.h('<div class="hd"><div class="b">' + CO + '</div><div class="b">บัญชีรายชื่อพนักงานที่ผ่านการคัดเลือก ประจำปี ' + esc(d.year) + '</div>' +
-      '<div>งานจ้างเหมาบริการ กฟผ. ' + esc(d.site) + '  ข้อมูล ณ วันที่ ' + esc(thaiFormal(d.date)) + '  รวม ' + d.rows.length + ' คน (' +
-      jobs.map(function (j) { return esc(j) + ' ' + by[j] + ' คน'; }).join(' · ') + ')</div><div class="ln"></div></div>', true);
-    D.table('lst', '<colgroup><col style="width:6%"><col style="width:6%"><col style="width:20%"><col style="width:8%"><col style="width:15%"><col style="width:16%"><col style="width:10%"><col style="width:9%"><col style="width:10%"></colgroup>' +
-      '<thead><tr><th>ลำดับ</th><th>รหัส</th><th>ชื่อ – สกุล</th><th>งาน</th><th>ตำแหน่ง</th><th>หน่วยงาน</th><th>วุฒิ</th><th>วันเริ่มงาน</th><th>ลงชื่อรับทราบ</th></tr></thead>',
-      d.rows.map(function (r, i) {
-        return '<tr><td class="c">' + (i + 1) + '</td><td class="c">' + esc(r.id) + '</td><td>' + esc(r.name) + '</td><td class="c">' + esc(r.job) + '</td><td>' + esc(r.pos || '-') +
-          '</td><td>' + esc(r.unit || '-') + '</td><td class="c">' + esc(r.edu || '-') + '</td><td class="c">' + esc(r.start ? thaiShort(r.start) : '-') + '</td><td></td></tr>';
-      }));
-    D.h('<div class="sigR"><div>รับรองว่าถูกต้อง</div><div style="margin-top:10mm">(ลงชื่อ) ..................................................</div>' +
-      '<div>(' + esc(d.signer || '..................................................') + ')</div><div>' + esc(d.signerTitle || '') + '</div></div>');
+    D.add(Group([Para(CO, { bold: true, align: 'center' }), Para('บัญชีรายชื่อพนักงานที่ผ่านการคัดเลือก ประจำปี ' + d.year, { bold: true, align: 'center' }),
+      Para('งานจ้างเหมาบริการ กฟผ. ' + d.site + '  ข้อมูล ณ วันที่ ' + thaiFormal(d.date) + '  รวม ' + d.rows.length + ' คน (' + jobs.map(function (j) { return j + ' ' + by[j] + ' คน'; }).join(' · ') + ')', { align: 'center' }),
+      Rule(45, 3 * MM, 4 * MM)], true));
+    D.table([{ w: 0.06, al: 'center', head: 'ลำดับ' }, { w: 0.06, al: 'center', head: 'รหัส' }, { w: 0.19, head: 'ชื่อ – สกุล' }, { w: 0.08, al: 'center', head: 'งาน' }, { w: 0.15, head: 'ตำแหน่ง' },
+      { w: 0.15, head: 'หน่วยงาน' }, { w: 0.10, al: 'center', head: 'วุฒิ' }, { w: 0.09, al: 'center', head: 'วันเริ่มงาน' }, { w: 0.12, head: 'ลงชื่อรับทราบ' }],
+      d.rows.map(function (r, i) { return [String(i + 1), r.id || '', r.name || '', r.job || '', r.pos || '-', r.unit || '-', r.edu || '-', r.start ? thaiShort(r.start) : '-', '']; }), { padX: 1.5, minH: 12 * MM });
+    D.add(Sig([['รับรองว่าถูกต้อง', 0], ['(ลงชื่อ) ' + ndots(), 10 * MM], ['(' + (d.signer || ndots()) + ')', 1 * MM], [d.signerTitle || '', 1 * MM]], 0.62, 8 * MM));
     D.title = 'บัญชีรายชื่อผู้ผ่านการคัดเลือก ประจำปี ' + d.year;
     return D;
   }
 
-  /* ---------- วัดความสูงจริงของแต่ละก้อน ---------- */
-  function measure(D) {
-    var ms = document.createElement('div'); ms.className = 'pg ms' + (D.land ? ' land' : ''); document.body.appendChild(ms);
-    var html = '';
-    D.blocks.forEach(function (b, i) { if (b.k === 'h') html += '<div class="bk" data-i="' + i + '">' + b.html + '</div>'; });
-    D.tables.forEach(function (t, ti) {
-      html += '<div class="bk" data-t="' + ti + '"><table class="' + t.cls + '">' + t.head + '<tbody></tbody></table></div>';
-      html += '<div class="bk" data-tr="' + ti + '"><table class="' + t.cls + '">' + t.head + '<tbody>' +
-        D.blocks.filter(function (b) { return b.k === 'r' && b.t === ti; }).map(function (b) { return b.html; }).join('') + '</tbody></table></div>';
-    });
-    ms.innerHTML = html;
-    D.blocks.forEach(function (b, i) { if (b.k === 'h') b.hgt = ms.querySelector('[data-i="' + i + '"]').getBoundingClientRect().height; });
-    D.tables.forEach(function (t, ti) {
-      t.over = ms.querySelector('[data-t="' + ti + '"]').getBoundingClientRect().height;   // หัวตาราง + ระยะใต้ตาราง
-      var trs = ms.querySelectorAll('[data-tr="' + ti + '"] tbody tr'), k = 0;
-      D.blocks.forEach(function (b) { if (b.k === 'r' && b.t === ti) b.hgt = trs[k++].getBoundingClientRect().height; });
-    });
-    ms.remove();
-  }
-  /* ---------- จัดหน้า: ความจุ cap (px) → [[ก้อนในหน้า]] ---------- */
+  /* ---------- จัดหน้า: ความจุ cap (pt) → [[ก้อนในหน้า]] ---------- */
   function layout(D, cap) {
     var B = D.blocks, pages = [[]], used = 0;
     function cur() { return pages[pages.length - 1]; }
     function startsFrag(i) { var p = cur(), last = p[p.length - 1]; return !(last && last.k === 'r' && last.t === B[i].t && last.i === i - 1); }
-    function need(i, fresh) {   // ความสูงที่ต้องใช้ถ้าวางก้อน i (fresh = ขึ้นหน้าใหม่)
-      var b = B[i]; if (!b) return 0;
-      return b.k === 'r' ? b.hgt + (fresh || startsFrag(i) ? D.tables[b.t].over : 0) : b.hgt;
-    }
+    function need(i, fresh) { var b = B[i]; return b.k === 'r' ? b.h + (fresh || startsFrag(i) ? D.tables[b.t].over : 0) : b.h; }
     for (var i = 0; i < B.length; i++) {
       var b = B[i], n = need(i), chain = n, j = i;
-      while (B[j] && B[j].keep && B[j + 1]) { j++; chain += B[j].k === 'r' ? B[j].hgt + D.tables[B[j].t].over : B[j].hgt; }   // หัวข้อต้องอยู่กับก้อนถัดไป
-      if (j > i && B[j].k === 'r' && B[j + 1] && B[j + 1].k === 'r' && B[j + 1].t === B[j].t) chain += B[j + 1].hgt;   // หัวข้อพร้อมอย่างน้อย 2 แถว
+      while (B[j] && B[j].keep && B[j + 1]) { j++; chain += B[j].k === 'r' ? B[j].h + D.tables[B[j].t].over : B[j].h; }   // หัวข้อต้องอยู่กับก้อนถัดไป
+      if (j > i && B[j].k === 'r' && B[j + 1] && B[j + 1].k === 'r' && B[j + 1].t === B[j].t) chain += B[j + 1].h;     // หัวข้อพร้อมอย่างน้อย 2 แถว
       if (cur().length && used + chain > cap) { pages.push([]); used = 0; n = need(i, true); }
       cur().push({ k: b.k, t: b.t, i: i }); used += n;
     }
     return pages;
   }
+  /* ให้แต่ละหน้ามีข้อมูลใกล้เคียงกัน: ความจุต่ำสุดที่ยังได้จำนวนหน้าเท่าเดิม */
   function balanced(D, cap) {
     var p = layout(D, cap), n = p.length; if (n <= 1) return p;
     var lo = cap / n * 0.9, hi = cap;
     for (var k = 0; k < 24; k++) { var mid = (lo + hi) / 2; if (layout(D, mid).length <= n) hi = mid; else lo = mid; }
     return layout(D, hi);
   }
-  function render(D, pages) {
-    var B = D.blocks, out = '';
-    pages.forEach(function (p, pi) {
-      var h = '', k = 0;
-      while (k < p.length) {
-        var it = p[k];
-        if (it.k === 'h') { h += '<div class="bk">' + B[it.i].html + '</div>'; k++; continue; }
-        var t = D.tables[it.t], rows = '';
-        while (k < p.length && p[k].k === 'r' && p[k].t === it.t) { rows += B[p[k].i].html; k++; }
-        h += '<div class="bk"><table class="' + t.cls + '" data-t="' + it.t + '">' + t.head + '<tbody>' + rows + '</tbody></table></div>';
-      }
-      out += '<div class="pg' + (D.land ? ' land' : '') + '">' + h + (pages.length > 1 ? '<div class="pn">- ' + (pi + 1) + ' -</div>' : '') + '</div>';
+  function drawPage(ctx, D, page, pi, n) {
+    var B = D.blocks, x = MARGIN, y = MARGIN, k = 0;
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, PW, PH);
+    while (k < page.length) {
+      var it = page[k];
+      if (it.k === 'h') { B[it.i].draw(ctx, x, y); y += B[it.i].h; k++; continue; }
+      var t = D.tables[it.t], y0 = y, lines = [y];
+      t.drawHead(ctx, x, y); y += t.headH; lines.push(y);
+      while (k < page.length && page[k].k === 'r' && page[k].t === it.t) { B[page[k].i].draw(ctx, x, y); y += B[page[k].i].h; lines.push(y); k++; }
+      lines.forEach(function (ly) { hline(ctx, x, x + CW, ly); });
+      var cx = x; vline(ctx, cx, y0, y); t.ws.forEach(function (w) { cx += w; vline(ctx, cx, y0, y); });
+      y += 2 * MM;
+    }
+    if (n > 1) { ctx.font = fnt(false); ctx.fillStyle = '#000'; ctx.textAlign = 'center'; ctx.fillText('- ' + (pi + 1) + ' -', PW / 2, baseY(PH - MARGIN + (MARGIN - LH) / 2)); ctx.textAlign = 'left'; }
+  }
+  function pageText(D, page) {
+    return page.map(function (it, k) {
+      var b = D.blocks[it.i], prev = page[k - 1];
+      if (b.k !== 'r') return b.text;
+      return (prev && prev.k === 'r' && prev.t === it.t ? '' : D.tables[it.t].headTexts.join('  ') + '\n') + b.cells.join('  ');
+    }).filter(Boolean).join('\n');
+  }
+
+  /* ---------- PDF (รูปหน้า JPEG ฝังใน PDF ขนาด A4 จริง) ---------- */
+  function utf16hex(s) { var h = 'FEFF'; for (var i = 0; i < s.length; i++) h += ('000' + s.charCodeAt(i).toString(16).toUpperCase()).slice(-4); return '<' + h + '>'; }
+  function buildPdf(imgs, title) {
+    var enc = new TextEncoder(), chunks = [], off = 0, xref = [];
+    function put(x) { var b = typeof x === 'string' ? enc.encode(x) : x; chunks.push(b); off += b.length; }
+    function obj(n, parts) { xref[n] = off; put(n + ' 0 obj\n'); parts.forEach(put); put('\nendobj\n'); }
+    put('%PDF-1.4\n'); put(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+    var n = imgs.length, kids = [];
+    for (var i = 0; i < n; i++) kids.push((4 + 3 * i) + ' 0 R');
+    obj(1, ['<< /Type /Catalog /Pages 2 0 R >>']);
+    obj(2, ['<< /Type /Pages /Count ' + n + ' /Kids [' + kids.join(' ') + '] >>']);
+    obj(3, ['<< /Title ' + utf16hex(title) + ' /Producer (BL HR) >>']);
+    imgs.forEach(function (im, i) {
+      var p = 4 + 3 * i, w = im.pw.toFixed(2), h = im.ph.toFixed(2), cs = 'q ' + w + ' 0 0 ' + h + ' 0 0 cm /Im0 Do Q';
+      obj(p, ['<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + w + ' ' + h + '] /Resources << /XObject << /Im0 ' + (p + 2) + ' 0 R >> >> /Contents ' + (p + 1) + ' 0 R >>']);
+      obj(p + 1, ['<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream']);
+      obj(p + 2, ['<< /Type /XObject /Subtype /Image /Width ' + im.w + ' /Height ' + im.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + im.bytes.length + ' >>\nstream\n', im.bytes, '\nendstream']);
     });
-    document.getElementById('sheet').innerHTML = out;
+    var xo = off, N = 4 + 3 * n, s = 'xref\n0 ' + N + '\n0000000000 65535 f \n';
+    for (var k = 1; k < N; k++) s += ('000000000' + xref[k]).slice(-10) + ' 00000 n \n';
+    put(s + 'trailer\n<< /Size ' + N + ' /Root 1 0 R /Info 3 0 R >>\nstartxref\n' + xo + '\n%%EOF\n');
+    return new Blob(chunks, { type: 'application/pdf' });
   }
-  function setLand(on) {
-    LAND = !!on;
-    var st = document.getElementById('pgSize');
-    if (!st) { st = document.createElement('style'); st.id = 'pgSize'; document.head.appendChild(st); }
-    st.textContent = '@page{size:A4' + (LAND ? ' landscape' : '') + ';margin:0}';
-    fit();
+  function dataToBuf(u) { var s = atob(u.split(',')[1]), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a.buffer; }
+  function toJpeg(cv) {
+    return new Promise(function (res, rej) {
+      if (!cv.toBlob) return res(dataToBuf(cv.toDataURL('image/jpeg', 0.92)));
+      cv.toBlob(function (b) {
+        if (!b) return rej(new Error('jpeg'));
+        if (b.arrayBuffer) return b.arrayBuffer().then(res, rej);
+        var fr = new FileReader(); fr.onload = function () { res(fr.result); }; fr.onerror = rej; fr.readAsArrayBuffer(b);
+      }, 'image/jpeg', 0.92);
+    });
   }
+  function makePdf(D, pages) {
+    var DPI = 250, sc = DPI / 72, cv = document.createElement('canvas'), out = [];
+    cv.width = Math.round(PW * sc); cv.height = Math.round(PH * sc);
+    var ctx = cv.getContext('2d');
+    return pages.reduce(function (pr, page, pi) {
+      return pr.then(function () {
+        ctx.setTransform(sc, 0, 0, sc, 0, 0); drawPage(ctx, D, page, pi, pages.length);
+        return toJpeg(cv).then(function (buf) { out.push({ bytes: new Uint8Array(buf), w: cv.width, h: cv.height, pw: PW, ph: PH }); });
+      });
+    }, Promise.resolve()).then(function () { cv.width = cv.height = 1; return buildPdf(out, D.title); });
+  }
+  function fileName(t) { return String(t).replace(/[\\/:*?"<>|#&']/g, ' ').replace(/\s+/g, ' ').trim() + '.pdf'; }
+
+  /* ---------- บันทึก / แชร์ ---------- */
+  function isMobile(nav) { return /iPhone|iPad|iPod|Android/i.test(nav.userAgent) || (nav.maxTouchPoints > 1 && /Macintosh/.test(nav.userAgent)); }
+  /* เรียกจากหน้านี้หรือจากหน้าแม่ (win = หน้าต่างที่ผู้ใช้แตะ) · คืน false ถ้า PDF ยังไม่พร้อม */
+  window.blhrSavePdf = function (win) {
+    win = win || window; var f = window.blhrPdfFile; if (!f) return false;
+    var nav = win.navigator, file = new win.File([f], f.name, { type: 'application/pdf' });
+    if (isMobile(nav) && nav.canShare && nav.share) {
+      try { if (nav.canShare({ files: [file] })) { nav.share({ files: [file], title: f.name.replace(/\.pdf$/, '') }).catch(function () { }); return true; } } catch (e) { }
+    }
+    var url = win.URL.createObjectURL(file), a = win.document.createElement('a'); a.href = url; a.download = f.name; a.rel = 'noopener';
+    win.document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { win.URL.revokeObjectURL(url); }, 120000);
+    return true;
+  };
+  var btn = document.getElementById('pdfBtn'), msg = document.getElementById('pdfMsg');
+  btn.onclick = function () { if (!window.blhrSavePdf(window)) msg.textContent = 'กำลังสร้าง PDF…'; };
+
+  /* ---------- เติมข้อมูล ---------- */
   function fontsReady() {
-    if (!document.fonts || !document.fonts.load) return Promise.resolve();
-    return Promise.all([document.fonts.load("16pt 'TH SarabunPSK'"), document.fonts.load("bold 16pt 'TH SarabunPSK'")]).then(function () { return document.fonts.ready; }).catch(function () { });
+    if (!document.fonts || !document.fonts.load) return new Promise(function (r) { setTimeout(r, 600); });
+    return Promise.all([document.fonts.load("16px 'TH SarabunPSK'", 'กขค'), document.fonts.load("bold 16px 'TH SarabunPSK'", 'กขค')]).then(function () { return document.fonts.ready; }).catch(function () { });
   }
-  var seq = 0;
+  var seq = 0, CUR = null;
+  window.blhrTables = function () { return CUR ? CUR.tables.map(function (t) { return { head: t.headTexts, rows: t.rows }; }) : []; };
   window.fillList = function (d) {
-    var my = ++seq; document.body.removeAttribute('data-ready');
-    var D = d && d.kind === 'result' ? docResult(d) : d && d.kind === 'list' ? docRoster(d) : docApplicants(d);
-    setLand(D.land); document.title = D.title;
-    return fontsReady().then(function () {
-      if (my !== seq) return;
-      measure(D);
-      var capMm = D.land ? 210 - 35 : 297 - 45;
-      render(D, balanced(D, (capMm - 2) * MM));
-      document.body.setAttribute('data-ready', '1');
+    var my = ++seq; document.body.removeAttribute('data-ready'); document.body.removeAttribute('data-pdf'); window.blhrPdfFile = null; btn.disabled = true; msg.textContent = '';
+    window.blhrPdfReady = Promise.all([fontsReady(), logoOk]).then(function () {
+      if (my !== seq) return null;
+      metrics();
+      var D = d && d.kind === 'result' ? docResult(d) : d && d.kind === 'list' ? docRoster(d) : docApplicants(d);
+      CUR = D; document.title = D.title;
+      var pages = balanced(D, CH - 1), SP = 2, html = '';
+      pages.forEach(function (p) { html += '<div class="pg' + (D.land ? ' land' : '') + '"><canvas></canvas><div class="sr">' + esc(pageText(D, p)) + '</div></div>'; });
+      var sheet = document.getElementById('sheet'); sheet.innerHTML = html;
+      Array.prototype.forEach.call(sheet.querySelectorAll('canvas'), function (cv, pi) {
+        cv.width = Math.round(PW * SP); cv.height = Math.round(PH * SP);
+        var ctx = cv.getContext('2d'); ctx.setTransform(SP, 0, 0, SP, 0, 0); drawPage(ctx, D, pages[pi], pi, pages.length);
+      });
+      window.blhrPages = pages.length; document.body.setAttribute('data-ready', '1');
+      return makePdf(D, pages).then(function (blob) {
+        if (my !== seq) return null;
+        var f = new File([blob], fileName(D.title), { type: 'application/pdf' });
+        window.blhrPdfFile = f; btn.disabled = false; msg.textContent = ''; document.body.setAttribute('data-pdf', '1');
+        return f;
+      });
     });
+    return window.blhrPdfReady;
   };
   try { var raw = localStorage.getItem('blhr_announce_fill'); if (raw) { localStorage.removeItem('blhr_announce_fill'); var o = JSON.parse(raw); if (o && o.d && Date.now() - o.t < 15 * 60 * 1000) window.fillList(o.d); } } catch (e) { }
 })();

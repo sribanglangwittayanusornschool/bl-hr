@@ -243,7 +243,17 @@ function a4View(src, fill, back, key, val) {
   document.body.appendChild(w);
   var f = $('rgA4f');
   f.onload = function () { try { fill(f.contentWindow); } catch (e) { toast('เติมข้อมูลไม่ได้ ใช้ปุ่มเปิดหน้าต่างใหม่'); } };
-  $('rgA4p').onclick = function () { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { toast('พิมพ์ไม่ได้ ใช้ปุ่มเปิดหน้าต่างใหม่'); } };
+  var isPdf = /^announce\//.test(src);   // ประกาศ/บัญชีรายชื่อ: ออกเป็นไฟล์ PDF จริง (ไม่มีลิงก์ วันที่ ติดมาเหมือนการพิมพ์จากเบราว์เซอร์)
+  if (isPdf) $('rgA4p').textContent = '📄 บันทึก / แชร์ PDF';
+  $('rgA4p').onclick = function () {
+    var cw = f.contentWindow, b = $('rgA4p');
+    if (isPdf && cw && cw.blhrSavePdf) {
+      if (cw.blhrSavePdf(window)) return;
+      b.textContent = '⏳ กำลังสร้าง PDF…';
+      return (cw.blhrPdfReady || Promise.resolve()).then(function () { b.textContent = '📄 PDF พร้อมแล้ว แตะเพื่อบันทึก'; });
+    }
+    try { cw.focus(); cw.print(); } catch (e) { toast('พิมพ์ไม่ได้ ใช้ปุ่มเปิดหน้าต่างใหม่'); }
+  };
   $('rgA4c').onclick = function () { w.remove(); if (back) back(); };
   $('rgA4n').onclick = function () {
     try { localStorage.setItem(key, JSON.stringify(val())); } catch (e) { toast('เปิดหน้าต่างใหม่ไม่ได้ (ที่เก็บข้อมูลเต็ม)'); }
