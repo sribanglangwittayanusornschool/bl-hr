@@ -35,15 +35,20 @@ td.c{text-align:center}
 .sig div{margin-top:1mm}
 .end{break-inside:avoid;page-break-inside:avoid;padding-top:2mm}
 .empty{color:#a4161a;text-align:center;margin-top:30mm}
+/* บัญชีรายชื่อ (A4 แนวนอน) */
+body.land .sheet{width:297mm;min-height:210mm;padding:20mm 15mm 15mm 20mm}
+body.land table.lst th,body.land table.lst td{padding:1.4mm 1.5mm 0.5mm;overflow-wrap:normal;word-break:normal}
+body.land table.lst td{height:12mm}
+.sigR{margin:8mm 0 0 62%;text-align:center;break-inside:avoid;page-break-inside:avoid;white-space:nowrap}
 @media screen and (max-width:830px){.sheet{margin:6px auto}}
-@media print{body{background:#fff}.sheet{margin:0;padding:0;box-shadow:none;width:160mm;min-height:0;zoom:1!important}}
+@media print{body{background:#fff}.sheet{margin:0;padding:0;box-shadow:none;width:160mm;min-height:0;zoom:1!important}body.land .sheet{width:262mm;padding:0;min-height:0}}
 </style>
 </head>
 <body>
 <div class="sheet" id="sheet"><div class="empty">ยังไม่มีข้อมูล — เปิดหน้านี้จากเมนู “ประกาศรายชื่อ” ในระบบ HR</div></div>
 <script>
 (function () {
-  function fit() { var w = window.innerWidth; document.documentElement.style.setProperty('--z', w < 830 ? Math.max(0.3, (w - 12) / 794) : 1); }
+  function fit() { var w = window.innerWidth, pw = document.body.classList.contains('land') ? 1123 : 794; document.documentElement.style.setProperty('--z', w < pw + 36 ? Math.max(0.25, (w - 12) / pw) : 1); }
   fit(); window.addEventListener('resize', fit);
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var TM = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
@@ -53,10 +58,66 @@ td.c{text-align:center}
     return '<table><colgroup><col class="no"><col class="nm"><col class="ps"></colgroup><thead><tr><th>ลำดับ</th><th>ชื่อ – สกุล</th><th>ตำแหน่งที่สมัคร</th></tr></thead><tbody>' +
       rows.map(function (r, i) { return '<tr><td class="c">' + (start + i) + '</td><td>' + esc(r.name) + '</td><td>' + esc(r.pos || '-') + '</td></tr>'; }).join('') + '</tbody></table>';
   }
-  window.fillList = function (d) {
+  var TS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  function thaiShort(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? (+m[3]) + ' ' + TS[+m[2] - 1] + ' ' + (+m[1] + 543) : (iso || '-'); }
+  var CO = 'ห้างหุ้นส่วนจำกัด บี.แอล.เอ็นจิเนียร์';
+  function head(subject, site) {
+    return '<div class="hd"><img src="../icons/logo.png" alt="ตรา หจก. บี.แอล. เอ็นจิเนียร์"><div class="b">ประกาศ' + CO + '</div>' +
+      '<div class="b">เรื่อง  ' + esc(subject) + '</div><div>งานจ้างเหมาบริการ การไฟฟ้าฝ่ายผลิตแห่งประเทศไทย ' + esc(site) + '</div><div class="ln"></div></div>';
+  }
+  function sign(d) {
+    return '<div class="sig"><div>ประกาศ ณ วันที่  ' + esc(thaiFormal(d.date)) + '</div><div style="margin-top:12mm">(ลงชื่อ) ..................................................</div>' +
+      '<div>(' + esc(d.signer || '..................................................') + ')</div><div>' + esc(d.signerTitle || '') + '</div><div>' + CO + '</div></div>';
+  }
+  function setLand(on) {
+    document.body.classList.toggle('land', !!on);
+    var st = document.getElementById('pgLand');
+    if (on && !st) { st = document.createElement('style'); st.id = 'pgLand'; st.textContent = "@page{size:A4 landscape;margin:20mm 15mm 15mm 20mm;@bottom-center{content:'- ' counter(page) ' -';font-family:'TH SarabunPSK';font-size:16pt}}"; document.head.appendChild(st); }
+    if (!on && st) st.remove();
+    fit();
+  }
+  /* ประกาศผลการคัดเลือก: d.kind='result' · groups: [{ title, quota, rows: [{ name, pos }] }] */
+  function fillResult(d) {
     var total = 0, gi = 0; d.groups.forEach(function (g) { total += g.rows.length; });
-    var h = '<div class="hd"><img src="../icons/logo.png" alt="ตรา หจก. บี.แอล. เอ็นจิเนียร์"><div class="b">ประกาศห้างหุ้นส่วนจำกัด บี.แอล.เอ็นจิเนียร์</div>' +
-      '<div class="b">เรื่อง  ประกาศรายชื่อผู้สมัครงาน ประจำปี ' + esc(d.year) + '</div><div>งานจ้างเหมาบริการ การไฟฟ้าฝ่ายผลิตแห่งประเทศไทย ' + esc(d.site) + '</div><div class="ln"></div></div>';
+    var h = head('ประกาศรายชื่อผู้ผ่านการคัดเลือกเป็นพนักงาน ประจำปี ' + d.year, d.site);
+    h += '<p class="in">ตามที่ ' + CO + ' ได้รับสมัครและคัดเลือกบุคคลเพื่อปฏิบัติงานตามสัญญาจ้างเหมาบริการกับการไฟฟ้าฝ่ายผลิตแห่งประเทศไทย (กฟผ.) ' + esc(d.site) +
+      ' ประจำปี ' + esc(d.year) + ' นั้น บัดนี้ การคัดเลือกได้ดำเนินการเสร็จสิ้นแล้ว จึงขอประกาศรายชื่อผู้ผ่านการคัดเลือก จำนวน ' + total + ' คน ดังต่อไปนี้</p>';
+    d.groups.forEach(function (g) {
+      if (!g.rows.length) return; gi++;
+      h += '<h3>' + gi + '. ' + esc(g.title) + (g.quota ? ' ' + g.quota + ' อัตรา' : '') + '  จำนวน ' + g.rows.length + ' คน</h3>' +
+        '<table><colgroup><col class="no"><col class="nm"><col class="ps"></colgroup><thead><tr><th>ลำดับ</th><th>ชื่อ – สกุล</th><th>ตำแหน่ง</th></tr></thead><tbody>' +
+        g.rows.map(function (r, i) { return '<tr><td class="c">' + (i + 1) + '</td><td>' + esc(r.name) + '</td><td>' + esc(r.pos || '-') + '</td></tr>'; }).join('') + '</tbody></table>';
+    });
+    if (d.note) h += '<p class="in">' + esc(d.note) + '</p>';
+    h += '<p class="in">ทั้งนี้ ผู้ผ่านการคัดเลือกจะได้รับการจ้างตามสัญญาจ้าง ระยะเวลาตั้งแต่วันที่ ' + esc(d.period) + ' โดยต้องมีคุณสมบัติครบถ้วนตามเงื่อนไขการจ้างของ กฟผ. ' +
+      'และผ่านการตรวจประวัติอาชญากรรมและการตรวจสารเสพติด หากภายหลังปรากฏว่าผู้ใดขาดคุณสมบัติ ' + CO + ' ขอสงวนสิทธิ์ยกเลิกการจ้างผู้นั้น</p>';
+    h += '<div class="end"><p class="in">จึงประกาศมาให้ทราบโดยทั่วกัน</p>' + sign(d) + '</div>';
+    document.getElementById('sheet').innerHTML = h;
+    document.title = 'ประกาศผลการคัดเลือก ประจำปี ' + d.year;
+  }
+  /* บัญชีรายชื่อ (A4 แนวนอน): d.kind='list' · rows: [{ id, name, job, pos, unit, edu, start }] */
+  function fillRoster(d) {
+    var by = {}, jobs = []; d.rows.forEach(function (r) { if (!by[r.job]) { by[r.job] = 0; jobs.push(r.job); } by[r.job]++; });
+    var h = '<div class="hd"><div class="b">' + CO + '</div><div class="b">บัญชีรายชื่อพนักงานที่ผ่านการคัดเลือก ประจำปี ' + esc(d.year) + '</div>' +
+      '<div>งานจ้างเหมาบริการ กฟผ. ' + esc(d.site) + '  ข้อมูล ณ วันที่ ' + esc(thaiFormal(d.date)) + '  รวม ' + d.rows.length + ' คน (' +
+      jobs.map(function (j) { return esc(j) + ' ' + by[j] + ' คน'; }).join(' · ') + ')</div><div class="ln"></div></div>';
+    h += '<table class="lst"><colgroup><col style="width:6%"><col style="width:6%"><col style="width:20%"><col style="width:8%"><col style="width:15%"><col style="width:16%"><col style="width:10%"><col style="width:9%"><col style="width:10%"></colgroup>' +
+      '<thead><tr><th>ลำดับ</th><th>รหัส</th><th>ชื่อ – สกุล</th><th>งาน</th><th>ตำแหน่ง</th><th>หน่วยงาน</th><th>วุฒิ</th><th>วันเริ่มงาน</th><th>ลงชื่อรับทราบ</th></tr></thead><tbody>' +
+      d.rows.map(function (r, i) {
+        return '<tr><td class="c">' + (i + 1) + '</td><td class="c">' + esc(r.id) + '</td><td>' + esc(r.name) + '</td><td class="c">' + esc(r.job) + '</td><td>' + esc(r.pos || '-') +
+          '</td><td>' + esc(r.unit || '-') + '</td><td class="c">' + esc(r.edu || '-') + '</td><td class="c">' + esc(r.start ? thaiShort(r.start) : '-') + '</td><td></td></tr>';
+      }).join('') + '</tbody></table>';
+    h += '<div class="sigR"><div>รับรองว่าถูกต้อง</div><div style="margin-top:10mm">(ลงชื่อ) ..................................................</div>' +
+      '<div>(' + esc(d.signer || '..................................................') + ')</div><div>' + esc(d.signerTitle || '') + '</div></div>';
+    document.getElementById('sheet').innerHTML = h;
+    document.title = 'บัญชีรายชื่อผู้ผ่านการคัดเลือก ประจำปี ' + d.year;
+  }
+  window.fillList = function (d) {
+    setLand(d && d.kind === 'list');
+    if (d && d.kind === 'result') return fillResult(d);
+    if (d && d.kind === 'list') return fillRoster(d);
+    var total = 0, gi = 0; d.groups.forEach(function (g) { total += g.rows.length; });
+    var h = head('ประกาศรายชื่อผู้สมัครงาน ประจำปี ' + d.year, d.site);
     h += '<p class="in">ตามที่ ห้างหุ้นส่วนจำกัด บี.แอล.เอ็นจิเนียร์ ได้เปิดรับสมัครบุคคลเพื่อปฏิบัติงานตามสัญญาจ้างเหมาบริการกับการไฟฟ้าฝ่ายผลิตแห่งประเทศไทย (กฟผ.) ' + esc(d.site) +
       ' ประจำปี ' + esc(d.year) + ' นั้น บัดนี้ ห้างฯ ขอประกาศรายชื่อผู้สมัครทั้งหมด จำนวน ' + total + ' คน ดังต่อไปนี้</p>';
     d.groups.forEach(function (g) {
@@ -68,8 +129,7 @@ td.c{text-align:center}
     });
     if (d.note) h += '<p class="in">' + esc(d.note) + '</p>';
     h += '<div class="end"><p class="in">จึงประกาศมาให้ทราบโดยทั่วกัน</p>';
-    h += '<div class="sig"><div>ประกาศ ณ วันที่  ' + esc(thaiFormal(d.date)) + '</div><div style="margin-top:12mm">(ลงชื่อ) ..................................................</div>' +
-      '<div>(' + esc(d.signer || '..................................................') + ')</div><div>' + esc(d.signerTitle || '') + '</div><div>ห้างหุ้นส่วนจำกัด บี.แอล.เอ็นจิเนียร์</div></div></div>';
+    h += sign(d) + '</div>';
     document.getElementById('sheet').innerHTML = h;
     document.title = 'ประกาศรายชื่อผู้สมัครงาน ประจำปี ' + d.year;
   };

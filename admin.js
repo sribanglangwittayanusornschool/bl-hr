@@ -386,7 +386,7 @@ function anOpen() {
   if (!AD.reg) { busy('กำลังโหลดใบสมัคร…'); return regLoad().then(function () { anOpen(); }).catch(fail); }
   var today = new Date(), iso = today.getFullYear() + '-' + ('0' + (today.getMonth() + 1)).slice(-2) + '-' + ('0' + today.getDate()).slice(-2);
   var y = today.getMonth() >= 9 ? today.getFullYear() + 544 : today.getFullYear() + 543;
-  modal('<h3>🖨️ ประกาศผลการคัดเลือก / บัญชีรายชื่อ</h3><div class="mut" style="font-size:13px">“ประกาศรายชื่อผู้สมัครทั้งหมด” = ทุกคนที่ส่งใบสมัคร (พิมพ์/บันทึก PDF จากหน้าจอ) · “ประกาศผลการคัดเลือก” และ “บัญชีรายชื่อ” = พนักงานที่รับเข้าทำงานแล้ว (สร้าง PDF เก็บในโฟลเดอร์ระบบ)</div>' +
+  modal('<h3>🖨️ ประกาศผลการคัดเลือก / บัญชีรายชื่อ</h3><div class="mut" style="font-size:13px">“ประกาศรายชื่อผู้สมัครทั้งหมด” = ทุกคนที่ส่งใบสมัคร (พิมพ์/บันทึก PDF จากหน้าจอ) · “ประกาศผลการคัดเลือก” และ “บัญชีรายชื่อ” = พนักงานที่รับเข้าทำงานแล้ว · ทุกแบบใช้ฟอนต์ TH SarabunPSK 16 pt</div>' +
     '<label>รูปแบบ</label><select id="anKind" onchange="anPrev()"><option value="applicants">ประกาศรายชื่อผู้สมัครทั้งหมด (A4 แนวตั้ง · ทุกคนที่สมัคร)</option><option value="announce">ประกาศผลการคัดเลือก (A4 แนวตั้ง มีตราและช่องลงนาม)</option><option value="list">บัญชีรายชื่อ + ช่องลงชื่อรับทราบ (A4 แนวนอน)</option></select>' +
     '<div class="row"><div><label>งาน</label><select id="anJob" onchange="anPrev()"><option value="">ทุกงาน</option><option>ช่าง 32</option><option>อพ.สธ.</option></select></div><div><label>ประจำปี (พ.ศ.)</label><input id="anYear" type="number" value="' + y + '"></div></div>' +
     '<div class="row"><div><label>วันที่ประกาศ</label><input id="anDate" type="date" value="' + iso + '"></div><div><label>ระยะเวลาจ้าง</label><input id="anPeriod" value="1 มกราคม ' + y + ' ถึงวันที่ 31 ธันวาคม ' + y + '"></div></div>' +
@@ -424,11 +424,6 @@ function anPrev() {
   $('anPrev').innerHTML = '<div class="mut" style="font-size:13px">จะมีรายชื่อ ' + L.length + ' คน' + (L.length ? ' (' + Object.keys(by).map(function (j) { return j + ' ' + by[j]; }).join(' · ') + ')' : ' — เพิ่มพนักงานหรือรับเข้าทำงานจากใบสมัครก่อน') + '</div>' +
     L.map(function (e, i) { return '<div class="it"><span>' + (i + 1) + '. ' + esc(e.name) + '</span><small class="k">' + esc(e.job + (e.position ? ' · ' + e.position : '') + (e.unit ? ' · ' + e.unit : '')) + '</small></div>'; }).join('');
 }
-function anLogo() {
-  return fetch('icons/logo.png').then(function (r) { return r.blob(); }).then(function (b) {
-    return new Promise(function (res) { var fr = new FileReader(); fr.onload = function () { res(fr.result); }; fr.onerror = function () { res(''); }; fr.readAsDataURL(b); });
-  }).catch(function () { return ''; });
-}
 function anMake() {
   if ($('anKind').value === 'applicants') {
     var A = anApplicants($('anJob').value, $('anNoRej').checked, $('anStaff').checked);
@@ -440,14 +435,24 @@ function anMake() {
       }).filter(function (g) { return g.rows.length; }) };
     return a4View('announce/?embed=1', function (win) { win.fillList(d); }, anOpen, 'blhr_announce_fill', function () { return { t: Date.now(), d: d }; });
   }
-  var p = { kind: $('anKind').value, job: $('anJob').value, year: $('anYear').value, date: $('anDate').value, period: $('anPeriod').value.trim(),
-    note: $('anKind').value === 'announce' ? $('anNote').value.trim() : '', signer: $('anSigner').value.trim(), signerTitle: $('anTitle').value.trim() };
-  if (!anPeople(p.job).length) return toast('ยังไม่มีรายชื่อพนักงานในงานที่เลือก');
-  busy('กำลังสร้าง PDF (10–60 วินาที)…');
-  (p.kind === 'announce' ? anLogo() : Promise.resolve('')).then(function (logo) {
-    if (logo) p.logo = logo;
-    return api('announcePdf', p);
-  }).then(function (r) { if (r.file) downloadFile(r.file, r.url); else { closeModal(); toast(r.msg || 'สร้างไม่สำเร็จ', 4500); } }).catch(fail);
+  // ประกาศผลการคัดเลือก / บัญชีรายชื่อ: พิมพ์จากหน้า announce/ (TH SarabunPSK 16 pt) แทน Google Docs
+  var kind = $('anKind').value === 'list' ? 'list' : 'result', P = anSorted($('anJob').value);
+  if (!P.length) return toast('ยังไม่มีรายชื่อพนักงานในงานที่เลือก');
+  var base = { kind: kind, year: $('anYear').value, date: $('anDate').value, period: $('anPeriod').value.trim(), site: 'โรงไฟฟ้าเขื่อนบางลาง จังหวัดยะลา',
+    note: kind === 'result' ? $('anNote').value.trim() : '', signer: $('anSigner').value.trim(), signerTitle: $('anTitle').value.trim() };
+  if (kind === 'list') base.rows = P.map(function (e) { return { id: e.id, name: e.name, job: e.job, pos: e.position, unit: e.unit, edu: e.edu, start: e.startDate }; });
+  else {
+    var js = []; P.forEach(function (e) { if (js.indexOf(e.job) < 0) js.push(e.job); });
+    base.groups = js.map(function (j) { return { title: AN_TITLE[j] || j, quota: AN_QUOTA[j] || 0, rows: P.filter(function (e) { return e.job === j; }).map(function (e) { return { name: e.name, pos: e.position }; }) }; });
+  }
+  return a4View('announce/?embed=1', function (win) { win.fillList(base); }, anOpen, 'blhr_announce_fill', function () { return { t: Date.now(), d: base }; });
+}
+/** เรียงแบบเดียวกับหลังบ้าน: งาน → ลำดับหน่วยงาน → รหัส */
+function anSorted(job) {
+  var jobs = (AD.staff && AD.staff.jobs || AN_JOB).filter(function (j) { return j !== 'สำนักงาน'; }), uo = {};
+  ((AD.staff && AD.staff.units) || []).forEach(function (u, i) { var k = u.job + '|' + u.unit; if (uo[k] == null) uo[k] = i; });
+  var ji = function (j) { var i = jobs.indexOf(j); return i < 0 ? 99 : i; }, ui = function (e) { var i = uo[e.job + '|' + e.unit]; return i == null ? 999 : i; };
+  return anPeople(job).slice().sort(function (a, b) { return ji(a.job) - ji(b.job) || ui(a) - ui(b) || String(a.id).localeCompare(String(b.id)); });
 }
 
 /* ---------- เอกสาร ---------- */
