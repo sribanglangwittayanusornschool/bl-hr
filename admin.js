@@ -89,10 +89,10 @@ function rdCopy() {
   var url = location.origin + location.pathname.replace(/[^\/]*$/, '');
   var t = 'แจ้งพนักงาน หจก.บี.แอล.เอ็นจิเนียร์\nกรุณาลงทะเบียนใบหน้าในระบบลงเวลาให้เสร็จก่อนวันเริ่มงาน\n\n' +
     '1) เปิดลิงก์นี้ด้วย Safari (iPhone) หรือ Chrome (Android)\n' + url + '\n' +
-    '2) เข้าสู่ระบบด้วยรหัสพนักงาน และ PIN ที่ได้รับ แล้วตั้ง PIN ใหม่\n' +
+    '2) เข้าสู่ระบบด้วยรหัสพนักงาน (ดูหน้าชื่อด้านล่าง) · PIN ครั้งแรก = เลขบัตรประชาชน 6 หลักท้าย แล้วตั้ง PIN ใหม่\n' +
     '3) กดยินยอมการใช้ข้อมูล แล้วอนุญาต "ตำแหน่ง" และ "กล้อง"\n' +
     '4) กด "ลงทะเบียนใบหน้า" ทำตามที่จอบอก แล้วกดส่ง รอแอดมินอนุมัติ\n\n' +
-    'รายชื่อที่ยังไม่ได้ลงทะเบียนใบหน้า (' + AD.rdNo.length + ' คน)\n' + AD.rdNo.map(function (e, i) { return (i + 1) + '. ' + e.name; }).join('\n') +
+    'รายชื่อที่ยังไม่ได้ลงทะเบียนใบหน้า (' + AD.rdNo.length + ' คน)\n' + AD.rdNo.map(function (e, i) { return (i + 1) + '. ' + e.id + ' ' + e.name; }).join('\n') +
     '\n\nติดปัญหา แจ้งแอดมินได้เลย';
   var done = function () { toast('คัดลอกแล้ว นำไปวางในกลุ่ม LINE ได้เลย'); };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { rdShow(t); }); else rdShow(t);
