@@ -17,7 +17,7 @@
 <script src="config.js?v=12"></script>
 <script defer src="vendor/face-api.js"></script>
 <script src="live.js?v=11"></script>
-<script defer src="admin.js?v=18"></script>
+<script defer src="admin.js?v=19"></script>
 <style>
 :root{--g:#0F4A35;--g2:#17694B;--gd:#0A3626;--gold:#E2C47E;--gold2:#B8913F;--gold3:#8A6420;--cream:#F7F1E3;--bd:#E2D3AC;
 --b:var(--g);--b2:var(--g2);--ok:#1E7A46;--bad:#B3261E;--warn:#8A6420;--bg:#F5F2EA;--card:#fff;--mut:#5A665F;--line:#ECE6D6;--ink:#17261F}
@@ -374,6 +374,10 @@ table.mx tr:nth-child(odd) td{background:#FCFAF4}
 <div id="ov" class="overlay hide"><div class="box" id="ovBox"></div></div>
 
 <script>
+/* เปิดจากแชต LINE: ให้ LINE ส่งต่อไปเบราว์เซอร์ของเครื่อง (กล้อง/ตำแหน่งใช้ในหน้าต่างของ LINE ไม่ได้) */
+(function () { try { var ua = navigator.userAgent || ''; if (/\bLine\//i.test(ua) && !/[?&]openExternalBrowser=1/.test(location.search)) location.replace(location.pathname + (location.search ? location.search + '&' : '?') + 'openExternalBrowser=1' + location.hash); } catch (e) { } })();
+</script>
+<script>
 var MODEL_URL = 'models/', API_URL = window.BLHR_API;
 var TOKEN = null, ME = null, LV = null, TEAM = null, HIST_YM = null, POS = null, POS_ERR = '', CAM_MODE = null, MODELS = null;
 function $(id) { return document.getElementById(id); }
@@ -676,16 +680,41 @@ function startPunch(type) {
   openLive({ kind: 'punch', title: type === 'IN' ? 'สแกนหน้า เข้างาน' : 'สแกนหน้า ออกงาน', allowAlt: false }).then(function (r) {
     track('สแกนหน้าสำเร็จ', Date.now() - t0); scanNote(r.stats, 'สำเร็จ');
     busy('กำลังตรวจพิกัดและบันทึกเวลา…');
+    SCAN_KEEP = { type: type, r: r, t: Date.now() };
     return posP.catch(function () { return freshPos(); }).then(function (pos) {
       return api('punch', { type: type, lat: pos.lat, lng: pos.lng, acc: pos.acc, descriptor: r.desc, photo: r.photo, method: 'scan' });
-    }).then(punchDone);
+    }).then(function (x) { SCAN_KEEP = null; punchDone(x); });
   }).catch(function (e) {
+    if (punchLocFail(e)) return;
     if (e.cancel) { track('ยกเลิกสแกนหน้า', Date.now() - t0); scanNote(e.stats, 'ยกเลิก'); return; }
     scanNote(e.stats, 'ไม่สำเร็จ: ' + (e.message || ''));
     track(e.camera ? 'เปิดกล้องไม่ได้' : e.timeout ? 'หาพิกัดไม่ทัน' : /สิทธิ์ตำแหน่ง|หาพิกัด/.test(e.message || '') ? 'หาพิกัดไม่ได้' : 'ลงเวลาไม่สำเร็จ (ฝั่งแอป)');
     if (e.camera) return fail(new Error(e.message + ' — ถ้าเปิดกล้องไม่ได้จริง ให้ลงชื่อในใบลงเวลากระดาษแล้วแจ้งแอดมิน'));
     fail(e);
   });
+}
+/* พิกัดไม่ผ่าน (นอกพื้นที่ / GPS ไม่แม่น / หาพิกัดไม่ได้): เก็บผลสแกนไว้ 3 นาที ให้ขยับเข้าใกล้จุดแล้วตรวจพิกัดใหม่ได้เลย */
+var SCAN_KEEP = null;
+function isLocErr(m) { return /นอกพื้นที่|พิกัด|GPS|ตำแหน่ง|แม่นยำ|คลาดเคลื่อน/.test(m || ''); }
+function punchLocFail(e) {
+  var m = e && e.message || '';
+  if (!SCAN_KEEP || Date.now() - SCAN_KEEP.t > 180000 || !isLocErr(m) || /ใบหน้า/.test(m)) return false;
+  track('พิกัดไม่ผ่าน');
+  var out = /นอกพื้นที่/.test(m);
+  closeModal();
+  modal('<div class="res"><div class="ic">📍</div><h3>' + (out ? 'ยังอยู่นอกจุดลงเวลา' : 'ตรวจพิกัดไม่ผ่าน') + '</h3><div>' + esc(m) + '</div>' +
+    '<div class="mut" style="font-size:14px;margin:8px 0;text-align:left">' + (out ? '1) เดินเข้าไปใกล้จุดลงเวลาให้มากขึ้น และอยู่ที่โล่ง<br>2) กดปุ่มด้านล่าง ระบบจะตรวจพิกัดใหม่ <b>ไม่ต้องสแกนหน้าอีก</b> (ภายใน 3 นาที)<br>3) ถ้าทำงานประจำที่จุดนี้ทุกวัน แจ้งแอดมินให้เพิ่มจุดลงเวลาของหน่วยงาน'
+      : '1) ออกไปที่โล่งหรือใกล้หน้าต่าง รอสักครู่ให้ GPS นิ่ง<br>2) กดปุ่มด้านล่าง ระบบจะตรวจพิกัดใหม่ <b>ไม่ต้องสแกนหน้าอีก</b> (ภายใน 3 นาที)') + '</div>' +
+    '<button class="btn" onclick="punchRetry()">📍 ตรวจพิกัดอีกครั้ง</button><button class="btn sec" onclick="SCAN_KEEP=null;closeModal()">ปิด</button></div>');
+  return true;
+}
+function punchRetry() {
+  var K = SCAN_KEEP; if (!K || Date.now() - K.t > 180000) { SCAN_KEEP = null; closeModal(); return toast('เกิน 3 นาทีแล้ว กดลงเวลาและสแกนหน้าใหม่'); }
+  busy('กำลังหาพิกัดใหม่…'); POS = null;
+  freshPos().then(function (pos) {
+    busy('กำลังตรวจพิกัดและบันทึกเวลา…');
+    return api('punch', { type: K.type, lat: pos.lat, lng: pos.lng, acc: pos.acc, descriptor: K.r.desc, photo: K.r.photo, method: 'scan' });
+  }).then(function (x) { SCAN_KEEP = null; punchDone(x); }).catch(function (e) { if (!punchLocFail(e)) { SCAN_KEEP = null; fail(e); } });
 }
 function punchDone(r) {
   if (r.type === 'IN') { if (!ME.in) ME.in = r.time; } else ME.out = r.time;
@@ -1082,7 +1111,7 @@ function sendIssue() {
   busy('กำลังส่ง…'); api('issueReport', { text: t }).then(function () { closeModal(); toast('ส่งแล้ว ขอบคุณครับ'); }).catch(fail);
 }
 /* ---------- อัปเดตอัตโนมัติ ---------- */
-var FE_VERSION = 'bl6.8.4';
+var FE_VERSION = 'bl6.9';
 function checkUpdate() {
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
     if (v && v.version && v.version !== FE_VERSION && store('blhr_upd') !== v.version) {
@@ -1098,7 +1127,7 @@ function reportErr(msg) {
   if (ERR_N++ > 5) return;
   try { post({ action: 'clientLog', p: { id: ME ? ME.id : '', v: FE_VERSION, msg: String(msg).slice(0, 300), ua: navigator.userAgent } }).catch(function () { }); } catch (e) { }
 }
-window.addEventListener('error', function (e) { reportErr((e.message || 'error') + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno); });
+window.addEventListener('error', function (e) { if (/^Script error\.?$/.test(e.message || '') && !e.filename) return; reportErr((e.message || 'error') + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno); });
 window.addEventListener('unhandledrejection', function (e) { reportErr('promise: ' + (e.reason && e.reason.message || e.reason)); });
 
 /* ---------- เริ่ม ---------- */

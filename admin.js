@@ -56,14 +56,48 @@ function adDash() {
           return hbar(j.job, j.total + ' คน', [['on', j.in - j.late], ['late', j.late], ['lv', j.leave], ['none', j.none]], j.total, (j.in) + '/' + j.total) +
             (j.none && r.workday ? '<details style="margin:-2px 0 6px"><summary class="mut" style="font-size:13px">ยังไม่ลงเวลา ' + j.none + ' คน — ดูรายชื่อ</summary><div class="mut" style="font-size:13.5px">' + j.noneList.map(esc).join('<br>') + '</div></details>' : '');
         }).join('') + '</div>' + lgd(['on', 'late', 'lv', 'none']) : '<div class="mut">ยังไม่มีพนักงานที่เริ่มงาน</div>') + '</div>' +
+      (P.face ? '<div class="card" style="border-color:var(--bad);cursor:pointer" onclick="go(\'boss\')"><b>🙂 มีคำขอลงทะเบียนใบหน้ารออนุมัติ ' + P.face + ' รายการ</b><br><span class="mut" style="font-size:13.5px">พนักงานจะสแกนหน้าลงเวลาไม่ได้จนกว่าจะอนุมัติ — แตะเพื่อไปที่หน้าอนุมัติ</span></div>' : '') +
+      '<div id="rdBox"></div>' +
       '<div class="card"><h3>รอดำเนินการ</h3><div class="grid2">' + tiles.map(function (t) {
         return '<button class="tile" onclick="' + (t[0] === 'boss' ? "go('boss')" : "adminOpen('" + t[0] + "')") + '"><i>' + t[1] + '</i>' + t[2] + (t[3] ? '<span class="badge">' + t[3] + '</span>' : '') + '</button>';
       }).join('') + '</div></div>' +
       '<div id="bdBox"><div class="card mut" style="text-align:center"><div class="spin"></div>กำลังสรุปสถิติรายเดือน…</div></div>' +
       '<div class="card mut" style="font-size:13.5px">ลิงก์ใบสมัครงานออนไลน์ (ส่งในกลุ่ม LINE ได้ ข้อมูลเข้าระบบ HR ทันที):<br><input readonly value="' + esc(location.origin + location.pathname.replace(/[^\/]*$/, '') + 'apply/') + '" onclick="this.select()"></div>';
-    bdLoad();
+    bdLoad(); rdLoad(P.face);
   }).catch(fail);
 }
+/* ---------- ความพร้อมก่อนเริ่มงาน: ใครยังไม่ได้ลงทะเบียนใบหน้า (ยังสแกนลงเวลาไม่ได้) ---------- */
+function rdLoad(waiting) {
+  api('staffList').then(function (r) {
+    AD.staff = AD.staff || r;
+    var box = $('rdBox'); if (!box || AD.view !== 'dash') return;
+    var L = r.list.filter(function (e) { return e.job !== 'สำนักงาน' && e.status !== 'ลาออก' && e.payroll !== 'N'; });
+    var no = L.filter(function (e) { return !e.face; });
+    if (!L.length || !no.length) { box.innerHTML = ''; return; }
+    AD.rdNo = no;
+    var by = {}; no.forEach(function (e) { (by[e.job] = by[e.job] || []).push(e); });
+    box.innerHTML = '<div class="card" style="border-color:var(--gold2)"><h3>ความพร้อมลงเวลา <span class="badge">' + no.length + '</span></h3>' +
+      hbar('ลงทะเบียนใบหน้าแล้ว', L.length + ' คน', [['on', L.length - no.length], ['none', no.length]], L.length, (L.length - no.length) + '/' + L.length) +
+      '<div class="mut" style="font-size:13.5px;margin:4px 0 6px">ยังไม่ได้ลงทะเบียนใบหน้า <b>' + no.length + ' คน</b>' + (waiting ? ' (ในนี้ส่งรูปแล้วรออนุมัติ ' + waiting + ' คน)' : '') + ' — คนกลุ่มนี้ยังสแกนลงเวลาไม่ได้</div>' +
+      '<details><summary class="mut" style="font-size:13.5px">ดูรายชื่อ</summary><div style="font-size:14px;margin-top:4px">' + Object.keys(by).map(function (j) {
+        return '<b>' + esc(j) + ' (' + by[j].length + ')</b><br>' + by[j].map(function (e) { return esc(e.id + ' ' + e.name); }).join('<br>');
+      }).join('<br>') + '</div></details>' +
+      '<button class="btn sec" onclick="rdCopy()">📋 คัดลอกข้อความแจ้งพนักงาน (ส่งในกลุ่ม LINE)</button></div>';
+  }).catch(function () { });
+}
+function rdCopy() {
+  var url = location.origin + location.pathname.replace(/[^\/]*$/, '');
+  var t = 'แจ้งพนักงาน หจก.บี.แอล.เอ็นจิเนียร์\nกรุณาลงทะเบียนใบหน้าในระบบลงเวลาให้เสร็จก่อนวันเริ่มงาน\n\n' +
+    '1) เปิดลิงก์นี้ด้วย Safari (iPhone) หรือ Chrome (Android)\n' + url + '\n' +
+    '2) เข้าสู่ระบบด้วยรหัสพนักงาน และ PIN ที่ได้รับ แล้วตั้ง PIN ใหม่\n' +
+    '3) กดยินยอมการใช้ข้อมูล แล้วอนุญาต "ตำแหน่ง" และ "กล้อง"\n' +
+    '4) กด "ลงทะเบียนใบหน้า" ทำตามที่จอบอก แล้วกดส่ง รอแอดมินอนุมัติ\n\n' +
+    'รายชื่อที่ยังไม่ได้ลงทะเบียนใบหน้า (' + AD.rdNo.length + ' คน)\n' + AD.rdNo.map(function (e, i) { return (i + 1) + '. ' + e.name; }).join('\n') +
+    '\n\nติดปัญหา แจ้งแอดมินได้เลย';
+  var done = function () { toast('คัดลอกแล้ว นำไปวางในกลุ่ม LINE ได้เลย'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { rdShow(t); }); else rdShow(t);
+}
+function rdShow(t) { modal('<h3>ข้อความแจ้งพนักงาน</h3><textarea rows="12" onclick="this.select()" style="width:100%">' + esc(t) + '</textarea><button class="btn sec" onclick="closeModal()">ปิด</button>'); }
 function bdMove(k) { var ym = AD.bd.ym || ymNow(), y = +ym.slice(0, 4), m = +ym.slice(5) + k; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } AD.bd.ym = y + '-' + ('0' + m).slice(-2); bdLoad(); }
 function bdJob(j) { AD.bd.job = j; bdLoad(); }
 function bdLoad() {
