@@ -1,7 +1,7 @@
 /* หลังบ้านในแอป (แอดมิน/เลขา) — แดชบอร์ด พนักงาน ใบสมัคร เอกสาร เงินเดือน-รายงาน วันขาดคน ตั้งค่า
    ใช้ฟังก์ชันกลางจาก index.html: $, esc, money, api, busy, modal, closeModal, toast, fail, fileData, ME */
 var AD = { view: 'dash', staff: null, reg: null, board: null, ym: null, job: '' };
-var AD_MENU = [['dash', '📊', 'ภาพรวม'], ['staff', '👥', 'พนักงาน'], ['reg', '📝', 'ใบสมัคร'], ['docs', '📄', 'เอกสาร'], ['pay', '💰', 'เงินเดือน'],
+var AD_MENU = [['dash', '📊', 'ภาพรวม'], ['today', '🕘', 'วันนี้รายคน'], ['staff', '👥', 'พนักงาน'], ['reg', '📝', 'ใบสมัคร'], ['docs', '📄', 'เอกสาร'], ['pay', '💰', 'เงินเดือน'],
   ['short', '⚠️', 'ขาดคน'], ['face', '🙂', 'ใบหน้า'], ['sup', '🦺', 'ผู้ควบคุม กฟผ.'], ['set', '⚙️', 'ตั้งค่า']];
 var AD_OWNER = [['usage', '📈', 'การใช้งาน'], ['backup', '🗄️', 'สำรอง/ย้อน']];
 var JOBS_ALL = ['ช่าง 32', 'อพ.สธ.', 'สำนักงาน'];
@@ -15,7 +15,7 @@ function adminOpen(view) {
   $('adFace').classList.toggle('hide', AD.view !== 'face');
   $('adView').innerHTML = '';
   $('adVer').textContent = 'แอป ' + (window.FE_VERSION || '') + (ME && ME.version ? ' · ระบบ ' + ME.version : '');
-  AD.loading = ({ dash: adDash, staff: adStaff, reg: adReg, docs: adDocs, pay: adPay, short: adShort, face: loadAdmin, sup: adSup, set: adSet, usage: adUsage, backup: adBackup })[AD.view]();
+  AD.loading = ({ dash: adDash, staff: adStaff, reg: adReg, docs: adDocs, pay: adPay, short: adShort, face: loadAdmin, sup: adSup, today: adToday, set: adSet, usage: adUsage, backup: adBackup })[AD.view]();
 }
 function ymNow() { return (ME && ME.today ? ME.today : new Date().toISOString()).slice(0, 7); }
 function jobSel(id, val, all) { return '<select id="' + id + '">' + (all ? '<option value="">ทุกงาน</option>' : '') + JOBS_ALL.map(function (j) { return '<option' + (j === val ? ' selected' : '') + '>' + j + '</option>'; }).join('') + '</select>'; }
@@ -55,7 +55,7 @@ function adDash() {
         '<div style="margin-top:10px">' + r.jobs.map(function (j) {
           return hbar(j.job, j.total + ' คน', [['on', j.in - j.late], ['late', j.late], ['lv', j.leave], ['none', j.none]], j.total, (j.in) + '/' + j.total) +
             (j.none && r.workday ? '<details style="margin:-2px 0 6px"><summary class="mut" style="font-size:13px">ยังไม่ลงเวลา ' + j.none + ' คน — ดูรายชื่อ</summary><div class="mut" style="font-size:13.5px">' + j.noneList.map(esc).join('<br>') + '</div></details>' : '');
-        }).join('') + '</div>' + lgd(['on', 'late', 'lv', 'none']) : '<div class="mut">ยังไม่มีพนักงานที่เริ่มงาน</div>') + '</div>' +
+        }).join('') + '</div>' + lgd(['on', 'late', 'lv', 'none']) : '<div class="mut">ยังไม่มีพนักงานที่เริ่มงาน</div>') + '<button class="btn sec" onclick="adminOpen(\'today\')">🕘 ดูสถานะรายคนทั้งหมด</button></div>' +
       (P.face ? '<div class="card" style="border-color:var(--bad);cursor:pointer" onclick="go(\'boss\')"><b>🙂 มีคำขอลงทะเบียนใบหน้ารออนุมัติ ' + P.face + ' รายการ</b><br><span class="mut" style="font-size:13.5px">พนักงานจะสแกนหน้าลงเวลาไม่ได้จนกว่าจะอนุมัติ — แตะเพื่อไปที่หน้าอนุมัติ</span></div>' : '') +
       '<div id="rdBox"></div>' +
       '<div class="card"><h3>รอดำเนินการ</h3><div class="grid2">' + tiles.map(function (t) {
@@ -821,4 +821,61 @@ function spSave(id) {
 function spPin(id) {
   if (!confirm('ออก PIN ใหม่ให้ ' + id + ' ? PIN เดิมจะใช้ไม่ได้')) return;
   busy(); api('supResetPin', { id: id }).then(function (r) { spShowPin(r.id, r.pin, false); }).catch(fail);
+}
+
+/* ---------- bl6.10: แดชบอร์ดผู้จัดการ — สถานะการมาทำงานวันนี้ รายคน ทุกคน ---------- */
+function tdKind(e, T) {
+  if (e.leave) return 'lv';
+  if (!e.in) return 'none';
+  var late = e.late != null ? e.late : Math.max(0, tdMin(e.in) - tdMin(T.start || '08:00'));
+  e._late = late; return late > 0 ? 'late' : 'on';
+}
+function tdMin(t) { var m = /^(\d{1,2}):(\d{2})/.exec(String(t || '')); return m ? +m[1] * 60 + +m[2] : 0; }
+function adToday(keep) {
+  if (!keep) { busy('กำลังโหลด…'); AD.td = AD.td || { job: '', k: '', q: '' }; }
+  return api('team').then(function (r) {
+    if (!keep) closeModal();
+    if (AD.view !== 'today') return;
+    r.start = (ME && ME.workStart) || '08:00';
+    r.list = r.list.filter(function (e) { return e.job !== 'สำนักงาน' && e.payroll !== false; });
+    r.list.forEach(function (e) { e._k = tdKind(e, r); });
+    AD.tdData = r; tdDraw();
+    clearTimeout(AD.tdTimer);
+    AD.tdTimer = setTimeout(function () { if (AD.view === 'today' && !document.hidden && $('tdList')) adToday(true); }, 60000);
+  }).catch(function (e) { if (!keep) fail(e); });
+}
+function tdSet(f, v) { AD.td[f] = v; tdDraw(); }
+function tdDraw() {
+  var r = AD.tdData, F = AD.td, box = $('adView'); if (!r || !box) return;
+  var jobs = []; r.list.forEach(function (e) { if (jobs.indexOf(e.job) < 0) jobs.push(e.job); });
+  var L = r.list.filter(function (e) { return !F.job || e.job === F.job; });
+  var c = { all: L.length, on: 0, late: 0, lv: 0, none: 0, out: 0, noface: 0, noapp: 0 };
+  L.forEach(function (e) { c[e._k]++; if (e.out) c.out++; if (!e.face) c.noface++; if (!e.consent) c.noapp++; });
+  var off = r.workday === false;
+  var q = (F.q || '').trim().toLowerCase();
+  var V = L.filter(function (e) {
+    if (q && (e.name + ' ' + e.id + ' ' + (e.unit || '') + ' ' + (e.position || '')).toLowerCase().indexOf(q) < 0) return false;
+    return !F.k || (F.k === 'in' ? (e._k === 'on' || e._k === 'late') : F.k === 'noface' ? !e.face : F.k === 'noapp' ? !e.consent : e._k === F.k);
+  });
+  var ord = { none: 0, late: 1, on: 2, lv: 3 };
+  V.sort(function (a, b) { return ord[a._k] - ord[b._k] || (a._k === 'late' ? b._late - a._late : 0) || (a.job < b.job ? -1 : a.job > b.job ? 1 : 0) || ((a.unit || '') < (b.unit || '') ? -1 : (a.unit || '') > (b.unit || '') ? 1 : 0) || (a.id < b.id ? -1 : 1); });
+  var seg = function (f, items) { return '<div class="seg">' + items.map(function (x) { return '<button class="' + ((F[f] || '') === x[0] ? 'on' : '') + '" onclick="tdSet(\'' + f + '\',\'' + x[0] + '\')">' + esc(x[1]) + '</button>'; }).join('') + '</div>'; };
+  var keepQ = document.activeElement && document.activeElement.id === 'tdQ';
+  box.innerHTML = '<div class="card"><h3>วันนี้รายคน <span class="mut" style="font-weight:400">' + esc(r.today) + (r.now ? ' · ' + esc(r.now) + ' น.' : '') + '</span></h3>' +
+    (off ? '<div class="chip warn" style="margin-bottom:8px">วันนี้เป็นวันหยุด</div>' : '') +
+    statTiles([{ v: c.on, l: 'ตรงเวลา', s: 'จาก ' + c.all + ' คน', k: 'on' }, { v: c.late, l: 'สาย', s: 'คน', k: 'late' }, { v: c.lv, l: 'ลา', s: 'คน', k: 'lv' }, { v: c.none, l: off ? 'ไม่ได้ลงเวลา' : 'ยังไม่มา', s: 'คน', k: 'none' }]) +
+    '<div class="mut" style="font-size:13.5px;margin:8px 0 2px">ลงเวลาออกแล้ว ' + c.out + ' คน · ยังไม่ลงทะเบียนใบหน้า ' + c.noface + ' คน · ยังไม่เคยเข้าแอป ' + c.noapp + ' คน</div>' +
+    '<button class="btn sec" onclick="adToday()">🔄 รีเฟรช</button><div class="mut" style="font-size:13px;text-align:center;margin-top:4px">อัปเดตเองทุก 1 นาที</div></div>' +
+    '<div class="card">' + (jobs.length > 1 ? seg('job', [['', 'ทุกงาน']].concat(jobs.map(function (j) { return [j, j]; }))) : '') +
+    seg('k', [['', 'ทั้งหมด ' + c.all], ['none', (off ? 'ไม่ได้ลงเวลา ' : 'ยังไม่มา ') + c.none], ['late', 'สาย ' + c.late], ['in', 'มาแล้ว ' + (c.on + c.late)], ['lv', 'ลา ' + c.lv], ['noface', 'ยังไม่มีใบหน้า ' + c.noface], ['noapp', 'ยังไม่เข้าแอป ' + c.noapp]]) +
+    '<input id="tdQ" placeholder="ค้นหาชื่อ รหัส หรือหน่วยงาน" value="' + esc(F.q || '') + '" oninput="AD.td.q=this.value;tdDraw()" style="margin-bottom:6px">' +
+    '<div class="list" id="tdList">' + (V.map(function (e) {
+      var st = e._k === 'lv' ? '<span class="chip">' + esc(e.leaveName || ('ลา' + e.leave)) + '</span>' :
+        e._k === 'none' ? '<span class="chip ' + (off ? '' : 'bad') + '">' + (off ? 'ไม่ได้ลงเวลา' : 'ยังไม่ลงเวลา') + '</span>' :
+        e._k === 'late' ? '<span class="chip warn">สาย ' + e._late + ' นาที</span>' : '<span class="chip ok">มาแล้ว</span>';
+      return '<div class="it"><div><b>' + esc(e.name) + '</b><br><small class="k">' + esc([e.id, e.position, e.unit || e.job].filter(Boolean).join(' · ')) + '</small>' +
+        (!e.consent ? '<br><span class="chip">ยังไม่เคยเข้าแอป</span>' : !e.face ? '<br><span class="chip">ยังไม่ลงทะเบียนใบหน้า</span>' : '') + '</div>' +
+        '<div style="text-align:right;flex:0 0 auto">' + st + (e.in ? '<br><small class="k">เข้า ' + esc(e.in) + (e.out ? ' · ออก ' + esc(e.out) : '') + '</small>' : '') + '</div></div>';
+    }).join('') || '<div class="mut">ไม่มีรายการ</div>') + '</div></div>';
+  if (keepQ) { var i = $('tdQ'); i.focus(); try { i.setSelectionRange(i.value.length, i.value.length); } catch (x) { } }
 }
