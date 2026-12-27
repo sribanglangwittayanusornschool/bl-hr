@@ -2,7 +2,7 @@
    ใช้ฟังก์ชันกลางจาก index.html: $, esc, money, api, busy, modal, closeModal, toast, fail, fileData, ME */
 var AD = { view: 'dash', staff: null, reg: null, board: null, ym: null, job: '' };
 var AD_MENU = [['dash', '📊', 'ภาพรวม'], ['staff', '👥', 'พนักงาน'], ['reg', '📝', 'ใบสมัคร'], ['docs', '📄', 'เอกสาร'], ['pay', '💰', 'เงินเดือน'],
-  ['short', '⚠️', 'ขาดคน'], ['face', '🙂', 'ใบหน้า'], ['set', '⚙️', 'ตั้งค่า']];
+  ['short', '⚠️', 'ขาดคน'], ['face', '🙂', 'ใบหน้า'], ['sup', '🦺', 'ผู้ควบคุม กฟผ.'], ['set', '⚙️', 'ตั้งค่า']];
 var AD_OWNER = [['usage', '📈', 'การใช้งาน'], ['backup', '🗄️', 'สำรอง/ย้อน']];
 var JOBS_ALL = ['ช่าง 32', 'อพ.สธ.', 'สำนักงาน'];
 
@@ -15,7 +15,7 @@ function adminOpen(view) {
   $('adFace').classList.toggle('hide', AD.view !== 'face');
   $('adView').innerHTML = '';
   $('adVer').textContent = 'แอป ' + (window.FE_VERSION || '') + (ME && ME.version ? ' · ระบบ ' + ME.version : '');
-  AD.loading = ({ dash: adDash, staff: adStaff, reg: adReg, docs: adDocs, pay: adPay, short: adShort, face: loadAdmin, set: adSet, usage: adUsage, backup: adBackup })[AD.view]();
+  AD.loading = ({ dash: adDash, staff: adStaff, reg: adReg, docs: adDocs, pay: adPay, short: adShort, face: loadAdmin, sup: adSup, set: adSet, usage: adUsage, backup: adBackup })[AD.view]();
 }
 function ymNow() { return (ME && ME.today ? ME.today : new Date().toISOString()).slice(0, 7); }
 function jobSel(id, val, all) { return '<select id="' + id + '">' + (all ? '<option value="">ทุกงาน</option>' : '') + JOBS_ALL.map(function (j) { return '<option' + (j === val ? ' selected' : '') + '>' + j + '</option>'; }).join('') + '</select>'; }
@@ -121,6 +121,7 @@ function bdLoad() {
         return hbar(j.job, j.people + ' คน', [['on', j.present - j.late], ['late', j.late], ['lv', j.lv], ['ab', j.ab]], j.work, (j.work ? Math.round(j.present / j.work * 100) : 0) + '%') +
           '<div class="mut" style="font-size:12.5px;margin:-4px 0 4px">สาย ' + j.late + ' ครั้ง (' + j.lateMin + ' นาที) · ลา ' + fmtN(j.lv) + ' วัน · ขาด ' + fmtN(j.ab) + ' วัน</div>';
       }).join('') + lgd(K4) + '</div>' : '') +
+      lateWarnCard(r) +
       '<div class="card"><h3>มาสายมากที่สุด</h3>' + (r.topLate.map(function (x) { return hbar(x.name, x.job, [['late', x.lateMin]], maxLate, x.late + ' ครั้ง · ' + x.lateMin + ' น.'); }).join('') || empty) + '</div>' +
       '<div class="card"><h3>เวลาเข้างานที่สายที่สุด <span class="mut" style="font-weight:400">(เริ่มงาน ' + esc(r.workStart) + ')</span></h3><div class="list">' + (r.lateList.map(function (l) {
         return '<div class="it"><span><b>' + esc(l.name) + '</b><br><small class="k">' + esc(l.d) + ' · ' + esc(l.job) + ' · เข้า ' + esc(l.in) + ' น.</small></span><span class="chip warn">สาย ' + l.min + ' นาที</span></div>';
@@ -130,7 +131,7 @@ function bdLoad() {
         (r.topLeave.length ? '<div class="mut" style="font-size:13.5px;margin-top:6px">ลามากที่สุด: ' + r.topLeave.slice(0, 5).map(function (x) { return esc(x.name) + ' ' + fmtN(x.lv) + ' วัน'; }).join(' · ') + '</div>' : '') + '</div>' +
       '<div class="card"><h3>ตารางรายคน</h3><div class="scrollx"><table class="mx"><tr><th>ชื่อ</th><th>งาน</th><th>มา</th><th>สาย<br>(ครั้ง)</th><th>สาย<br>(นาที)</th><th>ลา</th><th>ขาด</th><th>ลืม<br>ลงออก</th><th>เข้าเฉลี่ย</th></tr>' +
       r.people.map(function (x) { var z = function (v) { return +v ? fmtN(v) : '·'; };
-        return '<tr><td class="l">' + esc(x.name) + '</td><td>' + esc(x.job) + '</td><td>' + fmtN(x.present) + '/' + x.work + '</td><td>' + z(x.late) + '</td><td>' + z(x.lateMin) + '</td><td>' + z(x.lv) + '</td><td' + (x.ab ? ' style="font-weight:700;color:var(--bad)"' : '') + '>' + z(x.ab) + '</td><td>' + z(x.mo) + '</td><td>' + esc(x.avgIn || '·') + '</td></tr>'; }).join('') +
+        return '<tr><td class="l">' + esc(x.name) + '</td><td>' + esc(x.job) + '</td><td>' + fmtN(x.present) + '/' + x.work + '</td><td>' + z(x.late) + '</td><td' + (r.lateWarn && x.lateMin > r.lateWarn ? ' style="font-weight:700;color:var(--bad)"' : '') + '>' + z(x.lateMin) + '</td><td>' + z(x.lv) + '</td><td' + (x.ab ? ' style="font-weight:700;color:var(--bad)"' : '') + '>' + z(x.ab) + '</td><td>' + z(x.mo) + '</td><td>' + esc(x.avgIn || '·') + '</td></tr>'; }).join('') +
       '</table></div><button class="btn sec" style="margin-top:10px" onclick="bdCsv()">⬇︎ ดาวน์โหลดตาราง (CSV)</button></div>';
   }).catch(function (e) { var box = $('bdBox'); if (box) { box.style.opacity = 1; box.innerHTML = '<div class="card"><b>โหลดสถิติรายเดือนไม่สำเร็จ</b><div class="mut">' + esc(e.message || e) + '</div><button class="btn sec" onclick="bdLoad()">ลองใหม่</button></div>'; } });
 }
@@ -748,4 +749,76 @@ function bkGo(id) {
   api('restore', { id: id, tables: t }).then(function (r) {
     modal('<div class="res"><div class="ic">↩️</div><h3>ย้อนกลับแล้ว</h3><div>' + esc(r.done.join(', ')) + (r.skip.length ? '<br><small class="k">ไม่มีในชุดสำรอง: ' + esc(r.skip.join(', ')) + '</small>' : '') + '</div><div class="mut" style="margin-top:6px">สถานะก่อนย้อนเก็บไว้ในชุด "' + esc(r.safety.replace(/^สำรอง /, '')) + '"</div><button class="btn" onclick="closeModal();adBackup()">ตกลง</button></div>');
   }).catch(fail);
+}
+
+/* ---------- bl6.10: สายสะสมเกินเกณฑ์ (ข้อบังคับ ปี 2570: เกิน 400 นาที/เดือน ออกหนังสือเตือน) ---------- */
+function lateWarnCard(r) {
+  if (!r.lateWarn) return '';
+  var over = r.people.filter(function (x) { return x.lateMin > r.lateWarn; }).sort(function (a, b) { return b.lateMin - a.lateMin; });
+  var near = r.people.filter(function (x) { return x.lateMin > r.lateWarn * 0.75 && x.lateMin <= r.lateWarn; });
+  if (!over.length && !near.length) return '';
+  return '<div class="card"' + (over.length ? ' style="border-color:var(--bad)"' : '') + '><h3>สายสะสมเกิน ' + r.lateWarn + ' นาที/เดือน</h3>' +
+    (over.length ? '<div class="list">' + over.map(function (x) { return '<div class="it"><span><b>' + esc(x.name) + '</b><br><small class="k">' + esc(x.job) + ' · สาย ' + x.late + ' ครั้ง</small></span><span class="chip bad">' + x.lateMin + ' นาที</span></div>'; }).join('') +
+      '</div><div class="mut" style="font-size:13.5px;margin-top:6px">ต้องออกหนังสือเตือนเป็นลายลักษณ์อักษร (แบบ ค) ตามข้อบังคับ</div>' : '<div class="mut">เดือนนี้ยังไม่มีใครเกินเกณฑ์</div>') +
+    (near.length ? '<div class="mut" style="font-size:13.5px;margin-top:6px">ใกล้ถึงเกณฑ์: ' + near.map(function (x) { return esc(x.name) + ' ' + x.lateMin + ' นาที'; }).join(' · ') + '</div>' : '') + '</div>';
+}
+
+/* ---------- bl6.10: บัญชีผู้ควบคุมงาน กฟผ. ---------- */
+function supUrl() { return location.href.replace(/[?#].*$/, '').replace(/index\.html$/, '').replace(/\/?$/, '/') + 'egat/'; }
+function adSup() {
+  if (!beHas(6, 10)) { $('adView').innerHTML = '<div class="card"><h3>ผู้ควบคุมงาน กฟผ.</h3><div class="mut">ระบบหลังบ้านยังไม่ได้อัปเดตเป็นรุ่น bl6.10 เมนูนี้จะใช้ได้หลังอัปเดต</div></div>'; return; }
+  busy('กำลังโหลด…');
+  return api('supList').then(function (r) {
+    closeModal(); AD.sup = r;
+    var noUnit = r.units.filter(function (u) { return !u.unit; }).reduce(function (a, u) { return a + u.people; }, 0);
+    $('adView').innerHTML = '<div class="card"><h3>ผู้ควบคุมงาน กฟผ.</h3><div class="mut" style="font-size:14px">วิศวกรหรือหัวหน้าหน่วยงานของ กฟผ. เข้าดูการมาทำงานของลูกทีมวันนี้ และกด "รับทราบ" ใบลา · ไม่เห็นค่าจ้าง เลขบัตร เบอร์โทร หรือไฟล์แนบ</div>' +
+      '<button class="btn" onclick="spEdit(\'\')">+ เพิ่มผู้ควบคุมงาน</button><button class="btn sec" onclick="spLink()">🔗 คัดลอกลิงก์สำหรับผู้ควบคุมงาน</button>' +
+      (noUnit ? '<div class="chip warn" style="display:block;white-space:normal;margin:6px 0">พนักงาน ' + noUnit + ' คนยังไม่ได้ระบุหน่วยงาน — ผู้ควบคุมที่กำหนดเฉพาะหน่วยงานจะไม่เห็นคนกลุ่มนี้ (แก้ที่เมนู พนักงาน)</div>' : '') +
+      '<div class="list">' + (r.list.map(function (s) {
+        return '<div class="it" onclick="spEdit(\'' + esc(s.id) + '\')" style="cursor:pointer"><div><b>' + esc(s.id) + '</b> ' + esc(s.name) + (s.status === 'ปิด' ? ' <span class="chip">ปิด</span>' : '') +
+          '<br><small class="k">' + esc((s.position ? s.position + ' · ' : '') + (s.job || 'ทุกงาน') + ' · ' + (s.units.length ? s.units.join(', ') : 'ทุกหน่วยงาน')) + '</small></div>' +
+          '<div style="text-align:right;flex:0 0 auto"><span class="chip ' + (s.last ? 'ok' : '') + '">' + (s.last ? 'เข้าใช้ ' + esc(String(s.last).slice(5, 16)) : 'ยังไม่เคยเข้า') + '</span></div></div>';
+      }).join('') || '<div class="mut">ยังไม่มีบัญชี</div>') + '</div></div>';
+  }).catch(fail);
+}
+function spLink() {
+  var u = supUrl();
+  var done = function () { toast('คัดลอกลิงก์แล้ว'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(done, function () { prompt('ลิงก์สำหรับผู้ควบคุมงาน', u); }); else prompt('ลิงก์สำหรับผู้ควบคุมงาน', u);
+}
+function spUnits(job, picked) {
+  var us = AD.sup.units.filter(function (u) { return u.unit && (!job || u.job === job); });
+  if (!us.length) return '<div class="mut" style="font-size:13.5px">ยังไม่มีพนักงานที่ระบุหน่วยงาน' + (job ? 'ในงานนี้' : '') + ' — ผู้ควบคุมจะเห็นทุกคน' + (job ? 'ของงานนี้' : '') + '</div>';
+  return us.map(function (u) { return '<label style="display:flex;gap:8px;align-items:center;padding:6px 0"><input type="checkbox" class="spU" value="' + esc(u.unit) + '"' + (picked.indexOf(u.unit) >= 0 ? ' checked' : '') + ' style="width:22px;height:22px;flex:0 0 auto"><span>' + esc(u.unit) + ' <small class="k">' + esc(u.job) + ' · ' + u.people + ' คน</small></span></label>'; }).join('') +
+    '<div class="mut" style="font-size:13px">ไม่เลือกเลย = เห็นทุกหน่วยงาน' + (job ? 'ของงานนี้' : '') + '</div>';
+}
+function spEdit(id) {
+  var s = id ? AD.sup.list.filter(function (x) { return x.id === id; })[0] : { name: '', position: '', job: '', units: [], status: 'ใช้งาน', note: '' };
+  if (!s) return;
+  AD.supPick = s.units.slice();
+  modal('<h3>' + (id ? 'แก้ไข ' + esc(id) : 'เพิ่มผู้ควบคุมงาน กฟผ.') + '</h3>' +
+    '<label>ชื่อ-สกุล</label><input id="spName" value="' + esc(s.name) + '">' +
+    '<label>ตำแหน่ง</label><input id="spPos" value="' + esc(s.position) + '" placeholder="เช่น วิศวกร ระดับ 7">' +
+    '<label>งานที่ดูแล</label><select id="spJob" onchange="AD.supPick=spPicked();$(\'spUnitBox\').innerHTML=spUnits(this.value,AD.supPick)"><option value="">ทุกงาน</option>' + AD.sup.jobs.map(function (j) { return '<option' + (j === s.job ? ' selected' : '') + '>' + esc(j) + '</option>'; }).join('') + '</select>' +
+    '<label>หน่วยงานที่ดูแล</label><div id="spUnitBox">' + spUnits(s.job, s.units) + '</div>' +
+    (id ? '<label>สถานะ</label><select id="spSt"><option' + (s.status !== 'ปิด' ? ' selected' : '') + '>ใช้งาน</option><option' + (s.status === 'ปิด' ? ' selected' : '') + '>ปิด</option></select>' : '') +
+    '<label>หมายเหตุ</label><input id="spNote" value="' + esc(s.note) + '">' +
+    '<button class="btn" onclick="spSave(\'' + esc(id) + '\')">บันทึก</button>' +
+    (id ? '<button class="btn sec" onclick="spPin(\'' + esc(id) + '\')">🔑 ออก PIN ใหม่</button>' : '') +
+    '<button class="btn sec" onclick="closeModal()">ยกเลิก</button>');
+}
+function spPicked() { return Array.prototype.slice.call(document.querySelectorAll('.spU')).filter(function (c) { return c.checked; }).map(function (c) { return c.value; }); }
+function spShowPin(id, pin, isNew) {
+  modal('<div class="res"><div class="ic">🔑</div><h3>' + (isNew ? 'สร้างบัญชี ' : 'PIN ใหม่ของ ') + esc(id) + '</h3><div class="mut">รหัสผู้ใช้</div><div class="clock" style="font-size:30px">' + esc(id) + '</div><div class="mut">PIN ครั้งแรก</div><div class="clock">' + esc(pin) + '</div>' +
+    '<div class="mut">จด PIN นี้แล้วแจ้งผู้ควบคุมงานโดยตรง · PIN จะไม่แสดงอีก · เข้าครั้งแรกแล้วระบบให้ตั้ง PIN ใหม่เอง</div><button class="btn sec" onclick="spLink()">🔗 คัดลอกลิงก์เข้าใช้</button><button class="btn" onclick="closeModal();adminOpen(\'sup\')">ตกลง</button></div>');
+}
+function spSave(id) {
+  var p = { id: id, name: $('spName').value.trim(), position: $('spPos').value.trim(), job: $('spJob').value, units: spPicked(), note: $('spNote').value.trim(), status: $('spSt') ? $('spSt').value : 'ใช้งาน' };
+  if (!p.name) return toast('กรอกชื่อ-สกุล');
+  busy('กำลังบันทึก…');
+  api('supSave', p).then(function (r) { if (r.pin) spShowPin(r.id, r.pin, true); else { closeModal(); toast('บันทึกแล้ว'); adminOpen('sup'); } }).catch(fail);
+}
+function spPin(id) {
+  if (!confirm('ออก PIN ใหม่ให้ ' + id + ' ? PIN เดิมจะใช้ไม่ได้')) return;
+  busy(); api('supResetPin', { id: id }).then(function (r) { spShowPin(r.id, r.pin, false); }).catch(fail);
 }

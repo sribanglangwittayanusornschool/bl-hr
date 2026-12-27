@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ผู้ควบคุมงาน กฟผ. · หจก.บี.แอล. เอ็นจิเนียร์</title>
+<meta name="theme-color" content="#0F4A35">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../icons/icon-192.png?v=6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="../config.js?v=12"></script>
+<style>
+:root{--g:#0F4A35;--g2:#17694B;--gd:#0A3626;--gold:#E2C47E;--gold2:#B8913F;--gold3:#8A6420;--cream:#F7F1E3;--bd:#E2D3AC;--ok:#1E7A46;--bad:#B3261E;--bg:#F5F2EA;--mut:#5A665F;--line:#ECE6D6;--ink:#17261F}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Sarabun,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45}
+header{background:var(--g);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 18px;display:flex;align-items:center;gap:12px;border-radius:0 0 22px 22px;box-shadow:0 4px 14px rgba(10,54,38,.18)}
+header img{width:44px;height:44px;border-radius:50%;background:#fff;flex:0 0 auto}
+header .tx{min-width:0;flex:1}
+header .n{font-weight:700;font-size:18px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .s{font-size:13.5px;color:var(--gold);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{padding:14px 12px 40px;max-width:760px;margin:0 auto}
+.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(10,54,38,.07);border:1px solid var(--line)}
+h2{margin:0 0 10px;font-size:17.5px;color:var(--g);font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h2:before{content:"";width:6px;height:20px;border-radius:3px;background:var(--gold);flex:0 0 auto}
+.mut{color:var(--mut);font-size:14px}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px;font-weight:600}
+input{width:100%;font:16px Sarabun,sans-serif;padding:12px;border:1.5px solid #DAD3C0;border-radius:12px;background:#fff;color:var(--ink);outline:none}
+input:focus{border-color:var(--g2)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:13px;font:700 17px Sarabun,sans-serif;color:#fff;background:var(--g);margin:10px 0 0;cursor:pointer}
+.btn:disabled{opacity:.55}
+.btn.sec{background:var(--cream);color:var(--g);border:1px solid var(--bd)}
+.btn.sm{display:inline-block;width:auto;padding:8px 16px;font-size:15px;margin:0;border-radius:12px}
+.hide{display:none!important}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.bar b{font-size:16.5px}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.tile{border-radius:14px;padding:10px 4px;text-align:center;background:var(--cream);border:1px solid var(--bd)}
+.tile .v{font-size:26px;font-weight:700;line-height:1.1;color:var(--g)}
+.tile .l{font-size:12.5px;color:var(--mut);font-weight:600}
+.tile.late .v{color:var(--gold3)} .tile.bad .v{color:var(--bad)}
+.chip{display:inline-block;padding:2px 10px;border-radius:20px;font-size:13px;background:var(--cream);color:var(--gold3);font-weight:600;white-space:nowrap}
+.chip.ok{background:#E2F1E8;color:var(--ok)} .chip.bad{background:#FBE9E7;color:var(--bad)} .chip.warn{background:#FBF0D3;color:var(--gold3)} .chip.off{background:#EEF0EE;color:var(--mut)}
+.seg{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:6px}
+.seg button{flex:0 0 auto;border:1.5px solid var(--bd);background:#fff;border-radius:20px;padding:7px 12px;font:600 14px Sarabun,sans-serif;color:var(--g);cursor:pointer}
+.seg button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.it{display:flex;justify-content:space-between;align-items:flex-start;padding:11px 2px;border-bottom:1px solid var(--line);gap:10px}
+.it:last-child{border-bottom:0}
+.it .a{min-width:0}
+.it .r{text-align:right;flex:0 0 auto}
+.it small{color:var(--mut);font-size:13.5px}
+.unit{font-size:13.5px;font-weight:700;color:var(--gold3);padding:10px 2px 2px;border-bottom:1px solid var(--line)}
+.lv{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
+.lv.new{border-color:var(--gold2);background:#FFFCF3}
+.lv .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.lv .why{margin:6px 0 8px;font-size:15px}
+.foot{display:flex;gap:8px;margin-top:6px}
+.foot .btn{margin:0}
+.msg{background:#FBE9E7;color:var(--bad);border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:600}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--gd);color:#fff;padding:10px 18px;border-radius:999px;z-index:30;font-size:15px;max-width:90%;border:1px solid var(--gold2)}
+.spin{width:22px;height:22px;border:3px solid var(--cream);border-top-color:var(--g2);border-radius:50%;animation:sp 1s linear infinite;display:inline-block;vertical-align:middle}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (max-width:380px){.tile .v{font-size:22px}.tile .l{font-size:11.5px}}
+</style>
+</head>
+<body>
+<header><img src="../icons/logo.png" alt=""><div class="tx"><div class="n">หจก.บี.แอล. เอ็นจิเนียร์</div><div class="s" id="hSub">สำหรับผู้ควบคุมงาน กฟผ.</div></div></header>
+<main>
+  <div id="pLogin" class="card hide">
+    <h2>เข้าสู่ระบบ ผู้ควบคุมงาน กฟผ.</h2>
+    <div class="mut">ใช้รหัสผู้ใช้และ PIN ที่ได้รับจาก หจก.บี.แอล. เอ็นจิเนียร์</div>
+    <label for="lgId">รหัสผู้ใช้</label><input id="lgId" autocapitalize="characters" autocomplete="username" placeholder="เช่น E001">
+    <label for="lgPin">PIN</label><input id="lgPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8">
+    <div id="lgMsg" class="msg hide"></div>
+    <button class="btn" id="lgBtn" onclick="doLogin()">เข้าสู่ระบบ</button>
+  </div>
+
+  <div id="pPin" class="card hide">
+    <h2 id="pnTitle">ตั้ง PIN ใหม่</h2>
+    <div class="mut" id="pnHelp">เข้าใช้ครั้งแรก กรุณาตั้ง PIN ของท่านเอง (ตัวเลข 4–8 หลัก)</div>
+    <label for="pOld">PIN เดิม</label><input id="pOld" type="password" inputmode="numeric" maxlength="8">
+    <label for="pNew">PIN ใหม่</label><input id="pNew" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password">
+    <label for="pNew2">PIN ใหม่ อีกครั้ง</label><input id="pNew2" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password">
+    <div id="pnMsg" class="msg hide"></div>
+    <button class="btn" onclick="doPin()">บันทึก PIN ใหม่</button>
+    <button class="btn sec hide" id="pnBack" onclick="show('pBoard')">ยกเลิก</button>
+  </div>
+
+  <div id="pBoard" class="hide">
+    <div class="card">
+      <div class="bar"><div><b id="bdDate">วันนี้</b><div class="mut" id="bdAt"></div></div><button class="btn sec sm" id="bdRe" onclick="load(true)">รีเฟรช</button></div>
+      <div class="tiles" id="bdTiles"></div>
+      <div class="mut" id="bdScope" style="margin-top:8px"></div>
+    </div>
+    <div class="card" id="lvCard"><h2>ใบลา <span class="chip warn hide" id="lvN"></span></h2><div id="lvList"></div></div>
+    <div class="card"><h2>ลูกทีมวันนี้</h2><div class="seg" id="tmSeg"></div><div id="tmList"></div></div>
+    <div class="foot"><button class="btn sec" onclick="openPin()">เปลี่ยน PIN</button><button class="btn sec" onclick="doLogout()">ออกจากระบบ</button></div>
+    <div class="mut" style="text-align:center;margin-top:12px" id="bdVer"></div>
+  </div>
+</main>
+<script>
+var API_URL = window.BLHR_API, FE = 'bl6.10', TOKEN = null, ME = null, BD = null, FILTER = 'all', BUSY = false;
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+function toast(m) { var t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 3000); }
+function show(id) { ['pLogin', 'pPin', 'pBoard'].forEach(function (k) { $(k).classList.toggle('hide', k !== id); }); window.scrollTo(0, 0); }
+function msg(id, t) { $(id).textContent = t || ''; $(id).classList.toggle('hide', !t); }
+function post(body) {
+  body.dev = 'egat'; body.v = FE;
+  return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow' })
+    .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+    .catch(function () { throw new Error(navigator.onLine === false ? 'ไม่มีอินเทอร์เน็ต ลองใหม่เมื่อมีสัญญาณ' : 'เชื่อมต่อระบบไม่ได้ ลองใหม่อีกครั้ง'); });
+}
+function api(action, p) {
+  return post({ action: action, token: TOKEN, p: p || {} }).then(function (r) {
+    if (r && r.relogin) { signOut(); throw new Error(r.msg || 'กรุณาเข้าสู่ระบบใหม่'); }
+    if (r && r.ok === false) throw new Error(r.msg || 'ผิดพลาด');
+    return r;
+  });
+}
+function signOut() { TOKEN = null; ME = null; BD = null; store('blhr_et', null); store('blhr_ep', null); $('hSub').textContent = 'สำหรับผู้ควบคุมงาน กฟผ.'; show('pLogin'); }
+
+function doLogin() {
+  var id = $('lgId').value.trim(), pin = $('lgPin').value.trim();
+  if (!id || !pin) return msg('lgMsg', 'กรอกรหัสผู้ใช้และ PIN');
+  msg('lgMsg', ''); $('lgBtn').disabled = true;
+  post({ action: 'login', p: { id: id, pin: pin } }).then(function (r) {
+    $('lgBtn').disabled = false;
+    if (!r.ok) return msg('lgMsg', r.msg || 'เข้าสู่ระบบไม่สำเร็จ');
+    if (!r.sup) { msg('lgMsg', 'หน้านี้สำหรับผู้ควบคุมงาน กฟผ. เท่านั้น พนักงานกรุณาใช้แอป BL HR'); post({ action: 'logout', token: r.token, p: {} }).catch(function () { }); return; }
+    TOKEN = r.token; store('blhr_et', TOKEN); ME = r.me; $('lgPin').value = '';
+    if (r.mustChange) { store('blhr_ep', '1'); $('pOld').value = pin; openPin(true); } else { store('blhr_ep', null); start(); }
+  }).catch(function (e) { $('lgBtn').disabled = false; msg('lgMsg', e.message); });
+}
+function openPin(first) {
+  msg('pnMsg', ''); $('pNew').value = $('pNew2').value = ''; if (!first) $('pOld').value = '';
+  $('pnTitle').textContent = first ? 'ตั้ง PIN ของท่านเอง' : 'เปลี่ยน PIN';
+  $('pnHelp').textContent = first ? 'เข้าใช้ครั้งแรก กรุณาตั้ง PIN ของท่านเอง (ตัวเลข 4–8 หลัก ไม่ใช้เลขซ้ำกันทั้งหมด)' : 'ตัวเลข 4–8 หลัก ไม่ใช้เลขซ้ำกันทั้งหมด';
+  $('pnBack').classList.toggle('hide', !!first); show('pPin');
+}
+function doPin() {
+  var o = $('pOld').value.trim(), a = $('pNew').value.trim(), b = $('pNew2').value.trim();
+  if (!o || !a) return msg('pnMsg', 'กรอก PIN ให้ครบ');
+  if (a !== b) return msg('pnMsg', 'PIN ใหม่ 2 ช่องไม่ตรงกัน');
+  api('changePin', { oldPin: o, newPin: a }).then(function () { store('blhr_ep', null); $('pOld').value = $('pNew').value = $('pNew2').value = ''; toast('ตั้ง PIN ใหม่แล้ว'); start(); }).catch(function (e) { msg('pnMsg', e.message); });
+}
+function doLogout() { api('logout').catch(function () { }); signOut(); }
+
+function start() {
+  $('hSub').textContent = ME ? (ME.name + (ME.position ? ' · ' + ME.position : '')) : 'ผู้ควบคุมงาน กฟผ.';
+  show('pBoard'); load(true);
+}
+function load(showSpin) {
+  if (BUSY || !TOKEN) return; BUSY = true;
+  if (showSpin) $('bdRe').innerHTML = '<span class="spin"></span>';
+  api('supBoard').then(function (r) { BUSY = false; $('bdRe').textContent = 'รีเฟรช'; BD = r; draw(); })
+    .catch(function (e) { BUSY = false; $('bdRe').textContent = 'รีเฟรช'; if (TOKEN) toast(e.message); });
+}
+var K = { on: ['ok', 'มาแล้ว'], late: ['warn', 'สาย'], leave: ['', 'ลา'], absent: ['bad', 'ขาด'], wait: ['bad', 'ยังไม่ลงเวลา'], off: ['off', 'หยุด'] };
+function draw() {
+  var r = BD, t = r.tot;
+  $('bdDate').textContent = 'วันนี้ ' + r.todayText;
+  $('bdAt').textContent = 'ข้อมูล ณ ' + r.now + ' น.' + (r.isWorkday ? '' : ' · วันนี้เป็นวันหยุด');
+  $('bdTiles').innerHTML = [['', t.people, 'ทั้งหมด'], ['', t.on, 'ตรงเวลา'], ['late', t.late, 'สาย'], ['', t.leave, 'ลา'], ['bad', t.absent + t.wait, 'ขาด/ยังไม่ลง']]
+    .map(function (x) { return '<div class="tile ' + x[0] + '"><div class="v">' + x[1] + '</div><div class="l">' + x[2] + '</div></div>'; }).join('');
+  $('bdScope').textContent = 'หน่วยงานที่ท่านดูแล: ' + (r.units && r.units.length ? r.units.join(', ') : 'ทุกหน่วยงาน') + (ME && ME.job ? ' (' + ME.job + ')' : '');
+  $('bdVer').textContent = 'ระบบบุคลากร หจก.บี.แอล. เอ็นจิเนียร์ · ' + FE;
+  // ใบลา
+  $('lvN').textContent = r.waitingAck + ' รอรับทราบ'; $('lvN').classList.toggle('hide', !r.waitingAck);
+  $('lvList').innerHTML = r.leaves.length ? r.leaves.map(function (l) {
+    var range = l.fromText + (l.toText && l.toText !== l.fromText ? ' – ' + l.toText : '') + ' · ' + l.days + ' วัน' + (l.half ? ' (ครึ่งวัน)' : '');
+    return '<div class="lv' + (l.ack ? '' : ' new') + '"><div class="top"><div><b>' + esc(l.name) + '</b><br><small class="mut">' + esc(l.unit || '') + '</small></div>' +
+      '<span class="chip ' + (l.status === 'อนุมัติ' ? 'ok' : 'warn') + '">หจก. ' + esc(l.status) + '</span></div>' +
+      '<div class="why"><b>' + esc(l.typeName) + '</b> · ' + esc(range) + (l.reason ? '<br>เหตุผล: ' + esc(l.reason) : '') + (l.cover ? '<br>คนทำงานแทน: ' + esc(l.cover) : '') + '</div>' +
+      (l.ack ? '<span class="chip ok">รับทราบแล้ว · ' + esc(l.ack) + ' · ' + esc(stamp(l.ackAt)) + '</span>' : '<button class="btn sm" data-no="' + esc(l.no) + '" onclick="ack(this)">รับทราบ</button>') + '</div>';
+  }).join('') : '<div class="mut">ไม่มีใบลาในช่วง 14 วันที่ผ่านมาและวันข้างหน้า</div>';
+  // ลูกทีม
+  var cnt = { all: r.team.length, late: t.late, leave: t.leave, miss: t.absent + t.wait, warn: r.team.filter(function (x) { return x.warn; }).length };
+  if (!cnt[FILTER]) FILTER = 'all';
+  $('tmSeg').innerHTML = [['all', 'ทั้งหมด'], ['late', 'สาย'], ['leave', 'ลา'], ['miss', 'ขาด/ยังไม่ลง'], ['warn', 'สายเกิน ' + r.lateWarn + ' นาที']].filter(function (f) { return f[0] === 'all' || cnt[f[0]]; })
+    .map(function (f) { return '<button class="' + (f[0] === FILTER ? 'on' : '') + '" onclick="FILTER=\'' + f[0] + '\';draw()">' + f[1] + ' ' + cnt[f[0]] + '</button>'; }).join('');
+  var L = r.team.filter(function (x) { return FILTER === 'all' || (FILTER === 'late' && x.k === 'late') || (FILTER === 'leave' && x.k === 'leave') || (FILTER === 'miss' && (x.k === 'absent' || x.k === 'wait')) || (FILTER === 'warn' && x.warn); });
+  $('tmList').innerHTML = L.length ? L.map(function (x) {
+    var k = K[x.k] || K.off, lab = x.k === 'late' ? 'สาย ' + x.lateToday + ' นาที' : x.k === 'leave' ? (x.leaveType || 'ลา') : x.k === 'off' ? (x.label || 'หยุด') : k[1];
+    var m = [];
+    if (x.mLate) m.push('สาย ' + x.mLate + ' ครั้ง ' + x.mLateMin + ' นาที'); if (x.mLeave) m.push('ลา ' + x.mLeave + ' วัน'); if (x.mAbsent) m.push('ขาด ' + x.mAbsent + ' วัน');
+    return '<div class="it"><div class="a"><b>' + esc(x.name) + '</b><br><small>' + esc([x.position, x.unit].filter(Boolean).join(' · ')) + '</small>' +
+      '<br><small>' + esc(r.monthText) + ': ' + (m.length ? esc(m.join(' · ')) : 'ไม่มีสาย ลา ขาด') + '</small>' + (x.warn ? ' <span class="chip bad">สายสะสมเกิน ' + r.lateWarn + ' นาที</span>' : '') + '</div>' +
+      '<div class="r"><span class="chip ' + k[0] + '">' + esc(lab) + '</span>' + (x.in ? '<br><small>เข้า ' + esc(x.in) + (x.out ? ' · ออก ' + esc(x.out) : '') + '</small>' : '') + '</div></div>';
+  }).join('') : '<div class="mut">' + (r.team.length ? 'ไม่มีรายการ' : 'ยังไม่มีพนักงานในหน่วยงานที่ท่านดูแล กรุณาแจ้ง หจก.บี.แอล. เอ็นจิเนียร์') + '</div>';
+}
+function stamp(v) { var m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(String(v || '')); return m ? (+m[3]) + '/' + (+m[2]) + '/' + (+m[1] + 543) + ' ' + m[4] + ' น.' : String(v || ''); }
+function ack(btn) {
+  var no = btn.getAttribute('data-no'); btn.disabled = true;
+  api('supAck', { no: no }).then(function (r) {
+    BD.leaves.forEach(function (l) { if (l.no === no) { l.ack = r.ack; l.ackAt = r.ackAt; } });
+    BD.waitingAck = BD.leaves.filter(function (l) { return !l.ack; }).length; draw(); toast('รับทราบแล้ว');
+  }).catch(function (e) { btn.disabled = false; toast(e.message); });
+}
+['lgId', 'lgPin'].forEach(function (id) { $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); }); });
+document.addEventListener('visibilitychange', function () { if (!document.hidden && BD && !$('pBoard').classList.contains('hide')) load(false); });
+setInterval(function () { if (!document.hidden && BD && !$('pBoard').classList.contains('hide')) load(false); }, 180000);
+(function boot() {
+  TOKEN = store('blhr_et');
+  if (!TOKEN) return show('pLogin');
+  api('me').then(function (r) {
+    if (!r.sup) return signOut();
+    ME = r; if (store('blhr_ep')) openPin(true); else start();
+  }).catch(function () { if (TOKEN) { show('pLogin'); msg('lgMsg', 'เชื่อมต่อระบบไม่ได้ ลองใหม่อีกครั้ง'); } });
+})();
+</script>
+</body>
+</html>
