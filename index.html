@@ -286,7 +286,8 @@ table.mx tr:nth-child(odd) td{background:#FCFAF4}
     <div class="mut" style="font-size:14px">ใช้เมื่อสแกนหน้าไม่ผ่าน พิกัดไม่ผ่าน มือถือมีปัญหา หรือลืมสแกน ทำให้เวลาในระบบไม่ตรงกับที่มาทำงานจริง · ยื่นย้อนหลังได้ไม่เกิน 7 วัน · กรณีลืมสแกนเองเดือนละไม่เกิน 4 ครั้ง · แอดมินตรวจกับผู้ควบคุมงานก่อนพิจารณา</div>
     <label>สาเหตุ</label><select id="fxCause"><option>สแกนใบหน้าไม่ผ่าน</option><option>พิกัดไม่ผ่าน/อยู่นอกพื้นที่</option><option>มือถือหรือสัญญาณมีปัญหา</option><option>ลืมสแกน</option><option>อื่น ๆ</option></select>
     <label>ขอแก้เวลา</label><select id="fxType" onchange="fixTypeUi()"><option value="IN">เวลาเข้างาน</option><option value="OUT">เวลาออกงาน</option><option value="BOTH">ทั้งเข้าและออก</option></select>
-    <div class="row"><div><label>วันที่</label><input id="fxDate" type="date"></div><div><label id="fxTimeLb">เวลาจริง</label><input id="fxTime" type="time"></div><div id="fxOutBox" class="hide"><label>เวลาออกจริง</label><input id="fxTimeOut" type="time"></div></div>
+    <label>วันที่</label><input id="fxDate" type="date">
+    <div class="row"><div><label id="fxTimeLb">เวลาเข้าจริง</label><input id="fxTime" type="time"></div><div id="fxOutBox" class="hide"><label>เวลาออกจริง</label><input id="fxTimeOut" type="time"></div></div>
     <label>เล่าสั้น ๆ ว่าเกิดอะไรขึ้น</label><input id="fxReason" maxlength="300" placeholder="เช่น สแกนหน้าไม่ผ่าน 3 ครั้ง หัวหน้างานเห็นว่ามาถึง 07:50">
     <button class="btn" onclick="fixRequest()">ส่งคำอุทธรณ์</button>
     <div id="fxList" class="list"></div>
