@@ -47,7 +47,7 @@ function adDash() {
     if (AD.view !== 'dash') return;
     var T = { total: 0, on: 0, late: 0, leave: 0, none: 0 };
     r.jobs.forEach(function (j) { T.total += j.total; T.on += j.in - j.late; T.late += j.late; T.leave += j.leave; T.none += j.none; });
-    var tiles = [['boss', '✅', 'ใบลา', P.leave], ['boss', '⏱', 'ขอแก้เวลา', P.fix], ['boss', '🙂', 'ใบหน้า', P.face], ['reg', '📝', 'ใบสมัครใหม่', P.reg], ['docs', '📄', 'เอกสารรอตรวจ', P.doc]];
+    var tiles = [['boss', '✅', 'ใบลา', P.leave], ['boss', '⏱', 'อุทธรณ์/แก้เวลา', P.fix], ['boss', '🙂', 'ใบหน้า', P.face], ['reg', '📝', 'ใบสมัครใหม่', P.reg], ['docs', '📄', 'เอกสารรอตรวจ', P.doc]];
     $('adView').innerHTML =
       (ME.isOwner && r.issues ? '<div class="card" style="border-color:var(--gold2);cursor:pointer" onclick="adminOpen(\'usage\')"><b>📈 มีปัญหาการใช้งานที่ยังไม่ได้แก้ ' + r.issues + ' รายการ</b> <span class="mut">แตะเพื่อดู</span></div>' : '') +
       '<div class="card"><h3>วันนี้ <span class="mut" style="font-weight:400">' + esc(r.today) + ' · ' + esc(r.now) + ' น.</span></h3>' + (r.workday ? '' : '<div class="chip warn" style="margin-bottom:8px">วันหยุด ' + esc(r.holiday || '') + '</div>') +
